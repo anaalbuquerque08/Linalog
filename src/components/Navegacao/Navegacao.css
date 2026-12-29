@@ -1,0 +1,165 @@
+/* Celular primeiro: barra inferior. */
+.navegacao {
+  position: fixed;
+  inset: auto var(--espaco-3) calc(var(--espaco-3) + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: var(--espaco-1);
+}
+
+/* O vidro fica num pseudo-elemento para o véu e o menu "Mais" não ficarem presos à barra. */
+.navegacao::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--cor-contorno);
+  border-radius: calc(var(--raio-g) + 6px);
+  background: color-mix(in srgb, var(--cor-superficie) 62%, transparent);
+  backdrop-filter: var(--vidro);
+  box-shadow: var(--sombra);
+}
+
+.navegacao__mais {
+  grid-column: 5;
+}
+
+.navegacao__marca {
+  display: none;
+}
+
+.navegacao__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 3.25rem;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.navegacao__item:hover {
+  background: color-mix(in srgb, var(--cor-texto) 7%, transparent);
+}
+
+.navegacao__item.active {
+  background: color-mix(in srgb, var(--cor-superficie) 75%, transparent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
+  color: var(--cor-destaque-texto);
+}
+
+.navegacao__veu {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.navegacao__extras {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--espaco-2));
+  left: 0;
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
+  backdrop-filter: var(--vidro);
+  box-shadow: var(--sombra);
+}
+
+.navegacao__extras--aberto {
+  display: grid;
+}
+
+/* Computador: barra lateral com todas as seções. */
+@media (min-width: 52rem) {
+  .navegacao {
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    width: var(--largura-lateral);
+    padding: calc(var(--moldura) + var(--espaco-4)) var(--espaco-3);
+    overflow-y: auto;
+  }
+
+  /* No computador a barra lateral fica direto sobre o fundo, como no Arc. */
+  .navegacao::before {
+    display: none;
+  }
+
+  .navegacao__marca {
+    display: block;
+    padding: 0 var(--espaco-3) var(--espaco-4);
+    font-size: var(--texto-g);
+  }
+
+  .navegacao__item {
+    flex-direction: row;
+    flex-shrink: 0;
+    justify-content: flex-start;
+    gap: var(--espaco-3);
+    min-height: 2.25rem;
+    padding: 0 var(--espaco-3);
+    font-size: var(--texto-m);
+    font-weight: 500;
+  }
+
+  .navegacao__mais,
+  .navegacao__veu {
+    display: none;
+  }
+
+  .navegacao__extras {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+/* Ícones coloridos (opcional). */
+.navegacao__item--hoje { --tom: #e8952f; }
+.navegacao__item--agenda { --tom: #e0607a; }
+.navegacao__item--financas { --tom: #3f9d6b; }
+.navegacao__item--habitos { --tom: #8a6fd1; }
+.navegacao__item--trabalho { --tom: #4a7fd4; }
+.navegacao__item--saude { --tom: #dd5f5f; }
+.navegacao__item--midia { --tom: #c25fb0; }
+.navegacao__item--metas { --tom: #d97b3c; }
+.navegacao__item--diario { --tom: #2f9a9a; }
+.navegacao__item--personalizar { --tom: #7a8a3a; }
+
+:root[data-icones='coloridos'] .navegacao__item .icone {
+  color: var(--tom);
+  fill: color-mix(in srgb, var(--tom) 28%, transparent);
+  transition: transform 0.2s;
+}
+
+:root[data-icones='coloridos'] .navegacao__item:hover .icone {
+  transform: scale(1.15) rotate(-6deg);
+}
+
+@media (min-width: 52rem) {
+  .navegacao__marca,
+  .navegacao__item:not(.active) {
+    color: var(--texto-lateral, var(--cor-texto-suave));
+  }
+}

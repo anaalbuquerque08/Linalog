@@ -1,0 +1,75 @@
+/* Arte em cima, inteira; informações embaixo, sem nada por cima da imagem. */
+.ultimo-jogo {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ultimo-jogo > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+}
+
+.ultimo-jogo__icone {
+  margin: var(--espaco-5) auto 0;
+  color: var(--cor-destaque-texto);
+}
+
+.ultimo-jogo__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--espaco-1);
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.ultimo-jogo__selo,
+.ultimo-jogo p {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.ultimo-jogo h2 {
+  font-size: var(--texto-g);
+  line-height: 1.25;
+}
+
+.ultimo-jogo p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.ultimo-jogo p span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ultimo-jogo progress {
+  width: 100%;
+  height: 5px;
+  margin-top: var(--espaco-2);
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--cor-texto) 12%, transparent);
+  appearance: none;
+}
+
+.ultimo-jogo progress::-webkit-progress-bar { background: transparent; }
+.ultimo-jogo progress::-webkit-progress-value { border-radius: 1rem; background: var(--cor-destaque); }
+.ultimo-jogo progress::-moz-progress-bar { border-radius: 1rem; background: var(--cor-destaque); }
+
+.ultimo-jogo__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ultimo-jogo__selo svg {
+  color: var(--cor-destaque-texto);
+}

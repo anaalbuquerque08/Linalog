@@ -1,0 +1,24 @@
+.dica {
+  display: none;
+}
+
+/* Só quando há altura de sobra, para não empurrar o menu. */
+@media (min-width: 52rem) and (min-height: 46rem) {
+  .dica {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: auto;
+    padding: var(--espaco-3);
+    border-radius: var(--raio-g);
+    background: #fbf5e4;
+    color: #3b3524;
+    font-size: var(--texto-p);
+    text-align: center;
+  }
+
+  .dica__amigo {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+}

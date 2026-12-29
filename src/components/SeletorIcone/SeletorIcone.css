@@ -1,0 +1,24 @@
+.seletor-icone {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--toque-minimo), 1fr));
+  gap: var(--espaco-2);
+}
+
+.seletor-icone__item {
+  display: grid;
+  place-items: center;
+  min-height: var(--toque-minimo);
+  border: 1px solid transparent;
+  border-radius: var(--raio-p);
+  background: transparent;
+  cursor: pointer;
+}
+
+.seletor-icone__item:hover,
+.seletor-icone__item[aria-pressed='true'] {
+  background: var(--cor-destaque-suave);
+}
+
+.seletor-icone__item[aria-pressed='true'] {
+  border-color: var(--cor-destaque);
+}

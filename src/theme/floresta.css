@@ -1,0 +1,87 @@
+/* Visual "Floresta": papel creme, verde-mata e madeira. */
+:root[data-visual='floresta'] {
+  --fonte-titulo: 'Quicksand Variable', var(--fonte);
+  --creme: #fbf5e4;
+  --folha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 3C10 3 4 8 4 15c0 2 .6 3.4 1.4 4.4L3 22l1.5 1 2.6-2.8C8 20.7 9 21 10.500 21 18 21 21 13 21 3ZM7 18c2-5 5-8 10-10-4 3-6.500 6-8 11Z'/%3E%3C/svg%3E");
+}
+
+:root[data-visual='floresta'][data-tema='claro'] {
+  --cor-fundo: #f1ead5;
+  --cor-superficie: #fffbec;
+  --cor-texto: #3b3524;
+  --cor-texto-suave: #665c41;
+  --cor-borda: rgb(95 80 40 / 0.18);
+  --cor-contorno: color-mix(in srgb, #cdbd8d calc(var(--contorno) * 140%), transparent);
+}
+
+:root[data-visual='floresta'][data-tema='escuro'] {
+  --cor-fundo: #162016;
+  --cor-superficie: #273326;
+  --cor-texto: #f2eeda;
+  --cor-texto-suave: #c3c2a6;
+  --cor-contorno: rgb(214 230 180 / calc(var(--contorno) * 0.35));
+}
+
+:root[data-visual='floresta'] {
+  --degrade:
+    radial-gradient(at 100% 0%, color-mix(in srgb, #8fae6a 45%, var(--cor-fundo)), transparent 45%),
+    radial-gradient(at 40% 100%, color-mix(in srgb, #b9c98a 40%, var(--cor-fundo)), transparent 50%),
+    linear-gradient(var(--cor-fundo), var(--cor-fundo));
+}
+
+:root[data-visual='floresta'] h1,
+:root[data-visual='floresta'] h2 {
+  font-family: var(--fonte-titulo);
+  letter-spacing: 0;
+}
+
+/* Folhinha antes dos títulos. */
+:root[data-visual='floresta'] .cartao__titulo::before,
+:root[data-visual='floresta'] .pagina__titulo::before {
+  content: '';
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.4em;
+  background: #6f8f4a;
+  mask: var(--folha) center / contain no-repeat;
+  vertical-align: -0.08em;
+}
+
+@media (min-width: 52rem) {
+  :root[data-visual='floresta'] .navegacao {
+    inset: var(--moldura) auto var(--moldura) var(--moldura);
+    width: calc(var(--largura-lateral) - var(--moldura) * 2);
+    padding: var(--espaco-4) var(--espaco-3);
+    border-radius: calc(var(--raio-g) + 4px);
+    background: linear-gradient(var(--cor-barra), color-mix(in srgb, var(--cor-barra) 75%, #000));
+  }
+
+  /* Plaquinha de madeira. */
+  :root[data-visual='floresta'] .navegacao__marca {
+    margin-bottom: var(--espaco-4);
+    padding: var(--espaco-3);
+    border-bottom: 1px solid color-mix(in srgb, var(--cor-texto-barra) 20%, transparent);
+    color: var(--texto-lateral, var(--cor-texto-barra));
+    font-family: var(--fonte-titulo);
+    text-align: center;
+  }
+
+  :root[data-visual='floresta'] .navegacao__item {
+    border-radius: 999px;
+    color: var(--texto-lateral, var(--cor-texto-barra));
+  }
+
+  :root[data-visual='floresta'] .navegacao__item:hover {
+    background: color-mix(in srgb, var(--cor-texto-barra) 14%, transparent);
+  }
+
+  :root[data-visual='floresta'] .navegacao__item.active {
+    background: var(--creme);
+    color: #2f4527;
+  }
+
+  :root[data-visual='floresta'][data-icones='coloridos'] .navegacao__item:not(.active) .icone {
+    color: color-mix(in srgb, var(--tom) 45%, var(--cor-texto-barra));
+  }
+}

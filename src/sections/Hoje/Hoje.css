@@ -1,0 +1,17 @@
+.hoje__vazio {
+  color: var(--cor-texto-suave);
+}
+
+.hoje__finalizar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.hoje__finalizar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

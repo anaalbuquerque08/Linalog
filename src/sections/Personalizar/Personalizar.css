@@ -1,0 +1,45 @@
+.personalizar__rodape {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.personalizar__estilos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espaco-2);
+}
+
+.personalizar__estilos .botao {
+  padding-inline: var(--espaco-2);
+}
+
+.personalizar__icone {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--cor-texto-suave);
+}
+
+.personalizar__icone img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 28%;
+}
+
+.personalizar__icone img {
+  position: static;
+}
+
+.personalizar__pet {
+  display: grid;
+  place-items: center;
+  height: 8rem;
+  padding: var(--espaco-3);
+  border-radius: var(--raio-p);
+  background: var(--cor-destaque-suave);
+  text-align: center;
+}
+
+.personalizar__pet img {
+  object-fit: contain;
+}

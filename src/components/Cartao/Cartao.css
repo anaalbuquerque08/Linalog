@@ -1,0 +1,16 @@
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  backdrop-filter: var(--vidro);
+  /* A sombra some junto com o cartão quando ele fica transparente. */
+  box-shadow: 0 8px 28px color-mix(in srgb, rgb(0 0 0 / 0.1) var(--opacidade-cartao), transparent);
+}
+
+.cartao__titulo {
+  font-size: var(--texto-g);
+}

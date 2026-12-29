@@ -1,0 +1,19 @@
+.seletor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.seletor__rotulo {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  font-weight: 700;
+}
+
+.seletor__caixa {
+  min-height: var(--toque-minimo);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-p);
+  background: var(--cor-campo);
+}

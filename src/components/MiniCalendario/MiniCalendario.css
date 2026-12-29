@@ -1,0 +1,26 @@
+.mini-calendario {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  justify-items: center;
+  font-size: var(--texto-p);
+}
+
+.mini-calendario__semana {
+  color: var(--cor-texto-suave);
+  font-weight: 700;
+}
+
+.mini-calendario__dia {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+}
+
+.mini-calendario__dia[aria-current] {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: 700;
+}

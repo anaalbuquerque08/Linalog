@@ -1,0 +1,59 @@
+:root {
+  --cor-destaque: #c4704f;
+  --cor-sobre-destaque: #2b1d16;
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --cor-fundo: #f3f1ef;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f1c1a;
+  --cor-texto-suave: #524c48;
+  --cor-borda: rgb(40 30 25 / 0.12);
+  --cor-contorno: rgb(255 255 255 / calc(var(--contorno) * 1.4));
+  --sombra: 0 1px 2px rgb(30 20 15 / 0.06), 0 10px 32px rgb(30 20 15 / 0.08);
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --cor-fundo: #141312;
+  --cor-superficie: #2a2826;
+  --cor-texto: #f5f3f1;
+  --cor-texto-suave: #c4beb9;
+  --cor-borda: rgb(255 255 255 / 0.12);
+  --cor-contorno: rgb(255 255 255 / calc(var(--contorno) * 0.28));
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 36px rgb(0 0 0 / 0.28);
+}
+
+:root {
+  --cor-destaque-suave: color-mix(in srgb, var(--cor-destaque) 18%, transparent);
+  /* Destaque usado como texto ou ícone: puxado para a cor do texto para manter contraste. */
+  --cor-destaque-texto: color-mix(in srgb, var(--cor-destaque) 65%, var(--cor-texto));
+  --cor-cartao: color-mix(in srgb, var(--cor-superficie) var(--opacidade-cartao), transparent);
+  --cor-painel: color-mix(in srgb, var(--cor-superficie) var(--opacidade-painel), transparent);
+  --cor-campo: color-mix(in srgb, var(--cor-superficie) 70%, transparent);
+  --vidro: blur(var(--desfoque)) saturate(1.6);
+}
+
+/* Degradês prontos: cada um são três cores misturadas ao fundo, para servir no claro e no escuro. */
+:root {
+  --degrade:
+    radial-gradient(at 12% 8%, color-mix(in srgb, var(--tom-1) var(--forca), var(--cor-fundo)), transparent 55%),
+    radial-gradient(at 88% 18%, color-mix(in srgb, var(--tom-2) var(--forca), var(--cor-fundo)), transparent 55%),
+    radial-gradient(at 55% 100%, color-mix(in srgb, var(--tom-3) var(--forca), var(--cor-fundo)), transparent 65%),
+    linear-gradient(var(--cor-fundo), var(--cor-fundo));
+  --forca: 75%;
+  --tom-1: #b9a2f5;
+  --tom-2: #ffb3a1;
+  --tom-3: #8fd0ee;
+}
+
+:root[data-tema='escuro'] {
+  --forca: 55%;
+}
+
+:root[data-fundo='poente'] { --tom-1: #ff9a6b; --tom-2: #f07aa8; --tom-3: #ffd27a; }
+:root[data-fundo='oceano'] { --tom-1: #4f8ff0; --tom-2: #52cfd0; --tom-3: #8b7cf0; }
+:root[data-fundo='floresta'] { --tom-1: #5fae7a; --tom-2: #b9c96a; --tom-3: #4a9d9a; }
+:root[data-fundo='grafite'] { --tom-1: #8d8d96; --tom-2: #b0aaa6; --tom-3: #6f7480; }
+:root[data-fundo='liso'] { --forca: 0%; }

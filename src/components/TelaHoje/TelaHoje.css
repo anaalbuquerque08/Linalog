@@ -1,0 +1,35 @@
+.tela-hoje__rotulo {
+  margin-bottom: calc(var(--espaco-2) * -1);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  font-weight: 700;
+}
+
+.tela-hoje__banner,
+.tela-hoje__perfil {
+  display: grid;
+  place-items: center;
+  height: 7rem;
+  border-radius: var(--raio-p);
+  background: var(--cor-destaque-suave);
+  color: var(--cor-texto-suave);
+}
+
+.tela-hoje__banner img {
+  min-height: 0;
+  height: 7rem;
+}
+
+.tela-hoje__perfil {
+  width: 7rem;
+  border-radius: 50%;
+}
+
+.tela-hoje__capa {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 9rem;
+  border-radius: var(--raio-p);
+  background: var(--cor-destaque-suave);
+}

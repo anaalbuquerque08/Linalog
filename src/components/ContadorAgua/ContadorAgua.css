@@ -1,0 +1,102 @@
+.agua {
+  --agua: #7fb8c9;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-4);
+  text-align: center;
+}
+
+.agua__marca {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+}
+
+.agua__marca strong {
+  font-family: var(--fonte-titulo, var(--fonte));
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.agua__marca span,
+.agua__dica {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.agua__garrafas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--espaco-3);
+}
+
+/* Garrafinha: a tampa é o ::before; a água sobe dentro do corpo. */
+.agua__garrafa {
+  position: relative;
+  width: 2rem;
+  height: 3.75rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--agua) 75%, var(--cor-texto));
+  border-radius: 0.7rem 0.7rem 0.55rem 0.55rem;
+  background: color-mix(in srgb, var(--agua) 12%, transparent);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.agua__garrafa::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  width: 0.85rem;
+  height: 0.4rem;
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: color-mix(in srgb, var(--agua) 75%, var(--cor-texto));
+  transform: translateX(-50%);
+}
+
+.agua__garrafa:hover {
+  transform: translateY(-3px);
+}
+
+.agua__liquido {
+  position: absolute;
+  inset: 2px;
+  overflow: hidden;
+  border-radius: 0.45rem 0.45rem 0.35rem 0.35rem;
+}
+
+.agua__liquido::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--agua);
+  transform: translateY(101%);
+  transition: transform 0.45s ease-out;
+}
+
+.agua__garrafa--cheia .agua__liquido::after {
+  transform: translateY(18%);
+}
+
+.agua__mais {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px dashed var(--cor-contorno);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agua__garrafa,
+  .agua__liquido::after { transition: none; }
+}

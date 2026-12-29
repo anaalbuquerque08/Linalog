@@ -1,0 +1,28 @@
+.painel__conteudo {
+  width: 100%;
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-5) var(--espaco-4) calc(var(--altura-barra) + var(--espaco-6) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 52rem) {
+  .painel {
+    height: calc(100dvh - var(--moldura) * 2);
+    margin: var(--moldura) var(--moldura) var(--moldura) var(--largura-lateral);
+    overflow-y: auto;
+    border: 1px solid var(--cor-contorno);
+    border-radius: calc(var(--raio-g) + 4px);
+    background: var(--cor-painel);
+    backdrop-filter: var(--vidro);
+    box-shadow: 0 10px 40px color-mix(in srgb, rgb(0 0 0 / 0.14) var(--opacidade-painel), transparent);
+  }
+
+  .painel__conteudo {
+    padding: var(--espaco-6);
+  }
+
+  /* O painel já desfoca o fundo. */
+  .painel .cartao {
+    backdrop-filter: none;
+  }
+}

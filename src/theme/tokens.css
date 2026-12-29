@@ -1,0 +1,38 @@
+/* Toda a personalização visual passa por estas variáveis. */
+:root {
+  /* Tipografia */
+  --fonte: 'Inter Variable', system-ui, sans-serif;
+  --texto-p: 0.75rem;
+  --texto-m: 0.9375rem;
+  --texto-g: 1.0625rem;
+  --texto-gg: 1.625rem;
+
+  /* Espaçamento (a densidade multiplica tudo) */
+  --densidade: 1;
+  --espaco-1: calc(0.25rem * var(--densidade));
+  --espaco-2: calc(0.5rem * var(--densidade));
+  --espaco-3: calc(0.75rem * var(--densidade));
+  --espaco-4: calc(1rem * var(--densidade));
+  --espaco-5: calc(1.5rem * var(--densidade));
+  --espaco-6: calc(2.5rem * var(--densidade));
+
+  /* Bordas */
+  --raio-base: 14px;
+  --raio-p: calc(var(--raio-base) * 0.6);
+  --raio-g: var(--raio-base);
+
+  /* Transparência */
+  --opacidade-cartao: 60%;
+  --opacidade-painel: 50%;
+  --opacidade-veu: 20%;
+  --desfoque: 28px;
+  --desfoque-fundo: 0px;
+  --contorno: 0.5;
+  --moldura: 10px;
+
+  /* Layout */
+  --largura-lateral: 15rem;
+  --altura-barra: 4.25rem;
+  --largura-conteudo: 64rem;
+  --toque-minimo: 2.75rem;
+}

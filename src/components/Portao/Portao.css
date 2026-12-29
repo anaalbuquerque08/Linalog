@@ -1,0 +1,10 @@
+.portao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-4);
+  min-height: 100dvh;
+  padding: var(--espaco-5);
+  text-align: center;
+}

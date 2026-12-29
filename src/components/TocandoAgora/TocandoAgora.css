@@ -1,0 +1,154 @@
+/* Faixa do mesmo jeito dos outros cartões, com a capa e o disco dentro dela. */
+.tocando {
+  --capa: 6.5rem;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-5);
+  grid-column: 1 / -1;
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-3) var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  box-shadow: var(--sombra);
+}
+
+.tocando__disco {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--capa);
+  height: var(--capa);
+  margin-right: calc(var(--capa) * 0.4);
+}
+
+.tocando__disco--vazio {
+  --capa: 3rem;
+  margin-right: 0;
+}
+
+.tocando__capa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--raio-p);
+  background: var(--cor-destaque-suave);
+  color: var(--cor-destaque-texto);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.16);
+}
+
+.tocando__capa img,
+.tocando__vinil img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tocando__vinil {
+  position: absolute;
+  top: 6%;
+  left: 48%;
+  display: grid;
+  place-items: center;
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #3b3a37 0 1px, #46453f 1px 2px);
+  animation: girar 5s linear infinite paused;
+}
+
+.tocando__vinil img {
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+}
+
+.tocando--ativo .tocando__vinil {
+  animation-play-state: running;
+}
+
+.tocando__painel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tocando__titulo {
+  overflow: hidden;
+  color: inherit;
+  font-family: var(--fonte-titulo, var(--fonte));
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tocando__artista,
+.tocando__tempo {
+  overflow: hidden;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  text-overflow: ellipsis;
+}
+
+.tocando__tempo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.tocando progress {
+  flex: 1;
+  min-width: 0;
+  height: 3px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--cor-texto) 12%, transparent);
+  appearance: none;
+}
+
+.tocando progress::-webkit-progress-bar { background: transparent; }
+.tocando progress::-webkit-progress-value { border-radius: 1rem; background: var(--cor-destaque); }
+.tocando progress::-moz-progress-bar { border-radius: 1rem; background: var(--cor-destaque); }
+
+.tocando__controles {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-left: auto;
+}
+
+.tocando__controles button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tocando__controles button:hover {
+  background: color-mix(in srgb, var(--cor-texto) 8%, transparent);
+}
+
+.tocando__controles .tocando__principal {
+  background: var(--cor-destaque-suave);
+  color: var(--cor-destaque-texto);
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* Em tela estreita os botões descem para a linha de baixo. */
+@media (max-width: 32rem) {
+  .tocando { --capa: 4.75rem; flex-wrap: wrap; gap: var(--espaco-3); }
+  .tocando__painel { flex-basis: 8rem; }
+  .tocando__controles { width: 100%; justify-content: center; }
+}

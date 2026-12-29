@@ -1,0 +1,12 @@
+.recado {
+  width: 100%;
+  min-height: 9rem;
+  padding: var(--espaco-3);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-p);
+  background: repeating-linear-gradient(transparent 0 1.6rem, var(--cor-borda) 1.6rem calc(1.6rem + 1px)) 0 var(--espaco-3) local;
+  color: inherit;
+  font: inherit;
+  line-height: calc(1.6rem + 1px);
+  resize: vertical;
+}

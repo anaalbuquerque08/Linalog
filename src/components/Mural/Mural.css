@@ -1,0 +1,26 @@
+/* A foto ocupa o cartão inteiro, sem título nem margem. */
+.cartao:has(> .mural__foto) {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mural__foto {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 15rem;
+  background: var(--cor-destaque-suave);
+}
+
+.mural__vazio {
+  padding: var(--espaco-4);
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.mural__legenda {
+  padding: var(--espaco-3) var(--espaco-4);
+  overflow-wrap: anywhere;
+  text-align: center;
+}

@@ -1,0 +1,26 @@
+.midia {
+  display: flex;
+  gap: var(--espaco-4);
+}
+
+.midia__capa {
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 4.5rem;
+  height: 6.5rem;
+  border-radius: var(--raio-p);
+  background: var(--cor-destaque-suave);
+}
+
+.midia__texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.midia__texto span {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}

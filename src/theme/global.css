@@ -1,0 +1,85 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--cor-fundo);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--cor-texto);
+  font-family: var(--fonte);
+  font-size: var(--texto-m);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Papel de parede (degradê ou imagem do usuário), com desfoque, e um véu por cima. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+}
+
+body::before {
+  /* Sobra nas bordas para o desfoque não deixar um halo. */
+  inset: calc(var(--desfoque-fundo) * -2);
+  z-index: -2;
+  background: var(--imagem-fundo, var(--degrade)) center / cover;
+  filter: blur(var(--desfoque-fundo));
+}
+
+body::after {
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--cor-fundo) var(--opacidade-veu), transparent);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-destaque-texto);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+h1,
+h2 {
+  letter-spacing: -0.02em;
+}
+
+/* Abaixo de 16px o iPhone dá zoom ao focar um campo. */
+@media (max-width: 52rem) {
+  input,
+  select {
+    font-size: 1rem;
+  }
+}
+
+/* Impede que a margem do painel escape e crie rolagem sobrando na página. */
+#raiz {
+  display: flow-root;
+}

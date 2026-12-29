@@ -1,0 +1,79 @@
+.capas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espaco-4);
+  padding: 0;
+  list-style: none;
+}
+
+.capa {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  box-shadow: var(--sombra);
+  text-align: left;
+  text-decoration: none;
+}
+
+.capa--clicavel {
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.capa--clicavel:hover {
+  transform: translateY(-3px);
+}
+
+.capa > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.capa__icone {
+  position: absolute;
+  inset: 0 0 30% 0;
+  display: grid;
+  place-items: center;
+  color: var(--cor-destaque-texto);
+}
+
+.capa__texto {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-3);
+  font-size: var(--texto-p);
+}
+
+.capa__texto strong {
+  overflow: hidden;
+  font-family: var(--fonte-titulo, var(--fonte));
+  font-size: var(--texto-g);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capa__selo {
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* Sobre imagem, o texto é sempre claro. */
+.capa > img + .capa__texto {
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capa--clicavel { transition: none; }
+}

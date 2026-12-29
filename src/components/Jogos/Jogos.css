@@ -1,0 +1,129 @@
+.jogos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.jogos__voltar {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-contorno);
+  border-radius: 2rem;
+  background: var(--cor-cartao);
+  cursor: pointer;
+}
+
+.jogos__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.jogos__topo img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+}
+
+.jogos__topo p {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.jogos select {
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-2);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-p);
+  background: var(--cor-cartao);
+  font-size: var(--texto-p);
+}
+
+.jogos__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 10rem), 1fr));
+  gap: var(--espaco-4);
+  padding: 0;
+  list-style: none;
+}
+
+.jogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-width: 0;
+  font-size: var(--texto-p);
+}
+
+.jogo__capa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-destaque-suave);
+  color: var(--cor-destaque-texto);
+  box-shadow: var(--sombra);
+}
+
+.jogo__capa img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jogo__trofeu {
+  position: absolute;
+  top: var(--espaco-2);
+  right: var(--espaco-2);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.65);
+  color: #ffd66b;
+}
+
+.jogo strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jogo > span {
+  color: var(--cor-texto-suave);
+}
+
+.jogo__conquistas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jogo progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--cor-destaque);
+}
+
+.jogos__sair {
+  align-self: center;
+  min-height: var(--toque-minimo);
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  text-decoration: underline;
+  cursor: pointer;
+}

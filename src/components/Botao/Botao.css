@@ -1,0 +1,21 @@
+.botao {
+  min-height: var(--toque-minimo);
+  padding: var(--espaco-2) var(--espaco-5);
+  border: 0;
+  border-radius: var(--raio-p);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao--principal {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.botao--suave {
+  background: var(--cor-destaque-suave);
+}
+
+.botao:hover {
+  filter: brightness(1.05);
+}

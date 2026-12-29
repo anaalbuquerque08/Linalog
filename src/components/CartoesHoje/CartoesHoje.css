@@ -1,0 +1,104 @@
+.cartoes-hoje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.cartoes-hoje__dica {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  text-align: center;
+}
+
+.cartoes-hoje .botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+/*
+ * Flex em vez de grid: cartões da mesma linha ficam com a mesma altura
+ * e a última linha se estica, então nunca sobra buraco.
+ */
+.cartoes-hoje__grade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+}
+
+.cartoes-hoje__item {
+  position: relative;
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cartoes-hoje__item > .cartao {
+  flex: 1;
+}
+
+@media (min-width: 46rem) {
+  .cartoes-hoje__item {
+    flex-basis: calc(50% - var(--espaco-4));
+  }
+}
+
+@media (min-width: 72rem) {
+  .cartoes-hoje__item {
+    flex-basis: calc(33.333% - var(--espaco-4));
+  }
+}
+
+.cartoes-hoje__veu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--espaco-2);
+  border: 2px dashed var(--cor-destaque);
+  border-radius: var(--raio-g);
+  background: color-mix(in srgb, var(--cor-destaque) 10%, transparent);
+  cursor: grab;
+}
+
+.cartoes-hoje__item--arrastando .cartoes-hoje__veu {
+  border-style: solid;
+  background: color-mix(in srgb, var(--cor-destaque) 28%, transparent);
+  cursor: grabbing;
+}
+
+.cartoes-hoje__alca,
+.cartoes-hoje__esconder {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: var(--raio-p);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra);
+  font-weight: 700;
+  cursor: inherit;
+}
+
+/* Na alça o toque arrasta; no resto do cartão, rola a tela. */
+.cartoes-hoje__alca {
+  touch-action: none;
+  user-select: none;
+}
+
+.cartoes-hoje__esconder {
+  cursor: pointer;
+}
+
+.cartoes-hoje__ocultos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-2);
+}

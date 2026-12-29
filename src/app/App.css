@@ -1,0 +1,4 @@
+.app__carregando {
+  padding: var(--espaco-5);
+  color: var(--cor-texto-suave);
+}

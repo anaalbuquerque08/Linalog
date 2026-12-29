@@ -81,7 +81,7 @@ export function EditorJanela({ estilo, capa }: { estilo: EstiloJanela; capa: Rea
       </section>
 
       <section>
-        <h3>Capa do jogo</h3>
+        <h3>Imagens do jogo</h3>
         {capa}
       </section>
 

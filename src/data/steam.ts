@@ -37,6 +37,8 @@ export const steamId = () => obter<{ id?: string }>('config', 'steam')?.id;
 
 /** Capa em pé e, se o jogo não tiver, a deitada. */
 export const capaDoJogo = (appid: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_600x900.jpg`;
+/** Faixa larga da biblioteca (1920×620), para o topo das janelas. */
+export const faixaDoJogo = (appid: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_hero.jpg`;
 export const capaReserva = (appid: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
 
 export function conectarSteam(): void {

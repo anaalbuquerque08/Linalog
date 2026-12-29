@@ -517,47 +517,6 @@ button.jogo:hover .jogo__capa {
   background: var(--cor-destaque-suave);
 }
 
-.ficha__numeros {
-  display: flex;
-  padding: var(--espaco-3) 0;
-  border-block: 1px solid var(--cor-contorno);
-}
-
-.ficha__numeros div {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.ficha__numeros div + div {
-  border-left: 1px solid var(--cor-contorno);
-}
-
-.ficha__numeros strong {
-  font-family: var(--fonte-titulo, var(--fonte));
-  font-size: 1.25rem;
-}
-
-.ficha__numeros span {
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-p);
-}
-
-.ficha__dados progress {
-  width: 100%;
-  height: 3px;
-  margin-top: calc(var(--espaco-4) * -1 - 1px);
-  border: 0;
-  background: transparent;
-  appearance: none;
-}
-
-.ficha__dados progress::-webkit-progress-bar { background: transparent; }
-.ficha__dados progress::-webkit-progress-value { background: var(--cor-destaque); }
-.ficha__dados progress::-moz-progress-bar { background: var(--cor-destaque); }
-
 .ficha__chips,
 .ficha__estrelas,
 .ficha__rodape {
@@ -669,25 +628,6 @@ button.jogo:hover .jogo__capa {
   padding: var(--espaco-3) 2rem 2rem;
 }
 
-.ficha__situacao {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-4);
-  padding: var(--espaco-4);
-  border: 1px solid var(--cor-contorno);
-  border-radius: var(--raio-g);
-  background: rgb(255 255 255 / 0.28);
-}
-
-:root[data-tema='escuro'] .ficha__situacao {
-  background: rgb(255 255 255 / 0.06);
-}
-
-.ficha__situacao h3 {
-  margin-bottom: var(--espaco-2);
-  text-align: center;
-}
-
 .ficha__par {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
@@ -771,12 +711,10 @@ button.jogo:hover .jogo__capa {
 .finalizados .jogo__capa { flex: none; width: 3rem; }
 .finalizados .jogo__selos { display: none; }
 .finalizados strong { flex: 1; min-width: 0; }
-.finalizados span:last-child { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.finalizados__marcas { display: flex; align-items: center; gap: var(--espaco-2); color: var(--cor-texto-suave); font-size: var(--texto-p); white-space: nowrap; }
+.finalizados__favorito { color: #d9506b; }
+.finalizados__platina { color: #c98a1e; }
 
-/* Meses de um ano: capas um pouco maiores. */
-.capas.capas--meses {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-}
 
 .resumo {
   display: grid;
@@ -1248,7 +1186,6 @@ button.jogo:hover .jogo__capa {
 .filtros__chips { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
 .filtros__chips button { padding: 0.45rem 0.95rem; border-radius: 2rem; }
 
-
 .backlog__botoes { display: flex; flex-wrap: wrap; gap: var(--espaco-3); }
 
 .backlog__botoes button {
@@ -1509,3 +1446,127 @@ button.jogo:hover .jogo__capa {
   .janela:has(.saiu), .saiu__raios { animation: none; }
   .confete { display: none; }
 }
+
+.ficha__numeros div,
+.ficha__bloco {
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: rgb(255 255 255 / 0.28);
+}
+:root[data-tema='escuro'] .ficha__numeros div,
+:root[data-tema='escuro'] .ficha__bloco { background: rgb(255 255 255 / 0.06); }
+
+.ficha__bloco { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); }
+.ficha__dados .ficha__bloco > h3 { color: inherit; font-size: 1.05rem; text-align: center; }
+.ficha__bloco .ficha__par h3 { margin-bottom: var(--espaco-2); text-align: center; }
+
+.ficha__situacoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--espaco-2); }
+.ficha__situacoes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) 0.25rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 1.1rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--texto-p);
+  cursor: pointer;
+}
+.ficha__situacoes button:hover { border-color: var(--cor-destaque); }
+.ficha__situacoes button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: 700;
+}
+
+.ficha__situacoes button[aria-pressed='false'] {
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+:root[data-tema='escuro'] .ficha__situacoes button[aria-pressed='false'] { background: rgb(255 255 255 / 0.08); }
+
+/* Datas com cara de campo, para se ver onde tocar. */
+.jogos .ficha__bloco .ficha__campos input,
+.jogos .ficha__bloco .ficha__campos select {
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-p);
+  background: rgb(255 255 255 / 0.55);
+  font-weight: 600;
+}
+:root[data-tema='escuro'] .jogos .ficha__bloco .ficha__campos input,
+:root[data-tema='escuro'] .jogos .ficha__bloco .ficha__campos select { background: rgb(255 255 255 / 0.08); }
+
+/* Cartões dos números: a fileira se reparte conforme a largura, e a letra encolhe junto. */
+.ficha__numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: var(--espaco-2); }
+.ficha__numeros div {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: var(--espaco-3);
+  text-align: center;
+}
+.ficha__numeros strong { max-width: 100%; font-family: var(--fonte-titulo, var(--fonte)); font-size: clamp(1rem, 15cqi, 1.5rem); white-space: nowrap; }
+.ficha__numeros span { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+
+.ficha__numeros progress {
+  width: 100%;
+  height: 5px;
+  margin-top: var(--espaco-2);
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--cor-destaque-suave);
+  appearance: none;
+}
+.ficha__numeros progress::-webkit-progress-bar { background: var(--cor-destaque-suave); }
+.ficha__numeros progress::-webkit-progress-value { background: var(--cor-destaque); border-radius: 5px; }
+.ficha__numeros progress::-moz-progress-bar { background: var(--cor-destaque); }
+
+.ficha__situacoes { grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 45%), 1fr)); }
+@media (min-width: 30rem) { .ficha__situacoes { grid-template-columns: repeat(3, 1fr); } }
+
+/* A faixa do jogo é mais larga que alta: mostra inteira nas janelas grandes. */
+.ficha__arte { aspect-ratio: 1920 / 620; min-height: 8rem; }
+.ficha__arte--pequena { aspect-ratio: 1920 / 360; min-height: 5rem; }
+
+/* Cada mês do ano: o nome abre o mês; os vazios ficam numa fileirinha embaixo. */
+.mes__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mes__titulo h3 { margin: 0; text-transform: capitalize; }
+.mes__titulo span { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+
+.mes__vazios { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.mes__vazios button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 2rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+/* Capa e banner lado a lado no lápis. */
+.ficha__imagens { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-4); }
+.ficha__imagens figure { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); margin: 0; }
+.ficha__imagens figcaption { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.ficha__imagens figure:last-child { flex: 0 1 25.5rem; min-width: min(14rem, 100%); }
+.ficha__banner { align-self: stretch; aspect-ratio: 1920 / 620; border-radius: var(--raio-p); background: var(--cor-destaque-suave); }
+.ficha__banner > img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; mask-image: none; }

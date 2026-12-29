@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, Dices, Library, ListFilter, ListPlus, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Dices, Heart, Library, ListFilter, ListPlus, Pencil, Plus, RefreshCw, Trash2, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { apagar, listar } from '../../data/armazem';
@@ -20,6 +20,7 @@ import { NovoJogo } from './NovoJogo';
 import { Resenhas } from './Resenhas';
 import { useDuracoes } from './useDuracoes';
 import { useFichas } from './useFichas';
+import { usePlatinas } from './usePlatinas';
 import './Jogos.css';
 
 const POR_VEZ = 24;
@@ -36,6 +37,27 @@ function Grade({ itens, abrir }: { itens: Item[]; abrir: (id: string) => void })
           <button type="button" className="jogo" onClick={() => abrir(i.id)}>
             <CapaJogo item={i} />
             <span className="jogo__nome">{i.nome}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Jogos em linhas: capinha, nome, favorito, platina e horas. */
+function Linhas({ itens, abrir }: { itens: Item[]; abrir: (id: string) => void }) {
+  return (
+    <ul className="finalizados">
+      {itens.map((item) => (
+        <li key={item.id}>
+          <button type="button" onClick={() => abrir(item.id)}>
+            <CapaJogo item={item} />
+            <strong>{item.nome}</strong>
+            <span className="finalizados__marcas">
+              {item.favorito && <Heart size={16} fill="currentColor" className="finalizados__favorito" aria-label="Favorito" />}
+              {foiPlatinado(item) && <Trophy size={16} className="finalizados__platina" aria-label="Platinado" />}
+              {item.minutos !== undefined && horas(item.minutos)}
+            </span>
           </button>
         </li>
       ))}
@@ -138,6 +160,7 @@ export function Jogos({ voltar }: { voltar: () => void }) {
   const marcas = new Map(listar<Marca>('jogos').map((r) => [r.id, r.dados]));
   const itens = juntar(id ? (dados?.jogos ?? []) : [], marcas);
   const visiveis = itens.filter((i) => !i.oculto);
+  usePlatinas(visiveis);
   const listas = listar<{ nome: string }>('listas').sort((a, b) => a.dados.nome.localeCompare(b.dados.nome, 'pt-BR'));
   const lista = listas.find((l) => l.id === idLista);
   const jogando = visiveis.filter((i) => i.estado === 'jogando');
@@ -184,6 +207,11 @@ export function Jogos({ voltar }: { voltar: () => void }) {
   const destacado = ano ?? String(new Date().getFullYear());
   const botoesDosAnos = anos(visiveis).map((a) => ({ chave: a, rotulo: a, quantidade: quantosEm(a), ativo: a === destacado, abrir: () => ir({ ano: a }) }));
   const finalizados = anoFinalizado ? finalizadosDoAno(visiveis, anoFinalizado) : [];
+
+  const mesesDoAno = ano ? MESES.map((m) => {
+    const chave = `${ano}-${m}`;
+    return { chave, jogos: [...doMes(visiveis, chave), ...sugestoesDoMes(visiveis, chave)] };
+  }) : [];
 
   const jogoAberto = itens.find((i) => i.id === aberto);
 
@@ -266,18 +294,24 @@ export function Jogos({ voltar }: { voltar: () => void }) {
         <>
           <Periodos rotulo="Anos" botoes={botoesDosAnos} />
           <h2 className="jogos__titulo">{ano}</h2>
-          <div className="capas capas--meses">
-            {MESES.map((m) => {
-              const chave = `${ano}-${m}`;
-              const marcados = doMes(visiveis, chave);
-              const sugeridos = sugestoesDoMes(visiveis, chave);
-              return (
-                <Capa key={m} titulo={nomeDoMes(chave)} imagem={capaDe([...marcados, ...sugeridos])} icone={<CalendarDays size={28} aria-hidden />}
-                  detalhe={marcados.length > 0 ? quantos(marcados.length) : sugeridos.length > 0 ? `${sugeridos.length} para marcar` : 'vazio'}
-                  aoAbrir={() => ir({ ano, mes: chave })} />
-              );
-            })}
-          </div>
+          {mesesDoAno.map(({ chave, jogos }) => jogos.length > 0 && (
+            <section key={chave} className="jogos__secao">
+              <button type="button" className="mes__titulo" onClick={() => ir({ ano, mes: chave })}>
+                <h3>{nomeDoMes(chave)}</h3>
+                <span>{quantos(jogos.length)}</span>
+                <ChevronRight size={16} aria-hidden />
+              </button>
+              <Linhas itens={jogos} abrir={setAberto} />
+            </section>
+          ))}
+          {mesesDoAno.some((m) => m.jogos.length === 0) && (
+            <div className="mes__vazios" role="group" aria-label="Meses sem jogos">
+              <span>Sem jogos:</span>
+              {mesesDoAno.filter((m) => m.jogos.length === 0).map(({ chave }) => (
+                <button key={chave} type="button" onClick={() => ir({ ano, mes: chave })}>{nomeDoMes(chave)}</button>
+              ))}
+            </div>
+          )}
         </>
       ) : noBacklog ? (
         <Backlog itens={daTela!} mostrados={passam(daTela!)} abrir={setAberto} adicionar={() => setEditandoLista('backlog')} />
@@ -289,17 +323,7 @@ export function Jogos({ voltar }: { voltar: () => void }) {
             const doMesm = finalizados.filter((f) => f.mes === `${anoFinalizado}-${m}` && passam([f.item]).length > 0);
             return doMesm.length > 0 && (
               <Secao key={m} titulo={nomeDoMes(`${anoFinalizado}-${m}`)}>
-                <ul className="finalizados">
-                  {doMesm.map(({ item }) => (
-                    <li key={item.id}>
-                      <button type="button" onClick={() => setAberto(item.id)}>
-                        <CapaJogo item={item} />
-                        <strong>{item.nome}</strong>
-                        {item.minutos !== undefined && <span>{horas(item.minutos)}</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <Linhas itens={doMesm.map((f) => f.item)} abrir={setAberto} />
               </Secao>
             );
           })}

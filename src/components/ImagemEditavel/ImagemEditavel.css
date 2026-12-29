@@ -50,3 +50,14 @@
   inset: auto 0 100% 0;
   font-size: var(--texto-p);
 }
+
+/* O botão é um <label>: estilos de formulário da tela em volta não podem tirar o ícone do meio. */
+.imagem-editavel label.imagem-editavel__botao,
+.imagem-editavel button.imagem-editavel__botao {
+  display: grid;
+  place-items: center;
+  place-content: center;
+  gap: 0;
+  padding: 0;
+  line-height: 0;
+}

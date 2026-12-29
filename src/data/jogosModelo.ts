@@ -21,6 +21,8 @@ export interface Marca {
   jogadoEm?: string;
   oculto?: boolean;
   favorito?: boolean;
+  /** A platina da Steam já foi anotada: se a pessoa desmarcar, não volta sozinha. */
+  platinaSteam?: boolean;
   /** Quer jogar antes do resto do backlog */
   prioridade?: boolean;
   /** De 1 a 5 */
@@ -76,7 +78,9 @@ export const escondido = (appid: number | undefined, marca?: Marca) =>
 export function juntar(steam: JogoSteam[], marcas: Map<string, Marca>): Item[] {
   const daSteam: Item[] = steam.map((j) => {
     const marca = marcas.get(String(j.appid));
-    return { ...marca, id: String(j.appid), appid: j.appid, nome: j.nome, minutos: j.minutos, recentes: j.recentes, ultimo: j.ultimo, oculto: escondido(j.appid, marca) };
+    return { ...marca, id: String(j.appid), appid: j.appid, nome: j.nome, minutos: j.minutos, recentes: j.recentes,
+      // Sem nenhum minuto não foi jogado, mesmo que a Steam mande uma data.
+      ultimo: j.minutos > 0 ? j.ultimo : 0, oculto: escondido(j.appid, marca) };
   });
   const aMao: Item[] = [...marcas]
     .filter(([, m]) => m.manual)
@@ -110,7 +114,19 @@ export function aoMarcar(item: Item, estado: string, agora = new Date()): Partia
   const campo = CAMPO_DA_DATA[estado as keyof typeof CAMPO_DA_DATA];
   if (!campo) return { estado };
   const recente = estado !== 'jogando' && item.estado !== 'jogando' && item.ultimo ? new Date(item.ultimo * 1000) : agora;
-  return { estado, [campo]: item[campo] ?? diaDe(recente) };
+  const data = item[campo] ?? diaDe(recente);
+  return { estado, [campo]: data, ...(estado === 'platinado' && { fim: item.fim ?? data }) };
+}
+
+/**
+ * 100% das conquistas: entra em platinados e em finalizados, no dia da última conquista.
+ * Não passa por cima de datas escritas pela pessoa.
+ */
+export function aoPlatinarNaSteam(marca: Marca, ultima: number): Partial<Marca> | null {
+  if (marca.platinaSteam) return null;
+  const platinadoEm = marca.platinadoEm ?? diaDe(new Date(ultima * 1000));
+  const emAndamento = marca.estado === 'jogando' || marca.estado === 'rejogado';
+  return { platinaSteam: true, platinadoEm, fim: marca.fim ?? platinadoEm, estado: emAndamento ? marca.estado : 'platinado' };
 }
 
 /** Desmarcar apaga a data daquela situação, para desfazer um toque errado. */

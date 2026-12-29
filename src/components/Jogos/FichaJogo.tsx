@@ -1,10 +1,11 @@
-import { Eye, EyeOff, ExternalLink, Heart, Pencil, Star, Trash2 } from 'lucide-react';
+import { Bookmark, CircleCheck, Eye, EyeOff, ExternalLink, Gamepad2, Heart, Pencil, Play, RotateCcw, Star, Trash2, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { apagar, listar, obter, salvar } from '../../data/armazem';
 import { removerImagem } from '../../data/imagens';
 import { aoDesmarcar, aoMarcar, SITUACOES, type Item, type Marca } from '../../data/jogosModelo';
-import { capaReserva, conquistas, lojaDoJogo, type Conquistas, type Loja } from '../../data/steam';
+import { conquistas, lojaDoJogo, type Conquistas, type Loja } from '../../data/steam';
 import { ImagemEditavel } from '../ImagemEditavel/ImagemEditavel';
+import { ArteTopo, chaveDoBanner } from './ArteTopo';
 import { CapaJogo, chaveDaCapa } from './CapaJogo';
 import { EditorJanela, lerEstilo, variaveisDaJanela } from './estiloJanela';
 import { Janela } from './Janela';
@@ -16,6 +17,9 @@ const data = (segundos: number) => new Date(segundos * 1000).toLocaleDateString(
 export function marcar(id: string, mudanca: Partial<Marca>) {
   void salvar('jogos', id, { ...obter<Marca>('jogos', id), ...mudanca });
 }
+
+const ICONES = { jogando: Gamepad2, finalizado: CircleCheck, platinado: Trophy, rejogado: RotateCcw, backlog: Bookmark, jogado: Play };
+const ROTULOS = { jogando: 'Jogando', finalizado: 'Finalizei', platinado: 'Platinei', rejogado: 'Rejoguei', backlog: 'Quero jogar', jogado: 'Só joguei' };
 
 const DIFICULDADES = ['Fácil', 'Normal', 'Difícil', 'Muito difícil'];
 const RECOMENDA = ['Sim, muito', 'Talvez', 'Não'];
@@ -46,7 +50,6 @@ function useLoja(appid?: number) {
 /** Tudo sobre um jogo, e onde a pessoa marca situação, favorito, nota, mês e listas. */
 export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void }) {
   const [feitas, setFeitas] = useState<Conquistas>();
-  const [semArte, setSemArte] = useState(false);
   const listas = listar<{ nome: string }>('listas');
   const loja = useLoja(item.appid);
   const estilo = lerEstilo();
@@ -54,9 +57,16 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
   const ano = loja?.lancamento?.match(/\d{4}/)?.[0];
   const resumo = [ano, loja?.generos?.slice(0, 2).join(', '), item.familia && 'Da família'].filter(Boolean).join(' · ') || item.manual?.plataforma;
   const terminou = ['finalizado', 'platinado', 'rejogado', 'jogado'].includes(item.estado ?? '');
-  const dataDaSituacao = ({ finalizado: ['fim', 'Terminei em'], platinado: ['platinadoEm', 'Platinado em'], rejogado: ['rejogadoEm', 'Rejoguei em'], jogado: ['jogadoEm', 'Joguei em'] } as const)[
-    item.estado as 'finalizado'
-  ];
+  // Só as datas que fazem sentido para a situação; platinado também tem a de quando terminou.
+  const porSituacao: Record<string, ['inicio' | 'fim' | 'platinadoEm' | 'rejogadoEm' | 'jogadoEm', string][]> = {
+    jogando: [['inicio', 'Comecei em']],
+    finalizado: [['inicio', 'Comecei em'], ['fim', 'Finalizei em']],
+    platinado: [['inicio', 'Comecei em'], ['fim', 'Finalizei em'], ['platinadoEm', 'Platinei em']],
+    rejogado: [['rejogadoEm', 'Rejoguei em']],
+    jogado: [['jogadoEm', 'Joguei em']],
+
+  };
+  const datas = porSituacao[item.estado ?? ''] ?? [];
   const numeros = [
     item.minutos !== undefined && [horas(item.minutos), 'jogadas'],
     !!feitas?.total && [`${feitas.feitas}/${feitas.total}`, 'conquistas'],
@@ -68,14 +78,18 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
     if (item.appid && (item.minutos || item.familia)) conquistas(item.appid).then(setFeitas).catch(() => {});
   }, [item.appid, item.minutos, item.familia]);
 
-  const mudarSituacao = (estado: string) => marcar(item.id, estado === item.estado ? aoDesmarcar(estado) : aoMarcar(item, estado));
+  const mudarSituacao = (estado: string) => {
+    if (estado !== item.estado) return marcar(item.id, aoMarcar(item, estado));
+    // Desfazer a platina leva junto o "finalizei" que ela mesma preencheu.
+    marcar(item.id, { ...aoDesmarcar(estado), ...(estado === 'platinado' && item.fim === item.platinadoEm && { fim: undefined }) });
+  };
 
   return (
     <Janela
       titulo={item.nome}
       aoFechar={aoFechar}
       estilo={variaveisDaJanela(estilo)}
-      topo={item.appid && !semArte && estilo.arte !== 'sem' ? <img className={`ficha__arte ficha__arte--${estilo.arte}`} src={capaReserva(item.appid)} alt="" onError={() => setSemArte(true)} /> : undefined}
+      topo={<ArteTopo key={item.id} id={item.id} appid={item.appid} arte={estilo.arte} />}
       acao={
         <>
         <button type="button" aria-pressed={editando} aria-label="Personalizar esta janela" title="Personalizar esta janela" onClick={() => setEditando((v) => !v)}>
@@ -91,9 +105,20 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
       <div className="ficha__dados">
         {editando && (
           <EditorJanela estilo={estilo} capa={
-            <ImagemEditavel editavel chave={chaveDaCapa(item.id)} rotulo="a capa" ladoMaximo={600} className="ficha__capa">
-              <CapaJogo item={item} />
-            </ImagemEditavel>
+            <div className="ficha__imagens">
+              <figure>
+                <ImagemEditavel editavel chave={chaveDaCapa(item.id)} rotulo="a capa" ladoMaximo={600} className="ficha__capa">
+                  <CapaJogo item={item} />
+                </ImagemEditavel>
+                <figcaption>Capa</figcaption>
+              </figure>
+              <figure>
+                <ImagemEditavel editavel chave={chaveDoBanner(item.id)} rotulo="o banner" ladoMaximo={1920} className="ficha__banner">
+                  <ArteTopo id={item.id} appid={item.appid} arte="grande" />
+                </ImagemEditavel>
+                <figcaption>Banner</figcaption>
+              </figure>
+            </div>
           } />
         )}
         {resumo && <p className="ficha__resumo">{resumo}</p>}
@@ -102,60 +127,63 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
         {numeros.length > 0 && (
           <div className="ficha__numeros">
             {numeros.map(([valor, rotulo]) => (
-              <div key={rotulo}><strong>{valor}</strong><span>{rotulo}</span></div>
+              <div key={rotulo}>
+                <strong>{valor}</strong><span>{rotulo}</span>
+                {rotulo === 'conquistas' && <progress value={feitas!.feitas} max={feitas!.total} aria-label={`Conquistas: ${porcentagem}%`} />}
+              </div>
             ))}
           </div>
         )}
-        {!!feitas?.total && <progress value={feitas.feitas} max={feitas.total} aria-label={`Conquistas: ${porcentagem}%`} />}
 
-        <div className="ficha__chips" role="group" aria-label="Situação">
-          {SITUACOES.map((s) => (
-            <button key={s.valor} type="button" aria-pressed={item.estado === s.valor} onClick={() => mudarSituacao(s.valor)}>
-              {s.valor === 'backlog' ? 'Backlog' : s.rotulo}
-            </button>
-          ))}
-        </div>
-
-        {item.estado ? (
-          <div className="ficha__situacao">
+        <section className="ficha__bloco">
+          <h3>O que você fez nesse jogo?</h3>
+          <div className="ficha__situacoes">
+            {SITUACOES.map((s) => {
+              const Icone = ICONES[s.valor];
+              return (
+                <button key={s.valor} type="button" aria-pressed={item.estado === s.valor} onClick={() => mudarSituacao(s.valor)}>
+                  <Icone size={22} aria-hidden />{ROTULOS[s.valor]}
+                </button>
+              );
+            })}
+          </div>
+          {item.estado ? (
             <div className="ficha__campos">
-              {['jogando', 'finalizado', 'platinado'].includes(item.estado) && (
-                <label>Comecei em
-                  <input type="date" value={item.inicio ?? ''} onChange={(e) => marcar(item.id, { inicio: e.target.value || undefined })} />
+              {datas.map(([campo, rotulo]) => (
+                <label key={campo}>{rotulo}
+                  <input type="date" value={item[campo] ?? ''}
+                    onChange={(e) => marcar(item.id, { [campo]: e.target.value || undefined, ...(campo !== 'inicio' && { mes: undefined }) })} />
                 </label>
-              )}
-              {dataDaSituacao && (
-                <label>{dataDaSituacao[1]}
-                  <input type="date" value={item[dataDaSituacao[0]] ?? ''} onChange={(e) => marcar(item.id, { [dataDaSituacao[0]]: e.target.value || undefined, mes: undefined })} />
-                </label>
-              )}
+              ))}
               <label>{item.estado === 'backlog' ? 'Onde vou jogar' : 'Onde joguei'}
                 <select value={item.plataforma ?? item.manual?.plataforma ?? 'Steam'} onChange={(e) => marcar(item.id, { plataforma: e.target.value })}>
                   {['Steam', ...PLATAFORMAS].map((p) => <option key={p}>{p}</option>)}
                 </select>
               </label>
             </div>
-            {terminou && (
-              <div className="ficha__par">
-                <div><Chips titulo="Dificuldade" opcoes={DIFICULDADES} valor={item.dificuldade} aoMudar={(dificuldade) => marcar(item.id, { dificuldade })} /></div>
-                <div><Chips titulo="Recomendaria?" opcoes={RECOMENDA} valor={item.recomenda} aoMudar={(recomenda) => marcar(item.id, { recomenda })} /></div>
-              </div>
-            )}
+          ) : (
+            <p className="ficha__resumo ficha__dica">Toque em uma opção para anotar as datas.</p>
+          )}
+        </section>
+
+        <section className="ficha__bloco">
+          <h3>O que você achou?</h3>
+          <div className="ficha__estrelas" role="group" aria-label="Minha nota">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} type="button" aria-label={`${n} de 5`} aria-pressed={item.nota === n} onClick={() => marcar(item.id, { nota: item.nota === n ? undefined : n })}>
+                <Star size={30} strokeWidth={1.5} fill={n <= (item.nota ?? 0) ? 'currentColor' : 'none'} aria-hidden />
+              </button>
+            ))}
           </div>
-        ) : (
-          <p className="ficha__resumo ficha__dica">Marque a situação para preencher datas, onde jogou e o resto.</p>
-        )}
-
-        <div className="ficha__estrelas" role="group" aria-label="Minha nota">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" aria-label={`${n} de 5`} aria-pressed={item.nota === n} onClick={() => marcar(item.id, { nota: item.nota === n ? undefined : n })}>
-              <Star size={24} strokeWidth={1.5} fill={n <= (item.nota ?? 0) ? 'currentColor' : 'none'} aria-hidden />
-            </button>
-          ))}
-        </div>
-
-        <textarea rows={4} maxLength={5000} aria-label="Minha resenha" placeholder="Minha resenha…" defaultValue={item.comentario ?? ''}
-          onChange={(e) => marcar(item.id, { comentario: e.target.value, comentarioEm: Date.now() })} />
+          {terminou && (
+            <div className="ficha__par">
+              <div><Chips titulo="Dificuldade" opcoes={DIFICULDADES} valor={item.dificuldade} aoMudar={(dificuldade) => marcar(item.id, { dificuldade })} /></div>
+              <div><Chips titulo="Recomendaria?" opcoes={RECOMENDA} valor={item.recomenda} aoMudar={(recomenda) => marcar(item.id, { recomenda })} /></div>
+            </div>
+          )}
+          <textarea rows={4} maxLength={5000} aria-label="Minha resenha" placeholder="Minha resenha…" defaultValue={item.comentario ?? ''}
+            onChange={(e) => marcar(item.id, { comentario: e.target.value, comentarioEm: Date.now() })} />
+        </section>
 
         <details className="ficha__mais">
           <summary>Listas e opções</summary>

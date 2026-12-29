@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DURACOES, type Filtro, type Modo } from '../../data/jogosModelo';
-import { capaReserva } from '../../data/steam';
 import { Botao } from '../Botao/Botao';
+import { ArteTopo } from './ArteTopo';
 import { lerEstilo, variaveisDaJanela } from './estiloJanela';
 import { Janela } from './Janela';
 
@@ -32,13 +32,12 @@ interface Props {
 /** Mesma cara da janela do jogo, inclusive o que a pessoa personalizou nela. */
 export function Filtros({ filtro, aoMudar, generos, quantidade, total, appid, aviso, aoFechar }: Props) {
   const estilo = lerEstilo();
-  const [semArte, setSemArte] = useState<number>();
   // A arte escolhida ao abrir fica: não troca a cada toque num filtro.
   const [arte] = useState(appid);
 
   return (
     <Janela titulo="Filtrar jogos" aoFechar={aoFechar} estilo={variaveisDaJanela(estilo)}
-      topo={estilo.arte === 'sem' ? undefined : (arte && semArte !== arte ? <img className={`ficha__arte ficha__arte--${estilo.arte}`} src={capaReserva(arte)} alt="" onError={() => setSemArte(arte)} /> : undefined)}>
+      topo={arte && estilo.arte !== 'sem' ? <ArteTopo id={String(arte)} appid={arte} arte={estilo.arte} /> : undefined}>
       <div className="ficha__dados">
         <p className="ficha__resumo" role="status">
           {quantidade === total ? quantos(total) : `${quantidade} de ${quantos(total)}`}

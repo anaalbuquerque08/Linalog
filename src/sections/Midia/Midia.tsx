@@ -5,7 +5,8 @@ import { Musicas, type Vista } from '../../components/Musicas/Musicas';
 import { Pagina } from '../../components/Pagina/Pagina';
 import { obter } from '../../data/armazem';
 import { historico } from '../../data/musicas';
-import { capaReserva } from '../../data/steam';
+import { chaveDoBanner } from '../../components/Jogos/ArteTopo';
+import { capaReserva, faixaDoJogo } from '../../data/steam';
 import { lerImagem } from '../../data/imagens';
 import { chaveDaCapa } from '../../components/Jogos/CapaJogo';
 import { useVersaoDados } from '../../data/useDados';
@@ -32,7 +33,7 @@ export default function Midia({ secao }: { secao: Secao }) {
           <Musicas vista={vista} mes={busca.get('mes') ?? ''} abrir={abrir} voltar={voltar} />
         ) : (
           <Vitrine musica={ultima && `${ultima.titulo} · ${ultima.artista}`} capaDaMusica={ultima?.capaGrande} abrirMusica={() => abrir('painel')}
-            jogo={jogo?.nome} capaDoJogo={jogo && (lerImagem(chaveDaCapa(String(jogo.appid))) ?? capaReserva(jogo.appid))}
+            jogo={jogo?.nome} artesDoJogo={jogo && [lerImagem(chaveDoBanner(String(jogo.appid))), faixaDoJogo(jogo.appid), lerImagem(chaveDaCapa(String(jogo.appid))), capaReserva(jogo.appid)]}
             abrirJogos={() => setBusca({ ver: 'jogos' })} />
         )}
       </div>

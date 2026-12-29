@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { anos, aoDesmarcar, aoMarcar, doMes, entradas, juntar, sugestoesDoMes, type Marca, appidDe, resumo, filtrarBacklog } from '../src/data/jogosModelo.ts';
+import { anos, aoDesmarcar, aoMarcar, doMes, entradas, juntar, sugestoesDoMes, type Marca, appidDe, resumo, filtrarBacklog, aoPlatinarNaSteam } from '../src/data/jogosModelo.ts';
 
 const dezembro = Math.floor(new Date(2026, 11, 15).getTime() / 1000);
 const steam = [
@@ -75,4 +75,19 @@ test('o sorteio respeita duração, gênero e jeito de jogar', () => {
   assert.deepEqual(ids(filtrarBacklog(itens, tudo, 'RPG', '', fichas)), ['2']);
   assert.deepEqual(ids(filtrarBacklog(itens, tudo, '', 'sozinha', fichas)), ['1']);
   assert.deepEqual(ids(filtrarBacklog(itens, tudo, '', 'dupla', fichas)), ['2']);
+});
+
+test('100% das conquistas vira platina e finalizado, sem pisar no que a pessoa escreveu', () => {
+  const ultima = new Date(2026, 2, 5, 12).getTime() / 1000;
+  assert.deepEqual(aoPlatinarNaSteam({}, ultima), { platinaSteam: true, platinadoEm: '2026-03-05', fim: '2026-03-05', estado: 'platinado' });
+  const minha = aoPlatinarNaSteam({ fim: '2025-12-01', estado: 'jogando' }, ultima)!;
+  assert.deepEqual([minha.fim, minha.estado], ['2025-12-01', 'jogando']);
+  // Desmarcada pela pessoa, não volta.
+  assert.equal(aoPlatinarNaSteam({ platinaSteam: true }, ultima), null);
+});
+
+test('jogo com zero minutos não entra em mês nenhum, mesmo com data da Steam', () => {
+  const ultimo = new Date(2023, 11, 10).getTime() / 1000;
+  const [item] = juntar([{ appid: 5, nome: 'Nunca aberto', minutos: 0, recentes: 0, ultimo }], new Map());
+  assert.equal(sugestoesDoMes([item], '2023-12').length, 0);
 });

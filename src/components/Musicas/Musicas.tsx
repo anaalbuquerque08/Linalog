@@ -1,9 +1,9 @@
-import { ArrowLeft, CalendarDays, Music } from 'lucide-react';
+import { CalendarDays, ChevronLeft, Music, RefreshCw } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { guardarTocadas, historico } from '../../data/musicas';
 import { maisRepetidas, minutos, porMes, type Contagem } from '../../data/relatorio';
 import {
-  conectarSpotify, enderecoAceito, maisOuvidas, spotifyConectado, spotifyConfigurado, spotifyTemRelatorio,
+  conectarSpotify, enderecoAceito, maisOuvidas, spotifyConectado, spotifyConfigurado, spotifyPodeSalvar, spotifyTemPlaylists, spotifyTemRelatorio, tocar,
   type Destaque, type Periodo, type Tocada,
 } from '../../data/spotify';
 import { useVersaoDados } from '../../data/useDados';
@@ -12,9 +12,12 @@ import { Capa } from '../Capa/Capa';
 import { Cartao } from '../Cartao/Cartao';
 import { Seletor } from '../Seletor/Seletor';
 import { TocandoAgora } from '../TocandoAgora/TocandoAgora';
+import { BarraMusica } from './BarraMusica';
+import { MinhasPlaylists, UmaPlaylist } from './Playlists';
+import '../Jogos/Jogos.css';
 import './Musicas.css';
 
-export type Vista = 'painel' | 'hoje' | 'top' | 'meses' | 'mes';
+export type Vista = 'painel' | 'hoje' | 'top' | 'meses' | 'mes' | 'playlist';
 
 const PERIODOS: { valor: Periodo; rotulo: string }[] = [
   { valor: 'short_term', rotulo: 'Último mês' },
@@ -22,12 +25,33 @@ const PERIODOS: { valor: Periodo; rotulo: string }[] = [
   { valor: 'long_term', rotulo: 'Último ano' },
 ];
 
-function Linha({ imagem, nome, detalhe, link, lado }: Destaque & { lado?: ReactNode }) {
+/** De um endereço do Spotify (open.spotify.com/track/…) para o que o tocador entende. */
+function uriDoLink(link?: string) {
+  const [, tipo, id] = link?.match(/open\.spotify\.com\/(?:[\w-]+\/)?(track|artist|album|playlist)\/(\w+)/) ?? [];
+  return id ? `spotify:${tipo}:${id}` : undefined;
+}
+
+/** Toca pelo próprio app, sem abrir o Spotify; o aviso explica quando não dá. */
+function useTocar() {
+  const [aviso, setAviso] = useState('');
+  const tocarLink = (link?: string) => {
+    const uri = uriDoLink(link);
+    if (!uri) return undefined;
+    return () => {
+      setAviso('');
+      // Música vai solta; artista toca as músicas dele.
+      tocar(uri.startsWith('spotify:track:') ? { uri } : { contexto: uri }).catch((e: Error) => setAviso(e.message));
+    };
+  };
+  return { tocarLink, aviso: aviso && <p className="musicas__nota" role="alert">{aviso}</p> };
+}
+
+function Linha({ imagem, nome, detalhe, lado, aoTocar }: Destaque & { lado?: ReactNode; aoTocar?: () => void }) {
   return (
     <li className="musicas__linha">
       <span className="musicas__capa">{imagem ? <img src={imagem} alt="" loading="lazy" /> : <Music size={16} aria-hidden />}</span>
       <span className="musicas__texto">
-        <a href={link} target="_blank" rel="noreferrer">{nome}</a>
+        {aoTocar ? <button type="button" onClick={aoTocar} title="Tocar">{nome}</button> : <strong>{nome}</strong>}
         {detalhe && <span>{detalhe}</span>}
       </span>
       {lado !== undefined && <span className="musicas__lado">{lado}</span>}
@@ -58,6 +82,7 @@ const doDia = (lista: Tocada[]) => {
 function Hoje() {
   useVersaoDados();
   const lista = doDia(historico());
+  const { tocarLink, aviso } = useTocar();
 
   return (
     <Cartao titulo="O que você ouviu hoje">
@@ -66,9 +91,10 @@ function Hoje() {
       ) : (
         <>
           <Resumo ouvidas={lista} />
+          {aviso}
           <ul className="musicas__lista">
             {lista.map((m) => (
-              <Linha key={m.em} imagem={m.capa} nome={m.titulo} detalhe={m.artista} link={m.link}
+              <Linha key={m.em} imagem={m.capa} nome={m.titulo} detalhe={m.artista} aoTocar={tocarLink(m.link)}
                 lado={new Date(m.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
             ))}
           </ul>
@@ -103,10 +129,12 @@ function useTop(periodo: Periodo) {
 function MaisOuvidas() {
   const [periodo, setPeriodo] = useState<Periodo>('short_term');
   const { dados, erro } = useTop(periodo);
+  const { tocarLink, aviso } = useTocar();
 
   return (
     <>
       <Seletor rotulo="Período" valor={periodo} opcoes={PERIODOS} aoMudar={setPeriodo} />
+      {aviso}
       {erro && <p role="alert">Não consegui falar com o Spotify agora.</p>}
       {!erro && !dados && <p className="musicas__nota">Carregando…</p>}
       {dados && ([['Artistas', dados.artistas], ['Músicas', dados.musicas]] as const).map(([titulo, lista]) => (
@@ -115,7 +143,7 @@ function MaisOuvidas() {
           {lista.length === 0 ? <p className="musicas__nota">O Spotify ainda não tem dados desse período.</p> : (
             <ol className="capas">
               {lista.map((d, i) => (
-                <li key={i}><Capa selo={`${i + 1}º`} titulo={d.nome} detalhe={d.detalhe} imagem={d.imagemGrande} link={d.link} /></li>
+                <li key={i}><Capa selo={`${i + 1}º`} titulo={d.nome} detalhe={d.detalhe} imagem={d.imagemGrande} aoAbrir={tocarLink(d.link)} /></li>
               ))}
             </ol>
           )}
@@ -148,11 +176,13 @@ function Meses({ abrir }: { abrir: (mes: string) => void }) {
   );
 }
 
-function Ranking({ titulo, itens }: { titulo: string; itens: (Contagem & { imagem?: string })[] }) {
+function Ranking({ titulo, itens }: { titulo: string; itens: (Contagem & { imagem?: string; link?: string })[] }) {
+  const { tocarLink, aviso } = useTocar();
   return (
     <Cartao titulo={titulo}>
+      {aviso}
       <ol className="musicas__lista">
-        {itens.map((i) => <Linha key={i.nome} nome={i.nome} imagem={i.imagem} lado={`${i.vezes}×`} />)}
+        {itens.map((i) => <Linha key={i.nome} nome={i.nome} imagem={i.imagem} aoTocar={tocarLink(i.link)} lado={`${i.vezes}×`} />)}
       </ol>
     </Cartao>
   );
@@ -169,7 +199,8 @@ function Mes({ mes }: { mes: string }) {
       <h2>{nomeDoMes(mes)}</h2>
       <Resumo ouvidas={ouvidas} />
       <div className="musicas__colunas">
-        <Ranking titulo="Mais repetidas" itens={comCapa(maisRepetidas(ouvidas.map((m) => m.titulo), 10), (m) => m.titulo)} />
+        <Ranking titulo="Mais repetidas" itens={comCapa(maisRepetidas(ouvidas.map((m) => m.titulo), 10), (m) => m.titulo)
+          .map((i) => ({ ...i, link: ouvidas.find((m) => m.titulo === i.nome)?.link }))} />
         <Ranking titulo="Artistas" itens={comCapa(maisRepetidas(ouvidas.map((m) => primeiroArtista(m.artista)), 10), (m) => primeiroArtista(m.artista))} />
       </div>
     </section>
@@ -177,7 +208,7 @@ function Mes({ mes }: { mes: string }) {
 }
 
 /** Primeira tela: tocando agora e um quadro para cada relatório. */
-function Inicio({ abrir }: { abrir: (vista: Vista) => void }) {
+function Inicio({ abrir, versao }: { abrir: (vista: Vista, item?: string) => void; versao: number }) {
   useVersaoDados();
   const { dados } = useTop('short_term');
   const lista = historico();
@@ -188,6 +219,17 @@ function Inicio({ abrir }: { abrir: (vista: Vista) => void }) {
   return (
     <>
       <TocandoAgora />
+      {spotifyTemPlaylists() && !spotifyPodeSalvar() && (
+        <Botao variante="suave" onClick={() => void conectarSpotify()}>Liberar curtir e adicionar músicas</Botao>
+      )}
+      {spotifyTemPlaylists() ? (
+        <MinhasPlaylists versao={versao} abrir={(id) => abrir('playlist', id)} />
+      ) : (
+        <Cartao titulo="Suas playlists">
+          <p className="musicas__nota">Autorize mais uma vez para o app ler as suas playlists.</p>
+          <Botao onClick={() => void conectarSpotify()}>Liberar playlists</Botao>
+        </Cartao>
+      )}
       <div className="capas">
         <Capa selo="Artista do mês" titulo={artista?.nome ?? '—'} imagem={artista?.imagemGrande} aoAbrir={() => abrir('top')} />
         <Capa selo="Música do mês" titulo={musica?.nome ?? '—'} detalhe={musica?.detalhe} imagem={musica?.imagemGrande} aoAbrir={() => abrir('top')} />
@@ -199,8 +241,19 @@ function Inicio({ abrir }: { abrir: (vista: Vista) => void }) {
   );
 }
 
-export function Musicas({ vista, mes, abrir, voltar }: { vista: Vista; mes: string; abrir: (vista: Vista, mes?: string) => void; voltar: () => void }) {
+export function Musicas({ vista, mes, lista, abrir, voltar }: { vista: Vista; mes: string; lista: string; abrir: (vista: Vista, item?: string) => void; voltar: () => void }) {
   const [erro, setErro] = useState(false);
+  const [versao, setVersao] = useState(0);
+  const [sincronizando, setSincronizando] = useState(false);
+
+  const atualizar = async () => {
+    setSincronizando(true);
+    setErro(false);
+    setVersao((v) => v + 1);
+    await guardarTocadas().catch(() => setErro(true));
+    window.dispatchEvent(new Event('spotify:mudou'));
+    setSincronizando(false);
+  };
   const pronto = spotifyConectado() && spotifyTemRelatorio();
 
   useEffect(() => {
@@ -209,9 +262,16 @@ export function Musicas({ vista, mes, abrir, voltar }: { vista: Vista; mes: stri
 
   return (
     <div className="musicas">
-      <button type="button" className="musicas__voltar" onClick={voltar}>
-        <ArrowLeft size={18} aria-hidden /> Voltar
-      </button>
+      <div className="jogos__barra">
+        <button type="button" className="jogos__redondo" onClick={voltar} aria-label="Voltar" title="Voltar"><ChevronLeft size={20} aria-hidden /></button>
+        {pronto && (
+          <button type="button" className="jogos__redondo jogos__sincronizar" onClick={() => void atualizar()} disabled={sincronizando}
+            aria-label="Sincronizar com o Spotify" title="Sincronizar com o Spotify">
+            <Music size={20} aria-hidden />
+            <RefreshCw size={12} className={sincronizando ? 'gira' : undefined} aria-hidden />
+          </button>
+        )}
+      </div>
       {!pronto ? (
         <Cartao titulo="Seu Spotify">
           {!spotifyConfigurado ? (
@@ -228,11 +288,13 @@ export function Musicas({ vista, mes, abrir, voltar }: { vista: Vista; mes: stri
       ) : (
         <>
           {erro && <p role="alert">Não consegui atualizar pelo Spotify agora.</p>}
-          {vista === 'hoje' ? <Hoje />
+          <BarraMusica />
+          {vista === 'playlist' ? <UmaPlaylist key={lista} id={lista} />
+            : vista === 'hoje' ? <Hoje />
             : vista === 'top' ? <MaisOuvidas />
             : vista === 'meses' ? <Meses abrir={(m) => abrir('mes', m)} />
             : vista === 'mes' ? <Mes mes={mes} />
-            : <Inicio abrir={abrir} />}
+            : <Inicio abrir={abrir} versao={versao} />}
         </>
       )}
     </div>

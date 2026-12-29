@@ -1,0 +1,27 @@
+.acoes { display: flex; flex: none; flex-direction: row; align-items: center; gap: 2px; }
+.acoes .acoes__botao.acoes__botao {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.acoes .acoes__botao.acoes__botao:hover { background: var(--cor-destaque-suave); }
+.acoes .acoes__botao[aria-pressed='true'] { color: var(--cor-destaque); }
+.acoes small { max-width: 10rem; font-size: var(--texto-p); }
+
+/* Linha que toca, com as ações ao lado. */
+.faixas li, .achados li { display: flex; align-items: center; gap: var(--espaco-1, 0.25rem); }
+.faixas li > button, .achados li > button { flex: 1; min-width: 0; }
+
+.escolher { display: flex; flex-direction: column; gap: 0.35rem; max-height: 60vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.escolher button { display: flex; align-items: center; gap: var(--espaco-3); width: 100%; padding: 0.3rem 0.5rem 0.3rem 0.3rem; font-size: var(--texto-p); border: 1px solid var(--cor-contorno); border-radius: var(--raio-g); background: var(--cor-cartao); color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.escolher button:disabled { cursor: default; }
+.escolher img, .escolher i { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--raio-p); background: var(--cor-destaque-suave); object-fit: cover; }
+.escolher strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

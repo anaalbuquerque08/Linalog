@@ -785,66 +785,6 @@ button.jogo:hover .jogo__capa {
 .periodos strong { font-size: var(--texto-g); }
 .periodos span { color: var(--cor-texto-suave); font-size: var(--texto-p); }
 
-.carrossel {
-  display: flex;
-  gap: var(--espaco-4);
-  margin: 0;
-  padding: var(--espaco-1, 0.25rem) 0;
-  overflow-x: auto;
-  list-style: none;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  cursor: grab;
-}
-
-.carrossel > li {
-  flex: 0 0 82%;
-  min-width: 0;
-  scroll-snap-align: start;
-}
-
-.carrossel .destaque { height: 100%; user-select: none; }
-.carrossel img { -webkit-user-drag: none; }
-.carrossel--arrastando { scroll-snap-type: none; cursor: grabbing; }
-.carrossel--arrastando .destaque { cursor: grabbing; }
-
-/* Sempre três lado a lado quando há espaço. */
-@media (min-width: 48rem) {
-  .carrossel > li { flex-basis: calc((100% - 2 * var(--espaco-4)) / 3); }
-  .carrossel .destaque .jogo__capa { width: 5rem; }
-}
-
-.carrossel__pontos {
-  display: flex;
-  justify-content: center;
-  gap: 2px;
-  margin-top: calc(var(--espaco-3) * -1);
-}
-
-/* Área de toque maior que o ponto desenhado. */
-.carrossel__pontos button {
-  padding: 8px 3px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.carrossel__pontos button::before {
-  content: '';
-  display: block;
-  width: 5px;
-  height: 5px;
-  border-radius: 5px;
-  background: var(--cor-texto-suave);
-  opacity: 0.4;
-  transition: width 0.25s, opacity 0.25s;
-}
-
-.carrossel__pontos button[aria-current]::before {
-  width: 16px;
-  background: var(--cor-destaque);
-  opacity: 1;
-}
 
 .listas__topo {
   display: flex;

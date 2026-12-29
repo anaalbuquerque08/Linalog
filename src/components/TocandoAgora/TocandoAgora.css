@@ -152,3 +152,7 @@
   .tocando__painel { flex-basis: 8rem; }
   .tocando__controles { width: 100%; justify-content: center; }
 }
+
+@media (max-width: 32rem) {
+  .tocando .acoes { justify-content: center; width: 100%; }
+}

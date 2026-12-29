@@ -4,6 +4,7 @@ import {
   comandar, conectarSpotify, faixaAtual, spotifyConectado, spotifyControla, type Comando, type Faixa,
 } from '../../data/spotify';
 import { Botao } from '../Botao/Botao';
+import { AcoesMusica } from '../Musicas/AcoesMusica';
 import './TocandoAgora.css';
 
 const INTERVALO_MS = 10_000;
@@ -27,7 +28,11 @@ export function TocandoAgora() {
     buscar();
     const relogio = setInterval(buscar, INTERVALO_MS);
     document.addEventListener('visibilitychange', buscar);
+    // Quando outra parte do app manda tocar, atualiza sem esperar o relógio.
+    const aoMudar = () => void (espera.current = window.setTimeout(buscar, 700));
+    window.addEventListener('spotify:mudou', aoMudar);
     return () => {
+      window.removeEventListener('spotify:mudou', aoMudar);
       clearInterval(relogio);
       clearTimeout(espera.current);
       document.removeEventListener('visibilitychange', buscar);
@@ -101,6 +106,8 @@ export function TocandoAgora() {
         )}
         {aviso && <span className="tocando__artista" role="alert">{aviso}</span>}
       </div>
+
+      {faixa && <AcoesMusica key={faixa.uri} uri={faixa.uri} />}
 
       {faixa && controla && (
         <div className="tocando__controles">

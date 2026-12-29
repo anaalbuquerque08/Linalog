@@ -21,7 +21,7 @@ export default function Midia({ secao }: { secao: Secao }) {
   const ultima = historico()[0];
   const jogo = obter<{ ultimo?: { appid: number; nome: string } }>('config', 'steam')?.ultimo;
 
-  const abrir = (ver: Vista, mes?: string) => setBusca(mes ? { ver, mes } : { ver });
+  const abrir = (ver: Vista, item?: string) => setBusca(item ? { ver, [ver === 'playlist' ? 'lista' : 'mes']: item } : { ver });
   const voltar = () => setBusca(vista === 'mes' ? { ver: 'meses' } : vista === 'painel' ? {} : { ver: 'painel' });
 
   return (
@@ -30,7 +30,7 @@ export default function Midia({ secao }: { secao: Secao }) {
         {vista === 'jogos' ? (
           <Jogos voltar={() => setBusca({})} />
         ) : vista ? (
-          <Musicas vista={vista} mes={busca.get('mes') ?? ''} abrir={abrir} voltar={voltar} />
+          <Musicas vista={vista} mes={busca.get('mes') ?? ''} lista={busca.get('lista') ?? ''} abrir={abrir} voltar={voltar} />
         ) : (
           <Vitrine musica={ultima && `${ultima.titulo} · ${ultima.artista}`} capaDaMusica={ultima?.capaGrande} abrirMusica={() => abrir('painel')}
             jogo={jogo?.nome} artesDoJogo={jogo && [lerImagem(chaveDoBanner(String(jogo.appid))), faixaDoJogo(jogo.appid), lerImagem(chaveDaCapa(String(jogo.appid))), capaReserva(jogo.appid)]}

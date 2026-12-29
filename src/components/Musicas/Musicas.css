@@ -4,19 +4,6 @@
   gap: var(--espaco-4);
 }
 
-.musicas__voltar {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: var(--espaco-2);
-  min-height: var(--toque-minimo);
-  padding: 0 var(--espaco-4);
-  border: 1px solid var(--cor-contorno);
-  border-radius: 2rem;
-  background: var(--cor-cartao);
-  cursor: pointer;
-}
-
 .musicas__secao {
   display: flex;
   flex-direction: column;
@@ -81,14 +68,21 @@
   min-width: 0;
 }
 
-.musicas__texto a {
+.musicas__texto strong,
+.musicas__texto button {
   overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
+  font: inherit;
   font-weight: 600;
-  text-decoration: none;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.musicas__texto button { cursor: pointer; }
 
 .musicas__texto span,
 .musicas__lado {
@@ -102,4 +96,77 @@
 .musicas__lado {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* Linhas que tocam ao toque. */
+.faixas { display: flex; flex-direction: column; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
+.faixas button {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  padding: var(--espaco-2) var(--espaco-4) var(--espaco-2) var(--espaco-2);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.faixas button:hover { border-color: var(--cor-destaque); }
+.faixas img, .faixas button > i { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: var(--raio-p); background: var(--cor-destaque-suave); object-fit: cover; }
+.faixas .musicas__texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.playlist__topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-4); }
+.playlist__topo img { width: 8rem; height: 8rem; border-radius: var(--raio-g); object-fit: cover; box-shadow: var(--sombra); }
+.playlist__topo div { display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); min-width: 0; }
+.playlist__topo h2 { font-size: 1.6rem; }
+
+/* Capa de disco é quadrada; a dos jogos é deitada. */
+.pesquisa .achados--disco img { flex: none; width: 3rem; height: 3rem; object-fit: cover; }
+
+.musicas__titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
+.musicas__secao > button { align-self: flex-start; }
+
+/* Músicas curtidas: no mesmo estilo dos quadros da Mídia, sempre em primeiro. */
+.curtidas, .playlist__topo .playlist__coracao {
+  border: 1px solid var(--cor-contorno);
+  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--cor-destaque) 26%, transparent), transparent 65%), var(--cor-cartao);
+}
+.curtidas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: var(--espaco-4);
+  border-radius: 1.6rem;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.curtidas:hover { transform: translateY(-3px); border-color: var(--cor-destaque); }
+.curtidas__marca { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--cor-contorno); border-radius: 50%; background: color-mix(in srgb, var(--cor-cartao) 70%, transparent); }
+.curtidas__texto { display: flex; flex-direction: column; }
+.curtidas__texto strong { font-size: 1.35rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.curtidas__texto small { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.playlist__topo .playlist__coracao { display: grid; flex: none; place-items: center; width: 8rem; height: 8rem; border-radius: var(--raio-g); }
+
+.arrumar { display: flex; flex-direction: column; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
+.arrumar li { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-2); border: 1px solid var(--cor-contorno); border-radius: var(--raio-g); background: var(--cor-cartao); }
+.arrumar img, .arrumar li > i { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: var(--raio-p); background: var(--cor-destaque-suave); object-fit: cover; }
+.arrumar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arrumar button { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.arrumar button:hover { background: var(--cor-destaque-suave); }
+.arrumar .arrumar__alca { cursor: grab; touch-action: none; }
+.arrumar--ocultas li { opacity: 0.7; }
+
+/* Discos: quatro por fileira; no celular, dois e um pedaço do próximo. */
+.carrossel.carrossel--discos > li { flex-basis: 45%; }
+@media (min-width: 48rem) {
+  .carrossel.carrossel--discos > li { flex-basis: calc((100% - 3 * var(--espaco-4)) / 4); }
 }

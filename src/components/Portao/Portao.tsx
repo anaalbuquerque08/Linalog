@@ -36,7 +36,7 @@ const CHAVE_ADOTADO = 'linalog:dados-locais-adotados';
 async function adotarDadosLocais(conta: string) {
   if (localStorage.getItem(CHAVE_ADOTADO)) return;
   await abrirArmazem(SO_LOCAL);
-  const colecoes = ['config', 'cartoes', 'areas', 'habitos', 'agua', 'tarefas', 'tocadas', 'jogos'];
+  const colecoes = ['config', 'cartoes', 'areas', 'habitos', 'agua', 'tarefas', 'tocadas', 'jogos', 'listas'];
   const antigos = colecoes.flatMap((c) => listar(c).map((r) => ({ colecao: c, ...r })));
   await abrirArmazem(conta);
   if (antigos.length > 0 && !lerPerfil()) await Promise.all(antigos.map((r) => salvar(r.colecao, r.id, r.dados)));

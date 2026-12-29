@@ -69,11 +69,25 @@
 }
 
 /* Sobre imagem, o texto é sempre claro. */
-.capa > img + .capa__texto {
+.capa > img ~ .capa__texto {
   background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
   color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .capa--clicavel { transition: none; }
+}
+
+.capa__marca {
+  position: absolute;
+  top: var(--espaco-3);
+  left: var(--espaco-3);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgb(255 252 244 / 0.92);
+  color: #3b3524;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
 }

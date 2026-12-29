@@ -1,6 +1,8 @@
 import { Clock, Gamepad2, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { capaDoJogo, capaReserva, conquistas, type Conquistas } from '../../data/steam';
+import { lerImagem } from '../../data/imagens';
+import { chaveDaCapa } from '../Jogos/CapaJogo';
 import './UltimoJogo.css';
 
 interface Props {
@@ -13,7 +15,7 @@ interface Props {
 export function UltimoJogo({ appid, nome, minutos }: Props) {
   const [feitas, setFeitas] = useState<Conquistas>();
   const [tentativa, setTentativa] = useState(0);
-  const arte = [capaReserva(appid), capaDoJogo(appid)][tentativa];
+  const arte = lerImagem(chaveDaCapa(String(appid))) ?? [capaReserva(appid), capaDoJogo(appid)][tentativa];
 
   useEffect(() => {
     let vale = true;

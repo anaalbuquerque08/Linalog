@@ -1,63 +1,335 @@
-.jogos {
+.jogos,
+.jogos__secao {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-4);
 }
 
-.jogos__voltar {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: var(--espaco-2);
-  min-height: var(--toque-minimo);
-  padding: 0 var(--espaco-4);
-  border: 1px solid var(--cor-contorno);
-  border-radius: 2rem;
-  background: var(--cor-cartao);
-  cursor: pointer;
+.jogos {
+  gap: var(--espaco-5);
 }
 
-.jogos__topo {
+.jogos__barra {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--espaco-3);
 }
 
-.jogos__topo img {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
+.jogos__sincronizar {
+  margin-left: auto;
 }
 
-.jogos__topo p {
+/* Barra de pesquisa mais curta, com o ícone do filtro ao lado. */
+.jogos__procura {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.jogos__procura > :first-child { flex: 1; min-width: 0; }
+
+.jogos__filtro {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--toque-minimo);
+  height: var(--toque-minimo);
+  border: 0;
+  background: none;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.jogos__filtro:hover { color: inherit; }
+.jogos__filtro[aria-pressed='true'] { color: var(--cor-destaque); }
+
+.jogos__redondo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--toque-minimo);
+  height: var(--toque-minimo);
+  border: 1px solid var(--cor-contorno);
+  border-radius: 50%;
+  background: var(--cor-cartao);
+  color: inherit;
+  cursor: pointer;
+}
+
+.jogos__redondo:hover { border-color: var(--cor-destaque); }
+
+.jogos__sincronizar > svg:last-child {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  box-sizing: content-box;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.gira { animation: gira 1s linear infinite; }
+
+@keyframes gira { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gira { animation: none; }
+}
+
+.pesquisa {
+  position: relative;
+  z-index: 5;
+}
+
+.pesquisa__barra {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 3.4rem;
+  padding: 0 var(--espaco-3) 0 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--cor-contorno) 70%, transparent);
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--cor-cartao) 45%, transparent);
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(18px);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.pesquisa__barra > svg { flex: none; color: var(--cor-texto-suave); }
+
+.pesquisa__barra:focus-within {
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 4px var(--cor-destaque-suave), 0 14px 34px -18px rgb(0 0 0 / 0.5);
+}
+
+.pesquisa__barra input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+.pesquisa__barra button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-destaque-suave);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Os resultados flutuam por cima da página, sem empurrar nada. */
+.pesquisa__painel {
+  position: absolute;
+  top: calc(100% + var(--espaco-2));
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: min(28rem, 65vh);
+  overflow-y: auto;
+  padding: var(--espaco-2);
+  border: 1px solid var(--cor-contorno);
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--cor-fundo) 88%, transparent);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(28px) saturate(1.3);
+  scrollbar-width: none;
+}
+
+.achados {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.achados button {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  width: 100%;
+  padding: var(--espaco-2);
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.achados button:hover,
+.achados button:focus-visible { background: var(--cor-destaque-suave); }
+
+.achados img {
+  flex: none;
+  width: 7.5rem;
+  aspect-ratio: 231 / 87;
+  object-fit: cover;
+  border-radius: 0.55rem;
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+.achados span {
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
-.jogos select {
-  min-height: 2.25rem;
-  padding: 0 var(--espaco-2);
-  border: 1px solid var(--cor-contorno);
-  border-radius: var(--raio-p);
-  background: var(--cor-cartao);
+.achados strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.achados small {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--cor-texto-suave);
   font-size: var(--texto-p);
 }
 
-.jogos__grade {
+.achados b {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(45%, 10rem), 1fr));
+  place-items: center;
+  flex: none;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 2rem;
+  font-size: var(--texto-p);
+  transition: background 0.2s, color 0.2s;
+}
+
+.achados button:hover b {
+  border-color: transparent;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.pesquisa__aviso {
+  padding: var(--espaco-3);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.pesquisa__espera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2);
+}
+
+.pesquisa__espera i {
+  height: 2.8rem;
+  border-radius: 0.8rem;
+  background: var(--cor-destaque-suave);
+  animation: pulsa 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes pulsa { to { opacity: 0.35; } }
+
+.pesquisa__fora {
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-2) var(--espaco-2);
+  border: 0;
+  border-top: 1px solid var(--cor-contorno);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: var(--texto-p);
+  cursor: pointer;
+}
+
+.pesquisa__fora strong { color: var(--cor-texto); }
+
+.jogos__titulo,
+.jogos__secao h2 {
+  font-size: var(--texto-g);
+}
+
+.jogos__titulo::first-letter {
+  text-transform: uppercase;
+}
+
+.jogos__nota {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.jogos__grade,
+.jogos__destaques {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(28%, 8.5rem), 1fr));
   gap: var(--espaco-4);
   padding: 0;
   list-style: none;
 }
 
+.jogos__destaques {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+.jogo,
+.destaque {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
 .jogo {
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.destaque {
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  box-shadow: var(--sombra);
+}
+
+.destaque .jogo__capa {
+  flex-shrink: 0;
+  width: 6rem;
+}
+
+.destaque > span:last-child {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-1);
   min-width: 0;
+}
+
+.destaque strong {
+  font-size: var(--texto-g);
+}
+
+.destaque span span {
+  color: var(--cor-texto-suave);
   font-size: var(--texto-p);
 }
 
@@ -65,10 +337,10 @@
   position: relative;
   display: grid;
   place-items: center;
+  width: 100%;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border: 1px solid var(--cor-contorno);
-  border-radius: var(--raio-g);
+  border-radius: var(--raio-p);
   background: var(--cor-destaque-suave);
   color: var(--cor-destaque-texto);
   box-shadow: var(--sombra);
@@ -82,43 +354,35 @@
   object-fit: cover;
 }
 
-.jogo__trofeu {
-  position: absolute;
-  top: var(--espaco-2);
-  right: var(--espaco-2);
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.65);
-  color: #ffd66b;
+button.jogo:hover .jogo__capa {
+  transform: translateY(-3px);
 }
 
-.jogo strong {
+.jogo__nome {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--texto-p);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.jogo > span {
-  color: var(--cor-texto-suave);
-}
-
-.jogo__conquistas {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.jogo progress {
+.jogos input:not([type='checkbox']):not([type='file']),
+.jogos select {
   width: 100%;
-  height: 4px;
-  accent-color: var(--cor-destaque);
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-p);
+  background: var(--cor-cartao);
+  color: inherit;
+  font: inherit;
 }
 
-.jogos__sair {
+.jogos__link {
+  display: inline-flex;
   align-self: center;
+  align-items: center;
+  gap: var(--espaco-2);
   min-height: var(--toque-minimo);
   border: 0;
   background: transparent;
@@ -126,4 +390,1122 @@
   font-size: var(--texto-p);
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* Janela de um jogo. Fundo sólido, para ler bem em qualquer tema. */
+.janela {
+  width: min(var(--janela-largura, 46rem), calc(100vw - 2rem));
+  scrollbar-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: var(--janela-cantos, 1.5rem);
+  background: color-mix(in srgb, var(--janela-cor, #fdf8ea) var(--janela-solidez, 72%), transparent);
+  backdrop-filter: blur(var(--janela-desfoque, 28px)) saturate(1.5);
+  color: var(--cor-texto);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+
+:root[data-tema='escuro'] .janela {
+  background: color-mix(in srgb, var(--janela-cor, #1c221a) var(--janela-solidez, 72%), transparent);
+}
+
+.janela::backdrop {
+  background: rgb(0 0 0 / 0.28);
+}
+
+.janela__dentro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+}
+
+.janela header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.janela h2 {
+  font-size: var(--texto-g);
+}
+
+.janela header button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-destaque-suave);
+  cursor: pointer;
+}
+
+.jogo__selos {
+  position: absolute;
+  top: var(--espaco-2);
+  right: var(--espaco-2);
+  display: flex;
+  gap: 0.25rem;
+}
+
+.jogo__selo {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.65);
+}
+
+.jogo__selo--favorito { color: #ff8fa3; }
+.jogo__selo--trofeu { color: #ffd66b; }
+
+/* Janela do jogo: arte, o essencial e o resto guardado. */
+.ficha__arte {
+  display: block;
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+}
+
+.janela header h2 {
+  flex: 1;
+  align-self: center;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.janela header button {
+  background: transparent;
+  border: 1px solid var(--cor-contorno);
+}
+
+.janela header .ficha__coracao[aria-pressed='true'] {
+  color: #d9506b;
+}
+
+.ficha__dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.ficha__dados h3 {
+  font-size: var(--texto-p);
+  color: var(--cor-texto-suave);
+}
+
+.ficha__resumo {
+  margin-top: calc(var(--espaco-3) * -1);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.ficha__capa {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 9rem;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--raio-p);
+  background: var(--cor-destaque-suave);
+}
+
+.ficha__numeros {
+  display: flex;
+  padding: var(--espaco-3) 0;
+  border-block: 1px solid var(--cor-contorno);
+}
+
+.ficha__numeros div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ficha__numeros div + div {
+  border-left: 1px solid var(--cor-contorno);
+}
+
+.ficha__numeros strong {
+  font-family: var(--fonte-titulo, var(--fonte));
+  font-size: 1.25rem;
+}
+
+.ficha__numeros span {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.ficha__dados progress {
+  width: 100%;
+  height: 3px;
+  margin-top: calc(var(--espaco-4) * -1 - 1px);
+  border: 0;
+  background: transparent;
+  appearance: none;
+}
+
+.ficha__dados progress::-webkit-progress-bar { background: transparent; }
+.ficha__dados progress::-webkit-progress-value { background: var(--cor-destaque); }
+.ficha__dados progress::-moz-progress-bar { background: var(--cor-destaque); }
+
+.ficha__chips,
+.ficha__estrelas,
+.ficha__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.ficha__chips,
+.ficha__estrelas {
+  justify-content: center;
+}
+
+.ficha__chips button {
+  min-height: 2rem;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: 2rem;
+  background: transparent;
+  font-size: var(--texto-p);
+  cursor: pointer;
+}
+
+.ficha__chips button[aria-pressed='true'] {
+  border-color: var(--cor-destaque);
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.ficha__estrelas {
+  gap: 0;
+}
+
+.ficha__estrelas button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d99a1c;
+  cursor: pointer;
+}
+
+.ficha__dados textarea {
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-p);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.ficha__mais summary {
+  min-height: var(--toque-minimo);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  text-align: center;
+  cursor: pointer;
+}
+
+.ficha__mais > .ficha__dados {
+  padding-top: var(--espaco-3);
+}
+
+.ficha__campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--espaco-3);
+}
+
+.ficha__dados label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  font-size: var(--texto-p);
+}
+
+.ficha__rodape {
+  justify-content: space-between;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-contorno);
+}
+
+.ficha__rodape a,
+.ficha__rodape button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--toque-minimo);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* A arte se desfaz no vidro. */
+.ficha__arte {
+  aspect-ratio: 460 / 165;
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+
+.janela .janela__dentro {
+  padding: var(--espaco-3) 2rem 2rem;
+}
+
+.ficha__situacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: rgb(255 255 255 / 0.28);
+}
+
+:root[data-tema='escuro'] .ficha__situacao {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.ficha__situacao h3 {
+  margin-bottom: var(--espaco-2);
+  text-align: center;
+}
+
+.ficha__par {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--espaco-4);
+}
+
+.ficha__dica {
+  margin-top: 0;
+  text-align: center;
+}
+
+/* O mês por extenso é comprido: menos respiro nas laterais. */
+.jogos .pesquisa .pesquisa__barra input:not([type='checkbox']):not([type='file']) { min-height: 0; padding: 0; border: 0; background: transparent; }
+
+.jogos .ficha__campos input,
+.jogos .ficha__campos select {
+  padding: 0 0.4rem;
+  font-size: var(--texto-p);
+}
+
+.jogo__selo {
+  color: var(--cor-sobre-destaque);
+}
+
+.jogo__selo--favorito { color: #ff8fa3; }
+.jogo__selo--trofeu { color: #ffd66b; }
+
+.ficha__arte--pequena {
+  aspect-ratio: 460 / 90;
+}
+
+.janela header button[aria-pressed='true'] {
+  background: var(--cor-destaque-suave);
+}
+
+.ficha__dados .ficha__cor {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+/* Painel de estilo compacto: dois controles por linha. */
+.ficha__cor {
+  white-space: nowrap;
+}
+
+.ficha__capa {
+  width: 5.5rem;
+  align-self: flex-start;
+}
+
+.ficha__capa > .jogo__capa {
+  width: 100%;
+  height: 100%;
+}
+
+.finalizados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finalizados button {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  width: 100%;
+  padding: var(--espaco-2) var(--espaco-4) var(--espaco-2) var(--espaco-2);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.finalizados .jogo__capa { flex: none; width: 3rem; }
+.finalizados .jogo__selos { display: none; }
+.finalizados strong { flex: 1; min-width: 0; }
+.finalizados span:last-child { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+
+/* Meses de um ano: capas um pouco maiores. */
+.capas.capas--meses {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo li {
+  display: grid;
+  padding: var(--espaco-4) var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  box-shadow: var(--sombra);
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.resumo li:has(button) { padding: 0; }
+.resumo li:has(button):hover { border-color: var(--cor-destaque); }
+
+.resumo button {
+  padding: var(--espaco-4) var(--espaco-3);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.resumo strong {
+  display: block;
+  color: var(--cor-texto);
+  font-size: 2.4rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.periodos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--espaco-3);
+}
+
+.periodos button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  box-shadow: var(--sombra);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.periodos button:hover,
+.periodos button[aria-current] { border-color: var(--cor-destaque); }
+.periodos button[aria-current] { background: var(--cor-destaque-suave); }
+.periodos strong { font-size: var(--texto-g); }
+.periodos span { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+
+.carrossel {
+  display: flex;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: var(--espaco-1, 0.25rem) 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.carrossel > li {
+  flex: 0 0 82%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.carrossel .destaque { height: 100%; user-select: none; }
+.carrossel img { -webkit-user-drag: none; }
+.carrossel--arrastando { scroll-snap-type: none; cursor: grabbing; }
+.carrossel--arrastando .destaque { cursor: grabbing; }
+
+/* Sempre três lado a lado quando há espaço. */
+@media (min-width: 48rem) {
+  .carrossel > li { flex-basis: calc((100% - 2 * var(--espaco-4)) / 3); }
+  .carrossel .destaque .jogo__capa { width: 5rem; }
+}
+
+.carrossel__pontos {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: calc(var(--espaco-3) * -1);
+}
+
+/* Área de toque maior que o ponto desenhado. */
+.carrossel__pontos button {
+  padding: 8px 3px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.carrossel__pontos button::before {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--cor-texto-suave);
+  opacity: 0.4;
+  transition: width 0.25s, opacity 0.25s;
+}
+
+.carrossel__pontos button[aria-current]::before {
+  width: 16px;
+  background: var(--cor-destaque);
+  opacity: 1;
+}
+
+.listas__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.listas__topo button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 2rem;
+  background: var(--cor-cartao);
+  color: inherit;
+  font: inherit;
+  font-size: var(--texto-p);
+  cursor: pointer;
+}
+
+.listas__topo button:hover { border-color: var(--cor-destaque); }
+
+.editor-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.editor-lista__sugestao {
+  align-self: flex-start;
+  padding: 0.3rem 0.8rem;
+  border: 1px dashed var(--cor-contorno);
+  border-radius: 2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--texto-p);
+  cursor: pointer;
+}
+
+.editor-lista__jogos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-lista__jogos button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor-lista__jogos button > span:not(.jogo__capa) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-lista__jogos .jogo__selos { display: none; }
+.editor-lista__jogos button[aria-pressed='true'] .jogo__capa { outline: 3px solid var(--cor-destaque); outline-offset: -3px; }
+
+.editor-lista__jogos b {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+/* O botão de criar fica sempre à mão. */
+.editor-lista__pe {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--espaco-2) 0;
+}
+
+.resenhas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resenha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-5);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-contorno);
+  border-radius: 1.4rem;
+  background: color-mix(in srgb, var(--cor-cartao) 65%, transparent);
+  box-shadow: 0 18px 40px -30px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(18px);
+}
+
+.resenha__capa {
+  flex: none;
+  width: clamp(4.5rem, 18%, 7rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.resenha__capa:hover:not(:disabled) { transform: translateY(-3px); }
+.resenha__capa:disabled { cursor: default; }
+.resenha__capa .jogo__capa { display: grid; border-radius: 0.8rem; box-shadow: 0 14px 28px -16px rgb(0 0 0 / 0.8); }
+.resenha__capa .jogo__selos { display: none; }
+
+.resenha__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding: var(--espaco-1, 0.25rem) 0;
+}
+
+.jogos .resenha h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.resenha p { margin: 0; }
+
+.resenha__ficha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.resenha__voto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 2rem;
+  background: var(--cor-destaque-suave);
+  color: var(--cor-texto);
+}
+
+.resenha__voto--nao { background: transparent; box-shadow: inset 0 0 0 1px var(--cor-contorno); }
+.resenha__nota { display: inline-flex; gap: 2px; color: var(--cor-destaque); }
+
+.resenha__corpo > p:not(.resenha__ficha) {
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.resenha__corpo > p.resenha__curta {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.resenha__mais {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-destaque);
+  font: inherit;
+  font-size: var(--texto-p);
+  cursor: pointer;
+}
+
+.resenha small { color: var(--cor-texto-suave); font-size: 0.75rem; }
+
+/* Painel de personalizar: um bloco para cada assunto. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--espaco-5) var(--espaco-4);
+  border: 1px solid var(--cor-contorno);
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--cor-cartao) 70%, transparent);
+}
+
+.editor section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4) 0;
+  border-bottom: 1px solid var(--cor-contorno);
+}
+
+.jogos .editor h3 {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.editor__controles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--espaco-3) var(--espaco-5);
+}
+
+.ficha__dados .editor__controles label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem;
+  font-size: var(--texto-p);
+}
+
+.editor__controles small { color: var(--cor-texto-suave); }
+
+.jogos .editor .editor__controles input[type='range'] {
+  grid-column: 1 / -1;
+  min-height: 0;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--cor-destaque);
+}
+
+.editor__opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 2rem;
+}
+
+.editor__opcoes button,
+.editor__tema,
+.editor__padrao {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--texto-p);
+  cursor: pointer;
+}
+
+.editor__opcoes button[aria-pressed='true'] { background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+
+.editor__cores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.editor__cores > button:not(.editor__tema),
+.editor__outra {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.editor__tema { border: 1px solid var(--cor-contorno); }
+.editor__cores [aria-pressed='true'] { outline: 2px solid var(--cor-destaque); outline-offset: 2px; }
+
+/* A última bolinha, em arco-íris, abre o seletor de cores. */
+.ficha__dados .editor__outra {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(#e66, #ec6, #6c8, #6ae, #a7e, #e66);
+}
+
+.jogos .editor .editor__outra input[type='color'] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.editor__padrao {
+  align-self: flex-end;
+  margin-top: var(--espaco-3);
+  color: var(--cor-texto-suave);
+  text-decoration: underline;
+}
+
+.chamada__icone { display: grid; place-items: center; flex: none; width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: rgb(255 255 255 / 0.18); }
+.jogo__tempo { color: var(--cor-texto-suave); font-size: 0.75rem; }
+
+.filtros__modos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--espaco-2);
+}
+
+.filtros__modos button,
+.filtros__chips button,
+
+.filtros__modos button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) var(--espaco-2);
+  border-radius: 1rem;
+}
+
+.filtros__chips { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+.filtros__chips button { padding: 0.45rem 0.95rem; border-radius: 2rem; }
+
+
+.backlog__botoes { display: flex; flex-wrap: wrap; gap: var(--espaco-3); }
+
+.backlog__botoes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  width: 9.5rem;
+  height: 8rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 1.5rem;
+  background: var(--cor-cartao);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.backlog__botoes button:hover { border-color: var(--cor-destaque); transform: translateY(-3px); }
+.backlog__botoes svg { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.backlog__botoes button:hover svg { transform: rotate(-12deg) scale(1.1); }
+
+.jogos .backlog__grupo {
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.prioridades {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prioridades button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.prioridades .jogo__capa { width: 100%; border: 3px solid transparent; border-radius: var(--raio-p); }
+.prioridades [aria-pressed='true'] .jogo__capa { border-color: var(--cor-destaque); }
+
+.prioridades button > svg {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.montagem {
+  display: grid;
+  align-content: center;
+  height: 15rem;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
+/* O conjunto todo é inclinado, e mais largo que a janela para não sobrar canto vazio. */
+.montagem__palco {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 130%;
+  margin-left: -15%;
+  rotate: -7deg;
+}
+.montagem__palco > div {
+  display: flex;
+  width: max-content;
+  animation: passar linear infinite;
+}
+.montagem__palco > div:nth-child(2) { animation-direction: reverse; }
+
+.montagem .jogo__capa {
+  flex: none;
+  width: 8.4rem;
+  margin-right: 0.6rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.5);
+}
+
+@keyframes passar { from { translate: -50% 0; } to { translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .montagem__palco > div { animation: none; }
+  .backlog__botoes button, .backlog__botoes svg { transition: none; }
+}
+
+.sorteio { display: flex; flex-direction: column; gap: var(--espaco-3); }
+.jogos .sorteio h3 { margin: var(--espaco-2) 0 0; font-size: var(--texto-p); text-align: center; }
+
+.sorteio button {
+  border: 1px solid var(--cor-contorno);
+  background: color-mix(in srgb, var(--cor-cartao) 40%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: var(--texto-p);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.sorteio button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--cor-destaque); }
+.sorteio [aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.sorteio__modos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espaco-2); }
+.sorteio__modos button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) 0.25rem;
+  border-radius: 1.1rem;
+}
+
+.sorteio__tempo { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 0.25rem; }
+.sorteio__tempo button { min-height: 2.4rem; padding: 0; border-radius: 2rem; }
+
+.sorteio__generos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+.sorteio__generos button { padding: 0.3rem 0.8rem; border-radius: 2rem; }
+
+.sorteio button.sorteio__vai {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  min-height: 3.4rem;
+  margin-top: var(--espaco-3);
+  border: 0;
+  border-radius: 2rem;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.sorteio button.sorteio__vai:disabled { opacity: 0.55; cursor: default; }
+.sorteio__vai:hover:not(:disabled) svg { animation: chacoalhar 0.5s ease infinite; }
+@keyframes chacoalhar { 25% { rotate: -18deg; } 75% { rotate: 18deg; } }
+
+/* Roleta: as capas correm e param na que saiu, debaixo da marca do meio. */
+.roleta {
+  --capa: 7rem;
+  --passo: 7.6rem;
+  position: relative;
+  height: 12.5rem;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+.roleta::after {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 50%;
+  width: calc(var(--capa) + 0.5rem);
+  border: 3px solid var(--cor-destaque);
+  border-radius: 0.9rem;
+  translate: -50% 0;
+}
+.roleta > div {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  display: flex;
+  gap: calc(var(--passo) - var(--capa));
+  animation: rolar 3.2s cubic-bezier(0.12, 0.7, 0.12, 1) forwards;
+}
+.roleta .jogo__capa { flex: none; width: var(--capa); border-radius: 0.6rem; overflow: hidden; }
+
+@keyframes rolar {
+  from { translate: calc(var(--capa) / -2) 0; }
+  to { translate: calc(var(--capa) / -2 - var(--parada) * var(--passo)) 0; }
+}
+
+.saiu { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-2); text-align: center; }
+.saiu__capa { width: 10rem; animation: surgir 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.saiu__capa .jogo__capa { display: grid; width: 100%; box-shadow: 0 24px 40px -20px rgb(0 0 0 / 0.7); }
+.saiu strong { margin-top: var(--espaco-2); font-size: 1.5rem; line-height: 1.2; }
+.saiu small { color: var(--cor-texto-suave); }
+.saiu .botao { align-self: stretch; margin-top: var(--espaco-3); }
+
+@keyframes surgir { from { opacity: 0; scale: 0.5; rotate: -8deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .roleta > div { animation-duration: 0.01s; }
+  .saiu__capa, .sorteio__vai svg { animation: none !important; }
+}
+
+/* Na hora do resultado, a capa fala sozinha: o título fica só para quem usa leitor de tela. */
+.janela:has(.saiu) header h2 { opacity: 0; }
+.janela:has(.saiu) { animation: clarao 0.7s ease-out; }
+@keyframes clarao { 20% { box-shadow: 0 0 90px 24px rgb(255 214 120 / 0.85); } }
+
+.saiu__palco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin-top: -2rem;
+  padding: var(--espaco-4) 0;
+}
+.saiu__palco .saiu__capa { position: relative; z-index: 1; }
+
+.saiu__raios {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(244 197 92 / 0.55) 0 10deg, transparent 10deg 24deg);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent);
+  pointer-events: none;
+  animation: girar-raios 14s linear infinite, acender 0.8s ease-out both;
+}
+@keyframes girar-raios { to { rotate: 360deg; } }
+@keyframes acender { from { opacity: 0; scale: 0.3; } }
+
+.confete { position: absolute; top: 50%; left: 50%; z-index: 2; pointer-events: none; }
+.confete i {
+  position: absolute;
+  width: 0.45rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: estourar 1.5s cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
+}
+@keyframes estourar {
+  from { opacity: 1; translate: 0 0; }
+  70% { opacity: 1; }
+  to { opacity: 0; translate: var(--x) calc(var(--y) + 4rem); rotate: var(--giro); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janela:has(.saiu), .saiu__raios { animation: none; }
+  .confete { display: none; }
 }

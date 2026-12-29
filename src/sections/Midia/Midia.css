@@ -1,3 +1,95 @@
 .secao-midia {
   grid-column: 1 / -1;
 }
+
+/* Música e Jogos em destaque; os que ainda vêm, lado a lado no meio. */
+.vitrine {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+
+.vitrine__bloco {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  min-height: 9.5rem;
+  overflow: hidden;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-contorno);
+  border-radius: 1.6rem;
+  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--cor-destaque) 26%, transparent), transparent 65%), var(--cor-cartao);
+  box-shadow: 0 24px 50px -34px rgb(0 0 0 / 0.65);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s;
+}
+
+.vitrine__bloco:disabled { cursor: default; }
+.vitrine__bloco:not(:disabled):hover { transform: translateY(-3px); border-color: var(--cor-destaque); }
+
+.vitrine__bloco--grande {
+  grid-column: 1 / -1;
+  min-height: 13rem;
+  padding: var(--espaco-5);
+}
+
+/* A arte ocupa a direita e se desfaz em direção ao texto. */
+.vitrine__bloco img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  transition: transform 0.5s;
+}
+
+.vitrine__bloco:hover img { transform: scale(1.04); }
+
+.vitrine__marca {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-cartao) 70%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.vitrine__texto {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+.vitrine__texto strong { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; }
+.vitrine__bloco--grande strong { font-size: 2.4rem; line-height: 1.1; }
+
+.vitrine__texto small {
+  overflow: hidden;
+  max-width: 18rem;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vitrine__seta {
+  position: absolute;
+  top: var(--espaco-4);
+  right: var(--espaco-4);
+  padding: 0.35rem;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  color: #fff;
+}

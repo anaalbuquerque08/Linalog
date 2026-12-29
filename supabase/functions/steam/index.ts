@@ -40,6 +40,90 @@ async function verificarLogin(parametros: Record<string, string>): Promise<strin
   return /is_valid\s*:\s*true/.test(await resposta.text()) ? id : null;
 }
 
+const limpar = (html: string) =>
+  html
+    .replace(/<br\s*\/?>|<\/(div|li)>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+/** A Steam não tem API de resenhas por pessoa: elas são lidas da página pública do perfil. */
+export function lerResenhas(pagina: string) {
+  return pagina.split('class="review_box_content"').slice(1).flatMap((bloco) => {
+    const appid = Number(/steamcommunity\.com\/app\/(\d+)/.exec(bloco)?.[1]);
+    const texto = /class="content ?">([\s\S]*?)<\/div>\s*<div class="(?:reviewer_hardware_container|posted|hr|received)/.exec(bloco)?.[1];
+    if (!appid || texto === undefined) return [];
+    return [{
+      appid,
+      recomenda: !bloco.includes('icon_thumbsDown'),
+      horas: /class="hours">\s*([\d.,]+)/.exec(bloco)?.[1],
+      texto: limpar(texto).slice(0, 4000),
+      data: limpar(/class="posted">([\s\S]*?)<\/div>/.exec(bloco)?.[1] ?? ''),
+      imagem: /class="game_capsule"\s*src="([^"]+)"/.exec(bloco)?.[1],
+    }];
+  });
+}
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/** O perfil público diz quando cada um dos três últimos jogos foi aberto, inclusive os da família. */
+export function lerRecentes(pagina: string, agora = new Date()) {
+  return pagina.split('class="recent_game_content"').slice(1).flatMap((bloco) => {
+    const appid = Number(/steamcommunity\.com\/app\/(\d+)/.exec(bloco)?.[1]);
+    const detalhes = /class="game_info_details">([\s\S]*?)<\/div>/.exec(bloco)?.[1] ?? '';
+    if (!appid) return [];
+    if (/em jogo/i.test(detalhes)) return [{ appid, ultimo: Math.floor(agora.getTime() / 1000) }];
+    const data = /última vez em (\d{1,2}) de ([a-zç]{3})[a-zç]*\.?(?: de (\d{4}))?/i.exec(detalhes);
+    const mes = data ? MESES.indexOf(data[2].toLowerCase()) : -1;
+    if (!data || mes < 0) return [];
+    // Sem ano escrito é este; se cair no futuro, era do ano passado.
+    let quando = Date.UTC(Number(data[3] ?? agora.getUTCFullYear()), mes, Number(data[1]), 12);
+    if (!data[3] && quando > agora.getTime() + 36 * 60 * 60 * 1000) quando = Date.UTC(agora.getUTCFullYear() - 1, mes, Number(data[1]), 12);
+    return [{ appid, ultimo: Math.floor(quando / 1000) }];
+  });
+}
+
+let acesso: { token: string; ate: number } | undefined;
+
+/** IGDB (da Twitch): o banco de onde vem o tempo para terminar. As chaves ficam só nos segredos do Supabase. */
+async function igdb(caminho: string, consulta: string) {
+  const id = Deno.env.get('TWITCH_CLIENT_ID')!;
+  if (!acesso || Date.now() > acesso.ate) {
+    const resposta = await fetch(`https://id.twitch.tv/oauth2/token?${new URLSearchParams({ client_id: id, client_secret: Deno.env.get('TWITCH_CLIENT_SECRET')!, grant_type: 'client_credentials' })}`, { method: 'POST' });
+    const d = await resposta.json();
+    if (!d.access_token) throw new Error('sem acesso');
+    acesso = { token: d.access_token, ate: Date.now() + (d.expires_in - 60) * 1000 };
+  }
+  const resposta = await fetch(`https://api.igdb.com/v4/${caminho}`, {
+    method: 'POST',
+    headers: { 'Client-ID': id, Authorization: `Bearer ${acesso.token}`, Accept: 'application/json' },
+    body: consulta,
+  });
+  if (!resposta.ok) throw new Error('igdb');
+  return resposta.json();
+}
+
+/** Horas para terminar de cada jogo da Steam que o IGDB conhece. */
+async function duracoes(appids: number[]): Promise<Record<string, number>> {
+  const fontes: { id: number }[] = await igdb('external_game_sources', 'fields name; where name = "Steam";');
+  const ligacoes: { uid: string; game: number }[] = await igdb('external_games',
+    `fields uid,game; where external_game_source = ${fontes[0]?.id ?? 1} & uid = (${appids.map((a) => `"${a}"`).join()}); limit 500;`);
+  if (ligacoes.length === 0) return {};
+  const tempos: { game_id: number; hastily?: number; normally?: number; completely?: number }[] = await igdb('game_time_to_beats',
+    `fields game_id,hastily,normally,completely; where game_id = (${ligacoes.map((l) => l.game).join()}); limit 500;`);
+  return Object.fromEntries(ligacoes.flatMap((l) => {
+    const t = tempos.find((x) => x.game_id === l.game);
+    const segundos = t?.normally ?? t?.hastily ?? t?.completely;
+    return segundos ? [[l.uid, Math.max(0.5, Math.round(segundos / 1800) / 2)]] : [];
+  }));
+}
+
 export async function atender(pedido: Request): Promise<Response> {
   if (pedido.method === 'OPTIONS') return new Response('ok', { headers: CABECALHOS });
   try {
@@ -51,20 +135,65 @@ export async function atender(pedido: Request): Promise<Response> {
       return id ? responder({ steamid: id }) : responder({ erro: 'A Steam não confirmou o login.' }, 400);
     }
 
+    // Busca pública da loja por nome: também não usa a chave.
+    if (corpo.acao === 'buscar') {
+      const termo = String(corpo.termo ?? '').trim().slice(0, 100);
+      if (!termo) return responder({ jogos: [] });
+      const resposta = await fetch(`https://store.steampowered.com/api/storesearch/?${new URLSearchParams({ term: termo, l: 'brazilian', cc: 'br' })}`);
+      const itens: { type: string; id: number; name: string; tiny_image?: string }[] = (await resposta.json())?.items ?? [];
+      return responder({ jogos: itens.filter((i) => i.type === 'app').map((i) => ({ appid: i.id, nome: i.name, imagem: i.tiny_image })) });
+    }
+
+    // Ficha pública da loja: não usa a chave.
+    if (corpo.acao === 'loja') {
+      const appid = Number(corpo.appid);
+      if (!Number.isInteger(appid) || appid <= 0) return responder({ erro: 'Jogo inválido.' }, 400);
+      const resposta = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&l=brazilian&cc=br`);
+      const d = (await resposta.json())?.[appid]?.data;
+      // Jogos retirados da loja não têm ficha.
+      if (!d) return responder({});
+      return responder({
+        nome: d.name,
+        descricao: d.short_description,
+        generos: (d.genres ?? []).map((g: { description: string }) => g.description),
+        categorias: (d.categories ?? []).map((c: { id: number }) => c.id),
+        desenvolvedora: d.developers?.join(', '),
+        publicadora: d.publishers?.join(', '),
+        lancamento: d.release_date?.date,
+        metacritic: d.metacritic?.score,
+      });
+    }
+
+    if (corpo.acao === 'duracoes') {
+      if (!Deno.env.get('TWITCH_CLIENT_ID') || !Deno.env.get('TWITCH_CLIENT_SECRET')) return responder({ erro: 'Falta a chave do IGDB no Supabase.' }, 500);
+      const appids = (Array.isArray(corpo.appids) ? corpo.appids : []).map(Number).filter((a: number) => Number.isInteger(a) && a > 0).slice(0, 100);
+      if (appids.length === 0) return responder({ duracoes: {} });
+      try {
+        return responder({ duracoes: await duracoes(appids) });
+      } catch {
+        return responder({ erro: 'O IGDB não respondeu. Confira as chaves no Supabase.' }, 502);
+      }
+    }
+
     if (!Deno.env.get('STEAM_API_KEY')) return responder({ erro: 'Falta a chave da Steam no Supabase.' }, 500);
     const steamid = String(corpo.steamid ?? '');
     if (!/^\d{17}$/.test(steamid)) return responder({ erro: 'Conta da Steam inválida.' }, 400);
 
     if (corpo.acao === 'biblioteca') {
-      const [perfil, biblioteca] = await Promise.all([
+      const [perfil, biblioteca, recentes, vistos] = await Promise.all([
         steam('ISteamUser/GetPlayerSummaries/v2', { steamids: steamid }),
         steam('IPlayerService/GetOwnedGames/v1', { steamid, include_appinfo: '1', include_played_free_games: '1' }),
+        steam('IPlayerService/GetRecentlyPlayedGames/v1', { steamid }),
+        // Se a página falhar, o resto continua valendo.
+        fetch(`https://steamcommunity.com/profiles/${steamid}/?l=brazilian`).then((r) => r.text()).then((t) => lerRecentes(t)).catch(() => []),
       ]);
+      const meus = new Set((biblioteca.response?.games ?? []).map((j: { appid: number }) => j.appid));
       const pessoa = perfil.response?.players?.[0];
       return responder({
         perfil: { nome: pessoa?.personaname ?? '', foto: pessoa?.avatarfull },
         // Sem a lista, o perfil está com os jogos fechados.
         privado: !biblioteca.response?.games,
+        vistos,
         jogos: (biblioteca.response?.games ?? []).map((j: Record<string, number | string>) => ({
           appid: j.appid,
           nome: j.name,
@@ -72,7 +201,26 @@ export async function atender(pedido: Request): Promise<Response> {
           recentes: j.playtime_2weeks ?? 0,
           ultimo: j.rtime_last_played ?? 0,
         })),
+        // Jogados há pouco que não são da conta: em geral, emprestados pela família.
+        familia: (recentes.response?.games ?? [])
+          .filter((j: { appid: number; name?: string }) => !meus.has(j.appid) && j.name)
+          .map((j: Record<string, number | string>) => ({ appid: j.appid, nome: j.name, minutos: j.playtime_forever ?? 0 })),
       });
+    }
+
+    if (corpo.acao === 'resenhas') {
+      const resenhas: ReturnType<typeof lerResenhas> = [];
+      let base = `https://steamcommunity.com/profiles/${steamid}/recommended/`;
+      for (let p = 1; p <= 10; p++) {
+        const resposta = await fetch(`${base}?l=brazilian&p=${p}`);
+        if (!resposta.ok) return responder({ erro: 'A Steam não respondeu.' }, 502);
+        // Perfis com apelido são redirecionados; as próximas páginas saem do endereço final.
+        if (p === 1 && resposta.url) base = resposta.url.split('?')[0];
+        const lidas = lerResenhas(await resposta.text()).filter((r) => !resenhas.some((x) => x.appid === r.appid));
+        resenhas.push(...lidas);
+        if (lidas.length < 10) break;
+      }
+      return responder({ resenhas });
     }
 
     if (corpo.acao === 'conquistas') {

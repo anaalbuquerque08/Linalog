@@ -1,12 +1,15 @@
-import { BookOpen, Clapperboard, Gamepad2 } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import type { Secao } from '../../app/secoes';
-import { Capa } from '../../components/Capa/Capa';
 import { Jogos } from '../../components/Jogos/Jogos';
 import { Musicas, type Vista } from '../../components/Musicas/Musicas';
 import { Pagina } from '../../components/Pagina/Pagina';
+import { obter } from '../../data/armazem';
 import { historico } from '../../data/musicas';
+import { capaReserva } from '../../data/steam';
+import { lerImagem } from '../../data/imagens';
+import { chaveDaCapa } from '../../components/Jogos/CapaJogo';
 import { useVersaoDados } from '../../data/useDados';
+import { Vitrine } from './Vitrine';
 import './Midia.css';
 
 export default function Midia({ secao }: { secao: Secao }) {
@@ -15,6 +18,7 @@ export default function Midia({ secao }: { secao: Secao }) {
   const vista = busca.get('ver') as Vista | 'jogos' | null;
   useVersaoDados();
   const ultima = historico()[0];
+  const jogo = obter<{ ultimo?: { appid: number; nome: string } }>('config', 'steam')?.ultimo;
 
   const abrir = (ver: Vista, mes?: string) => setBusca(mes ? { ver, mes } : { ver });
   const voltar = () => setBusca(vista === 'mes' ? { ver: 'meses' } : vista === 'painel' ? {} : { ver: 'painel' });
@@ -27,12 +31,9 @@ export default function Midia({ secao }: { secao: Secao }) {
         ) : vista ? (
           <Musicas vista={vista} mes={busca.get('mes') ?? ''} abrir={abrir} voltar={voltar} />
         ) : (
-          <div className="capas">
-            <Capa titulo="Música" detalhe="Seu Spotify" imagem={ultima?.capaGrande} aoAbrir={() => abrir('painel')} />
-            <Capa titulo="Séries e filmes" detalhe="Em breve" icone={<Clapperboard size={32} aria-hidden />} />
-            <Capa titulo="Livros" detalhe="Em breve" icone={<BookOpen size={32} aria-hidden />} />
-            <Capa titulo="Jogos" detalhe="Sua Steam" icone={<Gamepad2 size={32} aria-hidden />} aoAbrir={() => setBusca({ ver: 'jogos' })} />
-          </div>
+          <Vitrine musica={ultima && `${ultima.titulo} · ${ultima.artista}`} capaDaMusica={ultima?.capaGrande} abrirMusica={() => abrir('painel')}
+            jogo={jogo?.nome} capaDoJogo={jogo && (lerImagem(chaveDaCapa(String(jogo.appid))) ?? capaReserva(jogo.appid))}
+            abrirJogos={() => setBusca({ ver: 'jogos' })} />
         )}
       </div>
     </Pagina>

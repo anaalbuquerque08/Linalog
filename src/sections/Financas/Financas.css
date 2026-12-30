@@ -323,3 +323,22 @@
 .dias__titulo { display: flex; justify-content: space-between; margin: 0; padding-top: var(--espaco-2); border-top: 1px solid var(--cor-borda); }
 .dias__itens { display: flex; flex-direction: column; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; color: var(--cor-texto-suave); font-size: var(--texto-p); }
 .dias__itens li { display: flex; justify-content: space-between; gap: var(--espaco-3); }
+
+.gasto__bloco { display: flex; flex-direction: column; gap: var(--espaco-3); padding: var(--espaco-4); border: 1px solid var(--cor-borda); border-radius: var(--raio-g); }
+.gasto__areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--espaco-2); }
+.gasto__formas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espaco-2); }
+:root .gasto__areas button, :root .gasto__formas button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; min-width: 0; min-height: 4rem; padding: 0.4rem; border: 1px solid var(--cor-borda); border-radius: var(--raio-p); background: none; color: inherit; font: inherit; font-size: 0.75rem; line-height: 1.2; text-align: center; cursor: pointer; }
+:root .gasto__areas button[aria-pressed='true'], :root .gasto__formas button[aria-pressed='true'] { border-color: var(--cor-destaque); background: var(--cor-destaque-suave); font-weight: 700; }
+.antecipar { display: flex; flex-direction: column; max-height: 14rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.antecipar li { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding: var(--espaco-2) 0; border-bottom: 1px solid var(--cor-borda); }
+.antecipar small { display: flex; align-items: center; gap: 0.25rem; color: var(--cor-texto-suave); }
+:root .antecipar button, :root .reembolso__recebi { flex: none; min-height: 2.25rem; padding: 0 var(--espaco-3); border: 1px solid var(--cor-destaque); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; }
+.selos { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.2rem; }
+.selo { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.05rem 0.5rem; border-radius: 99px; background: var(--cor-destaque-suave); font-size: 0.7rem; }
+.reembolso { display: flex; align-items: center; gap: var(--espaco-2); }
+.reembolso > button:first-child { flex: 1; min-width: 0; }
+.reembolso__total { display: flex; justify-content: space-between; margin: var(--espaco-2) 0 0; }
+.fin__procura { display: flex; align-items: center; gap: var(--espaco-2); padding: 0 var(--espaco-3); border: 1px solid var(--cor-borda); border-radius: 99px; }
+:root .fin__procura input { flex: 1; min-width: 0; min-height: var(--toque-minimo); border: 0; background: none; color: inherit; font: inherit; }
+:root .gastos li.reembolso > button:first-child { flex: 1; width: auto; }
+:root .gastos li.reembolso > .reembolso__recebi { display: block; flex: none; width: auto; padding: 0 var(--espaco-3); }

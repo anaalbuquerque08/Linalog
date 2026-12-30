@@ -73,3 +73,22 @@ test('caixinha soma o que entrou e diz quanto guardar por mês', () => {
   assert.equal(porMes(viagem, '2026-12-30'), 15000);
   assert.equal(porMes({ ...viagem, prazo: '2026-01-01' }, '2026-12-30'), 60000);
 });
+
+test('antecipar leva a parcela para o mês escolhido, sem mudar o total', async () => {
+  const { lancamentosDoMes, ehMeu } = await import('../src/data/financasModelo.ts');
+  const g = { valor: 30000, data: '2026-01-10', forma: 'credito' as const, parcelas: 3, antecipadas: { 1: '2026-01' } };
+  const janeiro = lancamentosDoMes([{ id: 'a', dados: g }], '2026-01');
+  assert.deepEqual(janeiro.map((l) => [l.numero, l.noMes, !!l.antecipada]), [[1, 10000, false], [2, 10000, true]]);
+  assert.equal(lancamentosDoMes([{ id: 'a', dados: g }], '2026-02').length, 0);
+  assert.equal(lancamentosDoMes([{ id: 'a', dados: g }], '2026-03')[0].numero, 3);
+  assert.equal(ehMeu({ ...g, empresa: 'ba' }), false);
+});
+
+test('o nome do gasto sugere a área', async () => {
+  const { palpiteDeArea } = await import('../src/data/faturaBB.ts');
+  assert.equal(palpiteDeArea('Unha'), 'beleza');
+  assert.equal(palpiteDeArea('teclado novo'), 'tecnologia');
+  assert.equal(palpiteDeArea('RENNER LOJA 12'), 'roupas');
+  assert.equal(palpiteDeArea('MERCADOLIVRE*XYZ'), 'compras');
+  assert.equal(palpiteDeArea('Mercado do bairro'), 'mercado');
+});

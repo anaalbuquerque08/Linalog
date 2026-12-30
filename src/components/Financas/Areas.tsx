@@ -2,7 +2,7 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { areas, dinheiro, gastos, recorrentes, salvarArea, ajustes } from '../../data/financas';
-import { escreverValor, fixosPagos, lancamentosDoMes, somar, type Lancamento } from '../../data/financasModelo';
+import { escreverValor, fixosPagos, ehMeu, lancamentosDoMes, somar, type Lancamento } from '../../data/financasModelo';
 import { Cartao } from '../Cartao/Cartao';
 import { Icone } from '../Icone/Icone';
 import { Janela } from '../Jogos/Janela';
@@ -16,7 +16,7 @@ const CORES = ['#3b7a8c', '#c4704f', '#7a5aa8', '#6f8f4a', '#c99a3b', '#b84a62',
 export function Areas({ mes, editar }: { mes: string; editar: (id: string) => void }) {
   const [aberta, setAberta] = useState<string>();
   const lista = areas();
-  const meus = [...lancamentosDoMes(gastos(), mes).filter((l) => !l.pessoa), ...fixosPagos(recorrentes(), mes)];
+  const meus = [...lancamentosDoMes(gastos(), mes).filter(ehMeu), ...fixosPagos(recorrentes(), mes)];
   const daArea = (id: string) => meus.filter((l) => (id ? l.area === id : !lista.some((a) => a.id === l.area)));
   const soltos = daArea('');
   const escolhida = lista.find((a) => a.id === aberta);
@@ -72,7 +72,7 @@ function Itens({ lista, editar }: { lista: Lancamento[]; editar: (id: string) =>
   return (
     <ul className="gastos">
       {[...lista].sort((a, b) => b.noMes - a.noMes).map((l) => (
-        <li key={l.id}>
+        <li key={`${l.id}-${l.numero}`}>
           <button type="button" onClick={() => editar(l.id)}>
             <span className="gastos__icone"><Icone nome={l.icone ?? 'carteira'} /></span>
             <span className="gastos__texto"><strong>{l.descricao || 'Gasto'}</strong><small>{`${l.data.slice(8)}/${l.data.slice(5, 7)}`}</small></span>

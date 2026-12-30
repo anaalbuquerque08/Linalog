@@ -90,22 +90,34 @@ export function lerFaturaBB(linhas: string[]): FaturaLida {
 
 /** A área que costuma combinar com o nome da loja. */
 export function palpiteDeArea(origem: string): string | undefined {
+  // Do mais específico para o mais geral: a primeira que bate vale.
   const pistas: [RegExp, string][] = [
-    [/99\*|uber|posto|combust|\bestac/i, 'transporte'], [/atakad|atacad|supermerc|mercadinho|hortifr/i, 'mercado'],
-    [/odonto|farma|drogaria|drogasil|ultrapopular|clinica/i, 'saude'], [/google|anthropic|netflix|spotify|amazon prime/i, 'assinaturas'],
-    [/renner|riachuelo|youcom|mercadolivre|shein|shopee|tiktok|lojas/i, 'compras'],
-    [/restaur|lanch|pizza|burger|ifood|subway|acai|empada|brigadeiro|padaria|cafeteria|sorvete/i, 'comida'],
+    [/99\*|uber|posto|combust|\bestac|\bmetro\b|onibus/, 'transporte'], [/atakad|atacad|supermerc|mercadinho|hortifr|\bmercado\b(?! ?(livre|pago))/, 'mercado'],
+    [/odonto|farma|drogaria|drogasil|ultrapopular|clinica|medic|dentista|academia|smart ?fit|wellhub/, 'saude'],
+    [/google|anthropic|claude|chat ?gpt|netflix|spotify|amazon ?prime|prime ?video|disney|hbo|\bmax\b|paramount|globoplay|icloud|youtube|assinatura/, 'assinaturas'],
+    [/kabum|pichau|terabyte|logitech|redragon|gamer|eletronic|informatica|teclado|\bmouse\b|monitor|headset|\bfone\b|\bssd\b|notebook|celular|carregador|\bsetup\b|apple store|samsung/, 'tecnologia'],
+    [/\bunhas?\b|manicure|esmalt|cabelo|cabeleireir|\bsalao\b|barbear|boticario|natura\b|sephora|maquiagem|cosmet|sobrancelha|estetica|perfum|skin ?care/, 'beleza'],
+    [/renner|riachuelo|youcom|\bc&a\b|\bzara\b|hering|marisa|shein|roupa|vestido|blusa|calca|\btenis\b|sapato|arezzo|centauro|\bnike\b|adidas/, 'roupas'],
+    [/petshop|pet ?shop|petz|cobasi|veterin|\bracao\b/, 'pet'], [/latam|airbnb|booking|\bhotel\b|pousada|decolar|passagem/, 'viagem'],
+    [/\bcurso\b|faculdade|udemy|alura|escola|livraria|papelaria/, 'estudo'], [/cinema|cinemark|ingresso|steam|playstation|xbox|nintendo|\bshow\b|teatro/, 'lazer'],
+    [/aluguel|condominio|energia|\bluz\b|\benel\b|saneamento|internet|leroy|tok ?stok|moveis/, 'casa'],
+    [/restaur|lanch|pizza|burger|ifood|subway|acai|empada|brigadeiro|padaria|cafeteria|sorvete/, 'comida'],
+    [/mercado ?livre|shopee|tiktok|amazon|aliexpress|temu|lojas/, 'compras'],
   ];
-  return pistas.find(([re]) => re.test(origem))?.[1];
+  const limpa = simplificar(origem);
+  return pistas.find(([re]) => re.test(limpa))?.[1];
 }
+
+const simplificar = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/** Como a área pode se chamar na lista de cada pessoa. */
+const APELIDOS: Record<string, string[]> = { comida: ['comida', 'alimenta'], roupas: ['roupa', 'vestu'], tecnologia: ['setup', 'tecnolog', 'eletron'] };
 
 /** A área cadastrada que corresponde ao palpite, pelo código ou pelo começo do nome. */
 export function areaDaLoja(origem: string, areas: { id: string; dados: { nome: string } }[]): string | undefined {
   const palpite = palpiteDeArea(origem);
   if (!palpite) return;
-  const nomes = palpite === 'comida' ? ['comida', 'alimenta'] : [palpite.slice(0, 6)];
-  const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  return areas.find((a) => a.id === palpite || nomes.some((n) => simples(a.dados.nome).startsWith(n)))?.id;
+  const nomes = APELIDOS[palpite] ?? [palpite.slice(0, 6)];
+  return areas.find((a) => a.id === palpite || nomes.some((n) => simplificar(a.dados.nome).startsWith(n)))?.id;
 }
 
 /** O nome do extrato sem os códigos da maquininha. */

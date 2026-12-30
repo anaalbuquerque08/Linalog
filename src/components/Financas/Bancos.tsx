@@ -16,6 +16,7 @@ import { Icone } from '../Icone/Icone';
 import { todasPessoas } from '../Pessoas/Pessoas';
 import { Cartoes } from './Cadastros';
 import { CampoValor } from './CampoValor';
+import { Selos } from './Selos';
 import { Plastico } from './Plastico';
 
 interface Props {
@@ -158,10 +159,10 @@ export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar 
             {[...lista].sort((a, b) => b.data.localeCompare(a.data)).map((l) => {
               const area = areas.get(l.area ?? '');
               return (
-                <li key={l.id}>
+                <li key={`${l.id}-${l.numero}`}>
                   <button type="button" onClick={() => editar(l.id)}>
                     <span className="gastos__icone"><Icone nome={l.icone ?? area?.icone ?? 'cartao'} cor={area?.cor} /></span>
-                    <span className="gastos__texto"><strong>{l.descricao || area?.nome || 'Gasto'}</strong><small>{[new Date(`${l.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }), l.de > 1 && `parcela ${l.numero} de ${l.de}`, l.pessoa && pessoas.get(l.pessoa)].filter(Boolean).join(' · ')}</small></span>
+                    <span className="gastos__texto"><strong>{l.descricao || area?.nome || 'Gasto'}</strong><small>{[new Date(`${l.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }), l.de > 1 && `parcela ${l.numero} de ${l.de}`, l.pessoa && pessoas.get(l.pessoa)].filter(Boolean).join(' · ')}</small><Selos l={l} /></span>
                     <b>{dinheiro(l.noMes)}</b>
                     <Pencil size={14} className="gastos__lapis" aria-hidden />
                   </button>

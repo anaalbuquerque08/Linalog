@@ -91,6 +91,8 @@ O link para o HowLongToBeat foi retirado. Os termos desse site não puderam ser 
 - Reprises: cada episódio revisto fica anotado com o dia, e o Recap anual mostra as séries queridinhas e as mais revistas.
 - Cada vez que um episódio ou uma temporada foi vista (1ª, 2ª, 3ª...) tem a própria data, que dá para escolher e mudar.
 - Finanças: ícones separados por tipo (assinaturas, compras, transporte, bancos e cartões, tecnologia, beleza...), e ícone próprio com emoji ou foto.
+- Finanças: antecipar parcela (com marca de antecipada), gasto da empresa com lista do que falta reembolsar, áreas sugeridas pelo nome do gasto, busca e filtros nos lançamentos.
+- **Antes de vender:** os nomes das empresas para reembolso (BA e Mandinga) estão fixos no código; cada pessoa precisa poder cadastrar as suas.
 - **Antes de vender:** os logos e siglas de marcas (streamings, lojas, bancos) são marcas registradas. Servem para a pessoa reconhecer o gasto, mas vale uma conferência jurídica e não usá-los na propaganda.
 - As datas vêm de `src/data/tvtime-datas.local.json` (e as reprises de `tvtime-reprises.local.json`), arquivos pessoais que acabam dentro do app gerado. **Apagar antes de publicar** (depois que as datas estiverem salvas na conta).
 - O mesmo vale para `src/data/tvtime-filmes.local.json` (filmes) e `ajuste-datas.local.json`: apagar antes de publicar.

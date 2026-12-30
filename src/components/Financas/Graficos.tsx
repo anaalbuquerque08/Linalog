@@ -1,14 +1,14 @@
 // Os gráficos da página inicial das finanças, desenhados em HTML e SVG.
 import { useState } from 'react';
 import { dinheiro, entradas, gastos, nomeDaInvoice, nomesDasAreas, recorrentes } from '../../data/financas';
-import { fixosPagos, lancamentosDoMes, receitasDoMes, somar, somarMeses, totaisPor, type Lancamento, type Receita } from '../../data/financasModelo';
+import { fixosPagos, ehMeu, lancamentosDoMes, receitasDoMes, somar, somarMeses, totaisPor, type Lancamento, type Receita } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import { Cartao } from '../Cartao/Cartao';
 import { Icone } from '../Icone/Icone';
 import { sugerirIcone } from '../Icone/catalogo';
 
 /** Só o que é meu: compras de outras pessoas no cartão ficam de fora. */
-const saidas = (mes: string): Lancamento[] => [...lancamentosDoMes(gastos(), mes).filter((l) => !l.pessoa), ...fixosPagos(recorrentes(), mes)];
+const saidas = (mes: string): Lancamento[] => [...lancamentosDoMes(gastos(), mes).filter(ehMeu), ...fixosPagos(recorrentes(), mes)];
 const receitas = (mes: string) => receitasDoMes(entradas(), recorrentes(), mes, dataLocal());
 const total = (lista: { valor: number }[]) => lista.reduce((t, r) => t + r.valor, 0);
 const nomeCurto = (mes: string) => new Date(`${mes}-15T12:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
@@ -71,7 +71,7 @@ export function DiaADia({ mes }: { mes: string }) {
       <p className="ritmo__eixo"><small>dia 1</small><small>{Math.ceil(dias.length / 2)}</small><small>{dias.length}</small></p>
       <p className="dias__titulo"><b>Dia {atual.dia}</b><b>{dinheiro(atual.total)}</b></p>
       <ul className="dias__itens">
-        {atual.itens.map((l) => <li key={l.id}><span>{l.descricao || 'Gasto'}</span><span>{dinheiro(l.noMes)}</span></li>)}
+        {atual.itens.map((l) => <li key={`${l.id}-${l.numero}`}><span>{l.descricao || 'Gasto'}</span><span>{dinheiro(l.noMes)}</span></li>)}
       </ul>
     </Cartao>
   );

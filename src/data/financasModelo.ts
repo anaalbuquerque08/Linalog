@@ -4,6 +4,10 @@ import type { NomeIcone } from '../components/Icone/catalogo';
 export const FORMAS = { credito: 'Crédito', debito: 'Débito', pix: 'Pix', dinheiro: 'Dinheiro' } as const;
 export type Forma = keyof typeof FORMAS;
 
+/** Quem devolve o dinheiro quando a compra foi para o trabalho. */
+export const EMPRESAS = { ba: 'BA', mandinga: 'Mandinga' } as const;
+export type Empresa = keyof typeof EMPRESAS;
+
 export interface Gasto {
   valor: number;
   /** AAAA-MM-DD da compra */
@@ -25,6 +29,11 @@ export interface Gasto {
   origem?: string;
   /** Sem ele, vale o ícone da área. */
   icone?: NomeIcone;
+  /** Parcelas pagas antes da hora: a posição (a partir de 0) e o AAAA-MM em que passaram a cair. */
+  antecipadas?: Record<string, string>;
+  empresa?: Empresa;
+  /** AAAA-MM-DD em que a empresa devolveu. */
+  reembolsado?: string;
 }
 
 /** O que a pessoa escolheu para uma loja, para repetir nas próximas faturas. */
@@ -68,6 +77,13 @@ export const AREAS_PADRAO: (Area & { id: string })[] = [
   { id: 'casa', nome: 'Casa', cor: '#8a6b4a', icone: 'casa' },
   { id: 'saude', nome: 'Saúde', cor: '#b84a62', icone: 'saude' },
   { id: 'lazer', nome: 'Lazer', cor: '#7a5aa8', icone: 'jogo' },
+  { id: 'assinaturas', nome: 'Assinaturas', cor: '#4a6a8a', icone: 'repetir' },
+  { id: 'roupas', nome: 'Roupas', cor: '#a85a8c', icone: 'roupa' },
+  { id: 'beleza', nome: 'Beleza', cor: '#c96a7e', icone: 'esmalte' },
+  { id: 'tecnologia', nome: 'Setup e tecnologia', cor: '#5a6fb0', icone: 'monitor' },
+  { id: 'viagem', nome: 'Viagem', cor: '#3f8f86', icone: 'mala' },
+  { id: 'estudo', nome: 'Estudo', cor: '#8a7a3b', icone: 'estudo' },
+  { id: 'pet', nome: 'Pet', cor: '#9a7050', icone: 'pet' },
   { id: 'compras', nome: 'Compras', cor: '#c99a3b', icone: 'brilho' },
   { id: 'outros', nome: 'Outros', cor: '#7d7d74', icone: 'estrela' },
 ];
@@ -90,14 +106,32 @@ export function somarMeses(mes: string, passo: number): string {
 
 const mesesEntre = (de: string, ate: string) => (Number(ate.slice(0, 4)) - Number(de.slice(0, 4))) * 12 + Number(ate.slice(5, 7)) - Number(de.slice(5, 7));
 
-/** Quanto deste gasto cai no mês, e qual parcela é. Os centavos que sobram ficam na primeira. */
-export function parcelaNoMes(g: Gasto, mes: string): { valor: number; numero: number; de: number } | undefined {
-  const de = g.forma === 'credito' ? Math.max(1, g.parcelas ?? 1) : 1;
-  const n = mesesEntre(g.fatura ?? g.data.slice(0, 7), mes);
-  if (n < 0 || n >= de) return undefined;
-  const base = Math.floor(g.valor / de);
+export interface Parcela {
+  valor: number;
+  numero: number;
+  de: number;
+  /** A posição entre as parcelas guardadas, a partir de 0. */
+  posicao: number;
+  mes: string;
+  antecipada?: boolean;
+}
+
+/** Todas as parcelas do gasto, cada uma no mês em que cai. Os centavos que sobram ficam na primeira. */
+export function parcelas(g: Gasto): Parcela[] {
+  const quantas = g.forma === 'credito' ? Math.max(1, g.parcelas ?? 1) : 1;
+  const base = Math.floor(g.valor / quantas);
   const antes = (g.parcelaInicial ?? 1) - 1;
-  return { valor: n === 0 ? g.valor - base * (de - 1) : base, numero: n + 1 + antes, de: g.totalParcelas ?? de + antes };
+  const inicio = g.fatura ?? g.data.slice(0, 7);
+  return Array.from({ length: quantas }, (_, n) => {
+    const adiantada = g.antecipadas?.[n];
+    return { valor: n === 0 ? g.valor - base * (quantas - 1) : base, numero: n + 1 + antes, de: g.totalParcelas ?? quantas + antes, posicao: n, mes: adiantada ?? somarMeses(inicio, n), ...(adiantada && { antecipada: true }) };
+  });
+}
+
+/** Quanto deste gasto cai no mês, e qual parcela é (a primeira, se houver mais de uma). */
+export function parcelaNoMes(g: Gasto, mes: string): { valor: number; numero: number; de: number } | undefined {
+  const p = parcelas(g).find((x) => x.mes === mes);
+  return p && { valor: p.valor, numero: p.numero, de: p.de };
 }
 
 export interface Lancamento extends Gasto {
@@ -106,16 +140,17 @@ export interface Lancamento extends Gasto {
   noMes: number;
   numero: number;
   de: number;
+  antecipada?: boolean;
 }
 
 export function lancamentosDoMes(gastos: { id: string; dados: Gasto }[], mes: string): Lancamento[] {
   return gastos
-    .flatMap(({ id, dados }) => {
-      const p = parcelaNoMes(dados, mes);
-      return p ? [{ ...dados, id, noMes: p.valor, numero: p.numero, de: p.de }] : [];
-    })
+    .flatMap(({ id, dados }) => parcelas(dados).filter((p) => p.mes === mes).map((p) => ({ ...dados, id, noMes: p.valor, numero: p.numero, de: p.de, antecipada: p.antecipada })))
     .sort((a, b) => b.data.localeCompare(a.data));
 }
+
+/** O que é gasto da própria pessoa: nem de outra, nem da empresa. */
+export const ehMeu = (l: Gasto) => !l.pessoa && !l.empresa;
 
 export const somar = (lista: Lancamento[]) => lista.reduce((t, l) => t + l.noMes, 0);
 

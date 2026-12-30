@@ -2,7 +2,7 @@ import { iconeGenerico, marcaDe, type NomeIcone } from '../components/Icone/cata
 // Leitura e gravação das finanças. O que vem de fábrica aparece sem ser gravado; só o que mudar é guardado.
 import { apagar, listar, obter, salvar } from './armazem';
 import { AREAS_PADRAO, escreverDolar, escreverValor, juntar, type Area, type CartaoBanco, type Entrada, type Fatura, type Gasto, type Loja, type Recorrente, type Reserva } from './financasModelo';
-import { chaveDaLoja } from './faturaBB';
+import { areaDaLoja, chaveDaLoja } from './faturaBB';
 
 /** Cartões e diária de quem usa este aparelho, num arquivo que não vai para o repositório. */
 const inicial = Object.values(import.meta.glob<{ default: { cartoes?: (CartaoBanco & { id: string })[]; diaria?: number; apagarFixas?: string[] } }>('./financas-inicial.local.json', { eager: true }))[0]?.default ?? {};
@@ -31,6 +31,8 @@ export interface Ajustes {
   salarioDolar?: { nome?: string; icone?: NomeIcone };
   /** Os logos já foram postos no que foi anotado antes de existirem. */
   marcas?: boolean;
+  /** As áreas novas já foram criadas e os gastos sem área, separados. */
+  organizado?: boolean;
   limpeza?: boolean;
   repassesAcertados?: boolean;
   extratoCarregado?: string;
@@ -57,6 +59,30 @@ export function vestirMarcas() {
   vestir<Loja>('lojas', (l, id) => l.nome ?? id);
   vestir<Loja>('contatos', (l, id) => l.nome ?? id);
   void ajustar({ marcas: true });
+}
+
+/**
+ * Uma vez só: cria as áreas novas para quem tem lista própria e separa pelo nome o que estava
+ * sem área, ou solto em Compras e Outros. O que a pessoa escolheu em outras áreas fica.
+ */
+export function organizarAreas() {
+  // Sem gastos ainda pode ser só o aparelho que não sincronizou.
+  if (ajustes().organizado || !gastos().length) return;
+  const salvas = listar<Area & { ordem?: number }>('areas');
+  if (salvas.some((a) => a.dados.ordem !== undefined)) {
+    AREAS_PADRAO.forEach(({ id, ...area }, n) => {
+      if (!['assinaturas', 'roupas', 'beleza', 'tecnologia', 'viagem'].includes(id) || salvas.some((a) => a.id === id) || areaDaLoja(area.nome === 'Setup e tecnologia' ? 'setup' : area.nome, areas())) return;
+      void salvar('areas', id, { ...area, ordem: 500 + n });
+    });
+  }
+  const lista = areas();
+  const soltas = lista.filter((a) => a.id === 'compras' || a.id === 'outros' || /^(compras|outros)$/i.test(a.dados.nome)).map((a) => a.id);
+  for (const { id, dados: g } of gastos()) {
+    if (g.area && !soltas.includes(g.area)) continue;
+    const area = areaDaLoja(`${g.descricao ?? ''} ${g.origem ?? ''}`, lista);
+    if (area && area !== g.area) void salvarGasto(id, { ...g, area });
+  }
+  void ajustar({ organizado: true });
 }
 
 /** Limpeza pedida uma vez, listada no arquivo local. A foto do que sai vira a do salário em dólar. */

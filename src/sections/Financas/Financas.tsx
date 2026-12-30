@@ -17,8 +17,8 @@ import { Saidas } from '../../components/Financas/Saidas';
 import { Sub } from '../../components/Financas/Sub';
 import { FormGasto } from '../../components/Financas/FormGasto';
 import { Pagina } from '../../components/Pagina/Pagina';
-import { ajustar, ajustes, dinheiro, reservas, entradas, gastos, recorrentes, acertarRepasses, vestirMarcas, apagarFixasPedidas } from '../../data/financas';
-import { diaNoMes, fixosPagos, guardadoNoMes, saldo, lancamentosDoMes, receitasDoMes, somar, somarMeses, valeNoMes, type Gasto, type Lancamento, type Recorrente } from '../../data/financasModelo';
+import { ajustar, ajustes, dinheiro, reservas, entradas, gastos, recorrentes, acertarRepasses, organizarAreas, vestirMarcas, apagarFixasPedidas } from '../../data/financas';
+import { diaNoMes, fixosPagos, guardadoNoMes, saldo, ehMeu, lancamentosDoMes, receitasDoMes, somar, somarMeses, valeNoMes, type Gasto, type Lancamento, type Recorrente } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import { useVersaoDados } from '../../data/useDados';
 import './Financas.css';
@@ -35,12 +35,12 @@ export default function Financas({ secao }: { secao: Secao }) {
   const [form, setForm] = useState<{ id?: string; gasto?: Gasto; noCartao?: string }>();
   const [fixo, setFixo] = useState<{ id: string; dados: Recorrente }>();
   const conf = ajustes();
-  useEffect(() => { vestirMarcas(); apagarFixasPedidas(); void carregarExtratoLocal().then(acertarRepasses); }, []);
+  useEffect(() => { vestirMarcas(); apagarFixasPedidas(); organizarAreas(); void carregarExtratoLocal().then(acertarRepasses); }, []);
   const todos = gastos();
   const doMes = lancamentosDoMes(todos, mes);
   const fixos = recorrentes();
   // As contas fixas marcadas como pagas também são saída e contam no teto.
-  const meus = [...doMes.filter((l) => !l.pessoa), ...fixosPagos(fixos, mes)];
+  const meus = [...doMes.filter(ehMeu), ...fixosPagos(fixos, mes)];
   const entrou = receitasDoMes(entradas(), fixos, mes, dataLocal()).reduce((t, r) => t + r.valor, 0);
   const aPagar = fixos.filter((r) => r.dados.tipo !== 'entrada' && valeNoMes(r.dados, mes) && !r.dados.pagos?.[mes]).sort((a, b) => a.dados.dia - b.dados.dia);
   const sub = busca.get('sub');

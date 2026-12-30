@@ -1,11 +1,12 @@
 import { ArrowUpDown, BookMarked, BookOpen, Bookmark, Check, CircleCheck, Gift, HandHelping, Headphones, Heart, Library, PenLine, RotateCcw, Search, Star, Tablet, Target, X, type LucideIcon } from 'lucide-react';
 import { useState, type PointerEvent } from 'react';
 import { obter, salvar } from '../../data/armazem';
-import { estaLendo, moverNaEstante, porcentoDe, type Livro } from '../../data/livrosModelo';
+import { estaLendo, lugarFora, moverNaEstante, porcentoDe, type Livro } from '../../data/livrosModelo';
 import { CapaLivro } from './CapaLivro';
 import { Rosto, type Pessoa } from '../Pessoas/Pessoas';
 import { CapasGeneros } from './CapasGeneros';
 import { Estrelas } from './Estrelas';
+import { ImportarKindle } from './ImportarKindle';
 import { lerTags, mudarTag } from './Tags';
 
 type Guardado = { id: string; dados: Livro };
@@ -26,6 +27,8 @@ export const FILTROS: Record<string, { grupo?: string; titulo: string; icone: Lu
   meta: { titulo: 'Meta de leitura', icone: Target, entra: (l) => Boolean(l.meta) },
   tenho: { grupo: 'Meu exemplar', titulo: 'Na minha estante', icone: BookMarked, entra: (l) => Boolean(l.tenho) },
   kindle: { titulo: 'No meu Kindle', icone: Tablet, entra: (l) => Boolean(l.formatos?.includes('Kindle')) },
+  foi: { titulo: 'Não tenho mais', icone: X, entra: (l) => lugarFora(l) === 'foi' },
+  outro: { titulo: 'Li de outra pessoa', icone: HandHelping, entra: (l) => lugarFora(l) === 'outro' },
   emprestado: { titulo: 'Emprestei', icone: HandHelping, entra: (l) => Boolean(l.emprestimo) },
   ebook: { grupo: 'Formato', titulo: 'E-book', icone: Tablet, entra: (l) => Boolean(l.formatos?.includes('E-book')) },
   audiobook: { titulo: 'Audiobook', icone: Headphones, entra: (l) => Boolean(l.formatos?.includes('Audiobook')) },
@@ -162,6 +165,7 @@ export function Colecao({ filtro, livros, ir, abrir }: { filtro: string; livros:
       </nav>
 
       <section className="colecao__meio">
+        {filtro === 'kindle' && <ImportarKindle />}
         <label className="livros__procurar colecao__procurar">
           <Search size={20} aria-hidden />
           <input type="text" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={`Pesquisar em ${titulo}…`} aria-label={`Pesquisar em ${titulo}`} />

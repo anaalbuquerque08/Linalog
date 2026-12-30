@@ -94,6 +94,8 @@ O link para o HowLongToBeat foi retirado. Os termos desse site não puderam ser 
 - Finanças: antecipar parcela (com marca de antecipada), gasto da empresa com lista do que falta reembolsar, áreas sugeridas pelo nome do gasto, busca e filtros nos lançamentos.
 - Finanças reconhece lojas e tipos de gasto pelo nome (ícone e área), inclusive no que já estava salvo.
 - Moldura da foto de perfil: cor, grossura, acabamento, estilos prontos ou imagem própria.
+- Agenda: vencimentos de fatura, contas, assinaturas e entradas fixas aparecem sozinhos nos dias certos.
+- Livros: estante personalizável (móvel, cores e letra das lombadas, tamanho, cor por livro) e importação da lista do Kindle por arquivo ou texto colado. A Amazon não oferece API para a biblioteca, então não prometer sincronização automática.
 - Assinaturas: um gasto vira assinatura num toque, conta sozinha todo mês (sem repetir o que veio na fatura) e pode ser cancelada escolhendo o último mês.
 - **Antes de vender:** as regras de reconhecimento têm lojas locais e escolhas pessoais (por exemplo, Subway mostrar o ícone do iFood e consórcio ser de carro); revisar para o público geral.
 - **Antes de vender:** os nomes das empresas para reembolso (BA e Mandinga) estão fixos no código; cada pessoa precisa poder cadastrar as suas.
@@ -145,3 +147,7 @@ A permissão de ler e criar na agenda é considerada sensível pelo Google ([reg
 - Próximos compromissos na tela Hoje: três por vez, com horário, e "Ver mais".
 - Temas automáticos com a arte das séries, filmes e jogos da pessoa (fundo, banner, mural, cor, contraste, letra e ícones), foto de perfil própria por tema se a pessoa quiser, com busca, opção de tirar itens da lista e de salvar os ajustes no próprio tema. As imagens vêm do TMDB e da Steam na hora e não são empacotadas no app; antes de vender, conferir se os termos das duas permitem esse uso como decoração.
 - Fontes incluídas no app (Nunito, Quicksand, Lora, Inter, Fraunces, Cormorant Garamond, Raleway, Josefin Sans, Outfit, Exo 2, Playfair Display, Merriweather, Montserrat, Dancing Script e Cinzel): todas pelo Fontsource, com licença SIL OFL, que permite uso comercial; manter o aviso de licença.
+
+- Livros: escolher vários de uma vez e mandar para uma estante ou para o Kindle (desenho do aparelho com as capas); quem já tem lugar não aparece na escolha. Três abas (Minha estante, Meu Kindle e Não tenho mais), com listas para "Não tenho mais" e "Li de outra pessoa", que não contam na estante.
+- Livros: trazer a biblioteca do Kindle pelo catálogo CSV do Calibre.
+- Livros: livro emprestado aparece apagado, dizendo com quem está; a lombada pega a cor da capa.

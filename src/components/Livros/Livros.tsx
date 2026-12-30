@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookMarked, BookOpen, Check, ChevronLeft, Clock, Dices, Heart, Library, PenLine, Plus, Search, Target, X } from 'lucide-react';
+import { ArrowUpRight, BookMarked, BookOpen, Check, ChevronLeft, Clock, Dices, Heart, Library, PenLine, Plus, Search, Target, X, Tablet } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
 import { listar, salvar } from '../../data/armazem';
@@ -219,6 +219,7 @@ export function Livros({ voltar }: { voltar: () => void }) {
               <div className="backlog__botoes">
                 <button type="button" onClick={() => ir('todos')}><BookMarked size={40} strokeWidth={1.5} aria-hidden />Todos e filtros</button>
                 <button type="button" onClick={() => ir('estante')}><Library size={40} strokeWidth={1.5} aria-hidden />Minha estante</button>
+                <button type="button" onClick={() => ir('meukindle')}><Tablet size={40} strokeWidth={1.5} aria-hidden />Meu Kindle · {nela('kindle').length}</button>
                 {meus.length > 0 && <button type="button" onClick={() => setSorteando(true)}><Dices size={40} strokeWidth={1.5} aria-hidden />Sortear para ler</button>}
                 <button type="button" onClick={() => ir('metas')}><Target size={40} strokeWidth={1.5} aria-hidden />Metas de leitura · {anoDaMeta(hoje())}</button>
               </div>
@@ -277,9 +278,9 @@ export function Livros({ voltar }: { voltar: () => void }) {
           )}
       </div>
       {(lista || tag) && (
-        <Janela titulo={lista === 'estante' ? 'Minha estante' : lista === 'metas' ? `Metas de leitura ${anoDaMeta(hoje())}` : 'Meus livros'} aoFechar={() => setBusca({ ver: 'livros' }, { replace: true })} estilo={variaveisDaJanela(lerEstilo())}>
+        <Janela titulo={lista === 'estante' || lista === 'meukindle' ? 'Minha estante' : lista === 'metas' ? `Metas de leitura ${anoDaMeta(hoje())}` : 'Meus livros'} aoFechar={() => setBusca({ ver: 'livros' }, { replace: true })} estilo={variaveisDaJanela(lerEstilo())}>
           <div className="modal-livros">
-            {lista === 'estante' ? <Estante livros={meus} abrir={setAberto} />
+            {lista === 'estante' || lista === 'meukindle' ? <Estante key={lista} livros={meus} abrir={setAberto} inicial={lista === 'estante' ? 'estante' : 'kindle'} />
               : lista === 'metas' ? <MetasLeitura livros={meus} abrir={setAberto} />
               : <Colecao filtro={tag ? `tag:${tag}` : lista} livros={meus} ir={ir} abrir={setAberto} />}
           </div>

@@ -1,4 +1,4 @@
-import { andamentoDaMeta, anoDaMeta, maiorDia } from '../src/data/livrosModelo.ts';
+import { andamentoDaMeta, anoDaMeta, maiorDia, paraColocar, irPara, lugarFora } from '../src/data/livrosModelo.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { juntarLivros, livrosDoCsv , recapDeLivros, ultimaLeitura, comAtualizacoes, porcentoDe, naPrateleira, moverNaEstante, mudarSituacaoLivro, comecouEm, foiRelido, trocarTag, generosSimples } from '../src/data/livrosModelo.ts';
@@ -126,4 +126,41 @@ test('começar a ler anota o dia, sem trocar um que já existe', () => {
   assert.equal(mudarSituacaoLivro(base, 'lendo', '2026-03-02').inicioEm, '2026-03-02');
   assert.equal(mudarSituacaoLivro({ ...base, inicioEm: '2026-01-05' }, 'lendo', '2026-03-02').inicioEm, undefined);
   assert.equal(comecouEm({ atualizacoes: [{ id: 'b', data: '2026-02-09', porcento: 20 }, { id: 'a', data: '2026-02-01', porcento: 5 }] }), '2026-02-01');
+});
+
+test('o que vem do Kindle entra uma vez e marca o que já estava na estante', async () => {
+  const { livrosDoKindle, juntarKindle } = await import('../src/data/livrosModelo.ts');
+  const recortes = 'Verity (Hoover, Colleen)\n- destaque\n\ntrecho\n==========\nVerity (Hoover, Colleen)\n- outro\n==========\n';
+  assert.deepEqual(livrosDoKindle(recortes, '2026-12-30').map((l) => [l.titulo, l.autor]), [['Verity', 'Colleen Hoover']]);
+  const lista = livrosDoKindle('Verity - Colleen Hoover\nOutro livro', '2026-12-30');
+  assert.equal(lista.length, 2);
+  const { criar, marcar } = juntarKindle([{ id: 'a', dados: { titulo: 'Verity', situacao: 'lido', lidas: [''], criada: '', mexida: 1 } }], lista);
+  assert.deepEqual([criar.length, marcar[0].dados.formatos], [1, ['Kindle']]);
+});
+
+test('para colocar: só o que não está em estante nem só no Kindle', () => {
+  const l = (dados: object) => ({ dados: { titulo: 'x', situacao: 'nenhum' as const, lidas: [], criada: '', mexida: 0, ...dados } });
+  const todos = [l({ tenho: true, estante: 'a' }), l({ formatos: ['Kindle'] }), l({ tenho: true }), l({}), l({ tenho: true, estante: 'apagada' })];
+  assert.deepEqual(paraColocar(todos, ['a']), [todos[2], todos[3], todos[4]]);
+});
+
+test('lido de outra pessoa fica como lido, fora da estante', () => {
+  const l = { titulo: 'x', situacao: 'nenhum' as const, lidas: [], criada: '', mexida: 0, tenho: true, estante: 'a', formatos: ['Kindle'] };
+  const m = { ...l, ...irPara(l, 'outro') };
+  assert.deepEqual([m.situacao, m.lidas, m.tenho, m.estante, m.formatos, lugarFora(m)], ['lido', [''], false, undefined, [], 'outro']);
+  assert.equal(paraColocar([{ dados: m }], ['a']).length, 0);
+});
+
+test('Kindle: catálogo CSV do Calibre', async () => {
+  const { livrosDoKindle } = await import('../src/data/livrosModelo.ts');
+  const csv = '\uFEFF"author_sort","authors","isbn","publisher","title"\n"Um, Autor","Autor Um & Autora Dois","978-85-0000-000-0","Editora X","Livro Inventado"\n';
+  const [l] = livrosDoKindle(csv, '2026-01-01');
+  assert.deepEqual([l!.titulo, l!.autor, l!.isbn, l!.editora, l!.formatos], ['Livro Inventado', 'Autor Um', '9788500000000', 'Editora X', ['Kindle']]);
+  assert.equal(livrosDoKindle('authors,title\nDesconhecido,Outro Inventado\n', '2026-01-01')[0]!.autor, undefined);
+});
+
+test('mandar para o Kindle não tira o livro da estante', () => {
+  const l = { titulo: 'x', situacao: 'lido' as const, lidas: [''], criada: '', mexida: 0, tenho: true, estante: 'a' };
+  const m = { ...l, ...irPara(l, 'kindle') };
+  assert.deepEqual([m.tenho, m.estante, m.formatos], [true, 'a', ['Kindle']]);
 });

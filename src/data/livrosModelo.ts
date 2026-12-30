@@ -19,6 +19,10 @@ export interface Atualizacao {
 
 export const ORIGENS = ['Comprei', 'Ganhei de presente', 'Achei'] as const;
 
+/** Onde fica o que não está em casa nem no Kindle. */
+export const FORA = { foi: 'Não tenho mais', outro: 'Li de outra pessoa' } as const;
+export type Fora = keyof typeof FORA;
+
 export interface Livro {
   titulo: string;
   autor?: string;
@@ -52,6 +56,8 @@ export interface Livro {
   /** Prateleira da estante de casa e o lugar nela. */
   estante?: string;
   posicao?: number;
+  /** Cor da lombada escolhida à mão; sem ela, vale o estilo da estante. */
+  lombada?: string;
   situacao: SituacaoLivro;
   /** Uma por vez que terminou: 'AAAA-MM-DD' ou '' sem data. */
   lidas: string[];
@@ -64,6 +70,8 @@ export interface Livro {
   favorito?: boolean;
   /** Tem o livro em casa. */
   tenho?: boolean;
+  /** Sem o exemplar: ver FORA. */
+  fora?: Fora;
   criada: string;
   mexida: number;
 }
@@ -254,6 +262,28 @@ export function comAtualizacoes(l: Livro, lista: Atualizacao[]): Partial<Livro> 
   return { atualizacoes, paginaAtual: pagina, porcento: ultima.pagina === undefined ? ultima.porcento : undefined, paradoEm: ultima.data };
 }
 
+/** O lugar de quem não está em casa; o formato "Emprestado" conta como lido de outra pessoa. */
+export function lugarFora(l: Livro): Fora | undefined {
+  if (l.tenho) return undefined;
+  return l.fora ?? (l.formatos?.includes('Emprestado') ? 'outro' : undefined);
+}
+
+/** O que muda no livro ao mandar para o Kindle ou para um dos lugares de FORA. */
+export function irPara(l: Livro, destino: 'kindle' | Fora): Partial<Livro> {
+  const saiDaEstante = { tenho: false, estante: undefined, posicao: undefined };
+  const formatos = (l.formatos ?? []).filter((f) => f !== 'Kindle');
+  // A versão digital não mexe no livro físico: quem tem os dois fica nos dois lugares.
+  if (destino === 'kindle') return { fora: undefined, formatos: [...formatos, 'Kindle'] };
+  // Lido de outra pessoa fica marcado como lido, sem data.
+  const lido = destino === 'outro' && l.situacao === 'nenhum' ? { situacao: 'lido' as const, lidas: l.lidas.length ? l.lidas : [''] } : {};
+  return { ...saiDaEstante, fora: destino, formatos, emprestimo: undefined, ...lido };
+}
+
+/** O que ainda dá para colocar: nem em estante, nem só no Kindle, nem fora de casa. */
+export function paraColocar<T extends Item>(livros: T[], prateleiras: string[]): T[] {
+  return livros.filter(({ dados }) => (dados.tenho ? !prateleiras.includes(dados.estante ?? '') : !dados.formatos?.includes('Kindle') && !lugarFora(dados)));
+}
+
 /** Os livros de uma prateleira, na ordem dela. Sem `id`: os da estante que ainda não têm lugar. */
 export function naPrateleira<T extends Item & { id: string }>(livros: T[], prateleiras: string[], id?: string): T[] {
   return livros
@@ -356,4 +386,69 @@ export function andamentoDaMeta<T extends Item>(todos: T[], ano: string, meta: M
     calhamacos: lidos.filter((m) => (m.dados.paginas ?? 0) >= 500).length,
     generos: new Set(lidos.flatMap((m) => m.dados.generos ?? [])).size,
   };
+}
+
+const semSubtitulo = (t: string) => simples(t).replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** "Sobrenome, Nome" vira "Nome Sobrenome". */
+const autorDireito = (a: string) => a.trim().replace(/^([^,;]+),\s*([^,;]+)$/, '$2 $1');
+
+/**
+ * Lê o que veio do Kindle: o arquivo "My Clippings.txt", um CSV com coluna de título (o catálogo do Calibre serve),
+ * ou uma lista colada, um livro por linha ("Título - Autor").
+ */
+export function livrosDoKindle(texto: string, hoje: string): Livro[] {
+  const limpo = texto.replace(/\uFEFF/g, '').replace(/\r/g, '');
+  let pares: [string, string, Partial<Livro>?][];
+  if (limpo.includes('==========')) {
+    pares = limpo.split(/^=+$/m).flatMap((trecho): [string, string][] => {
+      const linha = trecho.split('\n').find((l) => l.trim());
+      if (!linha) return [];
+      const m = /^(.*)\(([^()]*)\)\s*$/.exec(linha.trim());
+      return [m ? [m[1]!, m[2]!] : [linha, '']];
+    });
+  } else {
+    const [cabeca, ...linhas] = lerCsv(limpo);
+    const nomes = (cabeca ?? []).map(simples);
+    const coluna = (opcoes: string[]) => opcoes.map((o) => nomes.indexOf(o)).find((i) => i >= 0);
+    const titulo = coluna(['title', 'titulo', 'product name', 'productname']);
+    const autor = coluna(['author', 'authors', 'autor']);
+    const isbn = coluna(['isbn']);
+    const editora = coluna(['publisher', 'editora']);
+    pares = titulo !== undefined
+      ? linhas.map((l): [string, string, Partial<Livro>] => {
+        const numero = (l[isbn ?? -1] ?? '').replace(/[^0-9Xx]/g, '');
+        // O Calibre junta os autores com "&": fica o primeiro.
+        return [l[titulo] ?? '', (autor === undefined ? '' : l[autor] ?? '').split(' & ')[0]!, {
+          ...((numero.length === 10 || numero.length === 13) && { isbn: numero }),
+          ...(l[editora ?? -1]?.trim() && { editora: l[editora!]!.trim() }),
+        }];
+      })
+      : limpo.split('\n').map((l): [string, string] => {
+        const [t = '', a = ''] = l.split(/\t|;| [-–—] /);
+        return [t, a];
+      });
+  }
+  const vistos = new Set<string>();
+  return pares.flatMap(([t, a, extra]) => {
+    const titulo = t.trim().slice(0, 200);
+    const chave = semSubtitulo(titulo);
+    if (!chave || vistos.has(chave)) return [];
+    vistos.add(chave);
+    // O Calibre escreve isto quando não sabe quem é.
+    const autor = /^\s*(unknown|desconhecido)\s*$/i.test(a) ? '' : autorDireito(a);
+    return [{ titulo, ...(autor && { autor }), ...extra, situacao: 'nenhum' as const, lidas: [], formatos: ['Kindle'], criada: hoje, mexida: 0 }];
+  });
+}
+
+/** Marca como "no Kindle" o que já está na estante e separa o que é novo. */
+export function juntarKindle(atuais: { id: string; dados: Livro }[], novos: Livro[]) {
+  const porTitulo = new Map(atuais.map((a) => [semSubtitulo(a.dados.titulo), a]));
+  const criar: Livro[] = [];
+  const marcar: { id: string; dados: Livro }[] = [];
+  for (const novo of novos) {
+    const achado = porTitulo.get(semSubtitulo(novo.titulo));
+    if (!achado) criar.push(novo);
+    else if (!achado.dados.formatos?.includes('Kindle')) marcar.push({ id: achado.id, dados: { ...achado.dados, formatos: [...(achado.dados.formatos ?? []), 'Kindle'] } });
+  }
+  return { criar, marcar };
 }

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { eventosDasFinancas } from '../../data/agendaFinancas';
+import { useVersaoDados } from '../../data/useDados';
 import { algumaContaEmDia, eventosEntre, eventosGuardados, type Evento } from '../../data/google';
 
 /** Eventos de um intervalo: mostra o que está no aparelho e atualiza se o acesso estiver valendo. */
@@ -27,5 +29,9 @@ export function useEventos(de: Date, ate: Date) {
 
   useEffect(() => carregar(), [carregar]);
 
-  return { eventos, erro, buscando, atualizar: () => void carregar(true) };
+  // As datas das finanças entram junto, com ou sem o Google.
+  useVersaoDados();
+  const juntos = [...eventos, ...eventosDasFinancas(new Date(inicio), new Date(fim))].sort((a, b) => a.dias[0].localeCompare(b.dias[0]) || a.inicio.localeCompare(b.inicio));
+
+  return { eventos: juntos, erro, buscando, atualizar: () => void carregar(true) };
 }

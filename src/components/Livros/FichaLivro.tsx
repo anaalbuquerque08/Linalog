@@ -1,8 +1,9 @@
+import { SeletorCor } from '../SeletorCor/SeletorCor';
 import { BookMarked, Gift, HandHelping, Heart, ImagePlus, RotateCcw, Search, Tablet, Target, Trash2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { apagar, listar, obter, salvar } from '../../data/armazem';
 import { comprimirImagem, paraDataUrl } from '../../data/comprimirImagem';
-import { anoDaMeta, comecouEm, estaLendo, FORMATOS, GENEROS_LIVRO, mudarSituacaoLivro, ORIGENS, porcentoDe, type Livro, type SituacaoLivro } from '../../data/livrosModelo';
+import { anoDaMeta, comecouEm, estaLendo, FORA, FORMATOS, irPara, lugarFora, GENEROS_LIVRO, mudarSituacaoLivro, ORIGENS, porcentoDe, type Livro, type SituacaoLivro } from '../../data/livrosModelo';
 import { lerEstilo, variaveisDaJanela } from '../Jogos/estiloJanela';
 import { Janela } from '../Jogos/Janela';
 import { ComQuem, type Pessoa } from '../Pessoas/Pessoas';
@@ -123,7 +124,12 @@ export function FichaLivro({ id, livro, aoFechar }: { id: string; livro: Livro; 
 
           {aba === 'copia' && (
             <div className="livro__parte">
-              <Opcao icone={<BookMarked size={22} aria-hidden />} titulo="Na minha estante" detalhe="Tenho o livro em casa" ligada={Boolean(livro.tenho)} trocar={() => mudar({ tenho: !livro.tenho })}>
+              {!livro.tenho && (
+                <div className="ficha__chips" role="group" aria-label="Onde está">
+                  {(Object.keys(FORA) as (keyof typeof FORA)[]).map((f) => <button key={f} type="button" aria-pressed={lugarFora(livro) === f} onClick={() => mudar(lugarFora(livro) === f ? { fora: undefined, formatos: livro.formatos?.filter((x) => x !== 'Emprestado') } : irPara(livro, f))}>{FORA[f]}</button>)}
+                </div>
+              )}
+              <Opcao icone={<BookMarked size={22} aria-hidden />} titulo="Na minha estante" detalhe="Tenho o livro em casa" ligada={Boolean(livro.tenho)} trocar={() => mudar({ tenho: !livro.tenho, fora: undefined })}>
                 {lerPrateleiras().length > 0 ? (
                   <label>Em qual estante
                     <select value={livro.estante ?? ''} onChange={(e) => mudar({ estante: e.target.value || undefined, posicao: undefined })}>
@@ -132,6 +138,11 @@ export function FichaLivro({ id, livro, aoFechar }: { id: string; livro: Livro; 
                     </select>
                   </label>
                 ) : <p className="jogos__nota">Crie suas estantes em Livros › Minha estante.</p>}
+                <div className="estante__cor">
+                  <span>Cor da lombada</span>
+                  <SeletorCor rotulo="Cor da lombada" valor={livro.lombada ?? '#7c2d12'} aoMudar={(lombada) => mudar({ lombada })} />
+                  {livro.lombada && <button type="button" onClick={() => mudar({ lombada: undefined })}>Automática</button>}
+                </div>
               </Opcao>
               <Opcao icone={<Tablet size={22} aria-hidden />} titulo="No meu Kindle" detalhe="Tenho a versão digital lá" ligada={formatos.includes('Kindle')} trocar={() => alternar('Kindle')} />
               <Opcao icone={<HandHelping size={22} aria-hidden />} titulo="Emprestei" detalhe={comQuem ? `Está com ${comQuem.nome}` : 'O livro está com outra pessoa'} ligada={Boolean(emprestimo)}

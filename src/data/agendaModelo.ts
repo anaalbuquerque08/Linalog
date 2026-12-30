@@ -18,6 +18,7 @@ export const CATEGORIAS_PADRAO: Categoria[] = [
   { id: 'feriados', nome: 'Feriados', cor: '#8a8a8a', palavras: 'feriado, holiday' },
   { id: 'pagamentos', nome: 'Dia de pagamento', cor: '#3f9b57', palavras: 'pagamento, salário', simbolo: 'cifrao' },
   { id: 'cartoes', nome: 'Cartões', cor: '#c99a1e', palavras: 'cartão, fatura, nubank, inter, itaú, bradesco, santander, c6', simbolo: 'cartao' },
+  { id: 'contas', nome: 'Contas e assinaturas', cor: '#b8703f', palavras: '', simbolo: 'cifrao' },
   { id: 'aniversarios', nome: 'Aniversários', cor: '#d0659a', palavras: 'aniversário, niver, birthday', simbolo: 'bolo' },
   { id: 'saude', nome: 'Saúde', cor: '#3f86c9', palavras: 'médico, consulta, dentista, exame, terapia' },
   { id: 'mandinga', nome: 'Mandinga', cor: '#1f9e98', palavras: 'mandinga' },

@@ -92,6 +92,10 @@ O link para o HowLongToBeat foi retirado. Os termos desse site não puderam ser 
 - Cada vez que um episódio ou uma temporada foi vista (1ª, 2ª, 3ª...) tem a própria data, que dá para escolher e mudar.
 - Finanças: ícones separados por tipo (assinaturas, compras, transporte, bancos e cartões, tecnologia, beleza...), e ícone próprio com emoji ou foto.
 - Finanças: antecipar parcela (com marca de antecipada), gasto da empresa com lista do que falta reembolsar, áreas sugeridas pelo nome do gasto, busca e filtros nos lançamentos.
+- Finanças reconhece lojas e tipos de gasto pelo nome (ícone e área), inclusive no que já estava salvo.
+- Moldura da foto de perfil: cor, grossura, acabamento, estilos prontos ou imagem própria.
+- Assinaturas: um gasto vira assinatura num toque, conta sozinha todo mês (sem repetir o que veio na fatura) e pode ser cancelada escolhendo o último mês.
+- **Antes de vender:** as regras de reconhecimento têm lojas locais e escolhas pessoais (por exemplo, Subway mostrar o ícone do iFood e consórcio ser de carro); revisar para o público geral.
 - **Antes de vender:** os nomes das empresas para reembolso (BA e Mandinga) estão fixos no código; cada pessoa precisa poder cadastrar as suas.
 - **Antes de vender:** os logos e siglas de marcas (streamings, lojas, bancos) são marcas registradas. Servem para a pessoa reconhecer o gasto, mas vale uma conferência jurídica e não usá-los na propaganda.
 - As datas vêm de `src/data/tvtime-datas.local.json` (e as reprises de `tvtime-reprises.local.json`), arquivos pessoais que acabam dentro do app gerado. **Apagar antes de publicar** (depois que as datas estiverem salvas na conta).

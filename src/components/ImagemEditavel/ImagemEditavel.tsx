@@ -1,5 +1,5 @@
 import { ImagePlus, Trash2 } from 'lucide-react';
-import { useState, type ChangeEvent, type ReactNode } from 'react';
+import { useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { Aviso } from '../Aviso/Aviso';
 import { lerImagem, removerImagem, salvarImagem } from '../../data/imagens';
 import { useVersaoDados } from '../../data/useDados';
@@ -12,12 +12,13 @@ interface Props {
   editavel?: boolean;
   ladoMaximo?: number;
   className?: string;
+  style?: CSSProperties;
   /** Mostrado enquanto não houver imagem. */
   children?: ReactNode;
 }
 
 /** Área com uma imagem da pessoa e botões para trocar ou remover. */
-export function ImagemEditavel({ chave, rotulo, editavel = false, ladoMaximo = 1600, className = '', children }: Props) {
+export function ImagemEditavel({ chave, rotulo, editavel = false, ladoMaximo = 1600, className = '', style, children }: Props) {
   const [erro, setErro] = useState(false);
   useVersaoDados();
   const url = lerImagem(chave);
@@ -32,7 +33,7 @@ export function ImagemEditavel({ chave, rotulo, editavel = false, ladoMaximo = 1
   };
 
   return (
-    <div className={`imagem-editavel ${className}`}>
+    <div className={`imagem-editavel ${className}`} style={style}>
       {url ? <img className="imagem-editavel__imagem" src={url} alt="" /> : children}
       {editavel && <div className="imagem-editavel__acoes">
         <label className="imagem-editavel__botao" title={`Trocar ${rotulo}`}>

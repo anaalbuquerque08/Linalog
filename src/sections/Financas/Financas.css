@@ -346,3 +346,7 @@
 .gastos__icone--bola { width: 2rem; height: 2rem; border-radius: 50%; color: #fff; }
 .gastos__icone.gastos__icone--bola .icone { width: 1.15rem; height: 1.15rem; color: #fff !important; }
 .gastos__icone--bola b { font-size: 1.1rem; line-height: 1; }
+
+.fixos li { flex-wrap: wrap; }
+.fixos__cancelar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-2); width: 100%; }
+.fixos__cancelar label { display: flex; flex: 1; flex-direction: column; gap: 0.25rem; font-size: var(--texto-p); }

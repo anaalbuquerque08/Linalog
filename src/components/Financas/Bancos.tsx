@@ -34,7 +34,7 @@ const MAIOR_ARQUIVO = 2 * 1024 * 1024;
 export function Bancos({ mes, aberto, abrir, anotar, irMes, editar }: Props) {
   const lista = cartoes();
   const todos = gastos();
-  const doMes = [...lancamentosDoMes(todos, mes), ...fixosPagos(recorrentes(), mes)];
+  const doMes = [...lancamentosDoMes(todos, mes), ...fixosPagos(recorrentes(), mes, todos)];
   const atual = lista.find((c) => c.id === aberto) ?? (aberto === 'editar' ? undefined : lista[0]);
 
   return (

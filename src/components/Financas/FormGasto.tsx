@@ -1,8 +1,8 @@
-import { Banknote, CreditCard, FastForward, Landmark, QrCode } from 'lucide-react';
+import { Banknote, CreditCard, FastForward, Landmark, QrCode, Repeat } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { apagarGasto, areas, cartoes, dinheiro, lembrarLoja, repetirNasCompras, salvarGasto } from '../../data/financas';
+import { apagarGasto, areas, cartoes, dinheiro, lembrarLoja, repetirNasCompras, salvarGasto, recorrentes, salvarRecorrente } from '../../data/financas';
 import { areaDaLoja, mesDaCobranca } from '../../data/faturaBB';
-import { EMPRESAS, escreverValor, FORMAS, lerValor, parcelas as parcelasDe, somarMeses, type Empresa, type Forma, type Gasto } from '../../data/financasModelo';
+import { chaveDeCobranca, EMPRESAS, escreverValor, FORMAS, lerValor, parcelas as parcelasDe, somarMeses, type Empresa, type Forma, type Gasto } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import { Botao } from '../Botao/Botao';
 import { CampoData } from '../CampoData/CampoData';
@@ -65,6 +65,20 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
     if (mes) novas[posicao] = mes;
     else delete novas[posicao];
     setAntecipadas(Object.keys(novas).length ? novas : undefined);
+  };
+
+  const nomeDaCobranca = descricao.trim() || gasto?.origem || '';
+  const chave = chaveDeCobranca(nomeDaCobranca);
+  const jaAssina = recorrentes().some((r) => r.dados.tipo === 'assinatura' && !r.dados.ate && chaveDeCobranca(r.dados.nome) === chave);
+  const assinar = () => {
+    const hoje = dataLocal().slice(0, 7);
+    const doGasto = gasto?.fatura ?? data.slice(0, 7);
+    void salvarRecorrente(crypto.randomUUID(), {
+      tipo: 'assinatura', nome: nomeDaCobranca.slice(0, 40), valor: centavos, dia: Number(data.slice(8)),
+      // Não inventa cobranças nos meses que já passaram.
+      desde: doGasto > hoje ? doGasto : hoje,
+      forma, cartao: comCartao ? cartao : undefined, area, icone: iconeAtual, automatica: true, chave,
+    });
   };
 
   const escolherCartao = (novo: string) => {
@@ -171,6 +185,16 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
               ))}
             </ul>
             <p className="fin__nota">Vale depois de salvar.</p>
+          </section>
+        )}
+
+        {id && chave && (
+          <section className="gasto__bloco">
+            <span className="fin__rotulo">Se repete todo mês?</span>
+            <div className="fin__chips">
+              <button type="button" disabled={jaAssina || !centavos} onClick={assinar}><Repeat size={16} aria-hidden /> {jaAssina ? 'Está em Assinaturas' : 'Mandar para Assinaturas'}</button>
+            </div>
+            {jaAssina && <p className="fin__nota">Veja em Saídas, na aba Fixos e assinaturas.</p>}
           </section>
         )}
 

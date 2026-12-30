@@ -40,9 +40,9 @@ export default function Financas({ secao }: { secao: Secao }) {
   const doMes = lancamentosDoMes(todos, mes);
   const fixos = recorrentes();
   // As contas fixas marcadas como pagas também são saída e contam no teto.
-  const meus = [...doMes.filter(ehMeu), ...fixosPagos(fixos, mes)];
+  const meus = [...doMes.filter(ehMeu), ...fixosPagos(fixos, mes, todos)];
   const entrou = receitasDoMes(entradas(), fixos, mes, dataLocal()).reduce((t, r) => t + r.valor, 0);
-  const aPagar = fixos.filter((r) => r.dados.tipo !== 'entrada' && valeNoMes(r.dados, mes) && !r.dados.pagos?.[mes]).sort((a, b) => a.dados.dia - b.dados.dia);
+  const aPagar = fixos.filter((r) => r.dados.tipo !== 'entrada' && !r.dados.automatica && valeNoMes(r.dados, mes) && !r.dados.pagos?.[mes]).sort((a, b) => a.dados.dia - b.dados.dia);
   const sub = busca.get('sub');
   const subEntradas = SUB_ENTRADAS.find(([id]) => id === sub)?.[0] ?? 'mes';
   const subSaidas = SUB_SAIDAS.find(([id]) => id === sub)?.[0] ?? 'gastos';

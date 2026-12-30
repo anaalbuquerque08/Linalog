@@ -23,7 +23,7 @@ interface Props {
 function montar(cartao: string, lida: Props['lida']) {
   const mes = lida.vence.slice(0, 7);
   const anotados = gastos();
-  const noMes = [...lancamentosDoMes(anotados, mes), ...fixosPagos(recorrentes(), mes)].filter((l) => l.cartao === cartao);
+  const noMes = [...lancamentosDoMes(anotados, mes), ...fixosPagos(recorrentes(), mes, anotados)].filter((l) => l.cartao === cartao);
   const usados = new Set<string>();
   const listaAreas = areas();
   const dono = cartoes().find((c) => c.id === cartao)?.dados.usadoPor;

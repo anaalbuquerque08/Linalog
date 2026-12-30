@@ -101,3 +101,12 @@ test('o nome do extrato leva à área certa', async () => {
   assert.equal(palpiteDeArea('agua mineral'), 'comida');
   assert.equal(palpiteDeArea('conta de agua embasa'), 'casa');
 });
+
+test('assinatura conta sozinha, sem repetir o que já veio na fatura, e para no último mês', async () => {
+  const { fixosPagos, chaveDeCobranca } = await import('../src/data/financasModelo.ts');
+  const r = { id: 'p', dados: { tipo: 'assinatura' as const, nome: 'Paramount', valor: 1990, dia: 5, desde: '2026-01', ate: '2026-03', automatica: true, chave: chaveDeCobranca('Paramount') } };
+  assert.equal(fixosPagos([r], '2026-02', [], '2026-12-30').length, 1);
+  assert.equal(fixosPagos([r], '2026-04', [], '2026-12-30').length, 0);
+  const fatura = [{ dados: { valor: 1990, data: '2026-02-05', forma: 'credito' as const, origem: 'PARAMOUNT+ 123' } }];
+  assert.equal(fixosPagos([r], '2026-02', fatura, '2026-12-30').length, 0);
+});

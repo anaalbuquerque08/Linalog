@@ -1,0 +1,10 @@
+.moldura__previa { position: relative; display: grid; place-items: center; width: 8rem; height: 8rem; margin: 0 auto; }
+.moldura__foto { overflow: hidden; width: 6rem; height: 6rem; border: 4px solid var(--cor-superficie); border-radius: 50%; background: color-mix(in srgb, var(--cor-destaque) 25%, var(--cor-superficie)); }
+.moldura__foto img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.moldura__enfeite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.moldura__opcoes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espaco-2); }
+:root .moldura__opcoes button, :root .moldura__opcoes label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; padding: 0 var(--espaco-4); border: 1px solid var(--cor-borda); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; }
+:root .moldura__opcoes button[aria-pressed='true'] { border-color: var(--cor-destaque); background: var(--cor-destaque-suave); font-weight: 700; }
+.moldura__nota { display: block; color: var(--cor-texto-suave); text-align: center; }
+/* No topo, a moldura enviada fica por cima da foto, um pouco maior que ela. */
+.topo .topo__moldura { position: absolute; bottom: -3rem; left: calc(var(--espaco-5) - 1rem); width: 8rem; height: 8rem; object-fit: contain; pointer-events: none; }

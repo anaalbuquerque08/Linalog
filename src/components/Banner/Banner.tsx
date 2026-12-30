@@ -1,3 +1,6 @@
+import { lerImagem } from '../../data/imagens';
+import { estiloDaMoldura } from '../Moldura/estiloMoldura';
+import '../Moldura/Moldura.css';
 import { Check, Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTema } from '../../theme/ContextoTema';
@@ -70,9 +73,10 @@ export function Banner({ titulo, subtitulo, inicial, hora, editando, aoEditar }:
           </div>
         )}
       </div>
-      <ImagemEditavel chave="foto" rotulo="a foto de perfil" className="topo__foto">
+      <ImagemEditavel chave="foto" rotulo="a foto de perfil" className="topo__foto" style={estiloDaMoldura(p)}>
         <span className="topo__inicial" aria-hidden>{inicial}</span>
       </ImagemEditavel>
+      {p.molduraEstilo === 'imagem' && lerImagem('moldura-foto') && <img className="topo__moldura" src={lerImagem('moldura-foto')} alt="" />}
     </header>
   );
 }

@@ -16,7 +16,7 @@ const CORES = ['#3b7a8c', '#c4704f', '#7a5aa8', '#6f8f4a', '#c99a3b', '#b84a62',
 export function Areas({ mes, editar }: { mes: string; editar: (id: string) => void }) {
   const [aberta, setAberta] = useState<string>();
   const lista = areas();
-  const meus = [...lancamentosDoMes(gastos(), mes).filter(ehMeu), ...fixosPagos(recorrentes(), mes)];
+  const meus = [...lancamentosDoMes(gastos(), mes).filter(ehMeu), ...fixosPagos(recorrentes(), mes, gastos())];
   const daArea = (id: string) => meus.filter((l) => (id ? l.area === id : !lista.some((a) => a.id === l.area)));
   const soltos = daArea('');
   const escolhida = lista.find((a) => a.id === aberta);

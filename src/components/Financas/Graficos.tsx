@@ -8,7 +8,7 @@ import { Icone } from '../Icone/Icone';
 import { sugerirIcone } from '../Icone/catalogo';
 
 /** Só o que é meu: compras de outras pessoas no cartão ficam de fora. */
-const saidas = (mes: string): Lancamento[] => [...lancamentosDoMes(gastos(), mes).filter(ehMeu), ...fixosPagos(recorrentes(), mes)];
+const saidas = (mes: string): Lancamento[] => [...lancamentosDoMes(gastos(), mes).filter(ehMeu), ...fixosPagos(recorrentes(), mes, gastos())];
 const receitas = (mes: string) => receitasDoMes(entradas(), recorrentes(), mes, dataLocal());
 const total = (lista: { valor: number }[]) => lista.reduce((t, r) => t + r.valor, 0);
 const nomeCurto = (mes: string) => new Date(`${mes}-15T12:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');

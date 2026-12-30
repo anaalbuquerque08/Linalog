@@ -1,3 +1,4 @@
+import { EditorMoldura } from '../../components/Moldura/EditorMoldura';
 import { Database, House, ImagePlus, Link2, Palette, Users } from 'lucide-react';
 import { useState, type ChangeEvent, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
@@ -143,6 +144,8 @@ export default function Personalizar() {
           {deslizante('escalaLetra', 'Tamanho da letra', 125, { escala: 100, unidade: '%', min: 85 })}
           <Alternador rotulo="Densidade" valor={p.densidade} opcoes={opcoes(DENSIDADES)} aoMudar={(densidade) => alterar({ densidade })} />
         </Cartao>
+
+        <EditorMoldura />
 
         <Cartao titulo="Fundo">
           {p.visual === 'vidro' && (

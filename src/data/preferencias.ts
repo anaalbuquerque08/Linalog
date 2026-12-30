@@ -1,5 +1,5 @@
 import { ESTILOS_DE_TEMA } from '../theme/estilos.ts';
-import { PREFERENCIAS_PADRAO, DENSIDADES, FONTES, TEMAS, FUNDOS, COMPANHEIROS, VISUAIS, type Preferencias } from '../theme/preferencias';
+import { PREFERENCIAS_PADRAO, DENSIDADES, FONTES, TEMAS, FUNDOS, COMPANHEIROS, ACABAMENTOS, ESTILOS_DE_MOLDURA, VISUAIS, type Preferencias } from '../theme/preferencias';
 
 // Cópia das preferências no aparelho, lida de forma síncrona antes da primeira pintura.
 const CHAVE = 'linalog:local:preferencias';
@@ -23,6 +23,11 @@ export function validar(dado: unknown): Preferencias {
   const p = (dado ?? {}) as Partial<Preferencias>;
   const d = PREFERENCIAS_PADRAO;
   return {
+    molduraEstilo: opcao(p.molduraEstilo, ESTILOS_DE_MOLDURA, d.molduraEstilo),
+    molduraAcabamento: opcao(p.molduraAcabamento, ACABAMENTOS, d.molduraAcabamento),
+    molduraCor: cor(p.molduraCor, d.molduraCor) || d.molduraCor,
+    molduraCor2: cor(p.molduraCor2, d.molduraCor2) || d.molduraCor2,
+    molduraGrossura: entre(p.molduraGrossura, 2, 14, d.molduraGrossura),
     visual: opcao(p.visual, VISUAIS, d.visual),
     tituloApp: texto(p.tituloApp, 20, d.tituloApp),
     mensagem: texto(p.mensagem, 60, d.mensagem),

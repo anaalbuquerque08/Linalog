@@ -26,7 +26,7 @@ export function Saidas({ mes, anotar, irMes, editar, editarCartoes }: Props) {
   const [filtro, setFiltro] = useState('tudo');
   const [procura, setProcura] = useState('');
   const meus = cartoes();
-  const tudo = [...lancamentosDoMes(gastos(), mes), ...fixosPagos(recorrentes(), mes)];
+  const tudo = [...lancamentosDoMes(gastos(), mes), ...fixosPagos(recorrentes(), mes, gastos())];
   const areas = nomesDasAreas();
   const nomes = nomesDosCartoes();
   const pessoas = new Map(todasPessoas().map((p) => [p.id, p.dados.nome]));

@@ -65,7 +65,20 @@ export const VISUAIS = {
   vidro: 'Vidro',
 } as const;
 
+export const ESTILOS_DE_MOLDURA = {
+  nenhuma: { rotulo: 'Sem moldura' }, lisa: { rotulo: 'Lisa' }, degrade: { rotulo: 'Degradê' },
+  dupla: { rotulo: 'Dupla' }, tracejada: { rotulo: 'Tracejada' }, imagem: { rotulo: 'Imagem minha' },
+};
+export const ACABAMENTOS = { opaca: { rotulo: 'Opaca' }, brilhante: { rotulo: 'Brilhante' } };
+
 export interface Preferencias {
+  /** Moldura da foto de perfil. */
+  molduraEstilo: keyof typeof ESTILOS_DE_MOLDURA;
+  molduraAcabamento: keyof typeof ACABAMENTOS;
+  molduraCor: string;
+  molduraCor2: string;
+  /** px */
+  molduraGrossura: number;
   visual: keyof typeof VISUAIS;
   /** Nome escrito na plaquinha do menu */
   tituloApp: string;
@@ -133,6 +146,11 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
+  molduraEstilo: 'nenhuma',
+  molduraAcabamento: 'opaca',
+  molduraCor: '#c9a227',
+  molduraCor2: '#f472b6',
+  molduraGrossura: 5,
   visual: 'vidro',
   tituloApp: 'Linalog',
   mensagem: '',

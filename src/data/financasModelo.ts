@@ -201,6 +201,23 @@ export interface Recorrente {
   imagem?: string;
   /** Usado quando não há imagem. */
   icone?: NomeIcone;
+  /** Conta sozinha quando chega o dia, sem precisar marcar. */
+  automatica?: boolean;
+  /** Como o nome aparece nos gastos, para não contar a mesma cobrança duas vezes. */
+  chave?: string;
+}
+
+/** O nome sem acento, número nem pontuação, para comparar cobranças. */
+export const chaveDeCobranca = (nome: string) => nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+
+/** O gasto anotado que já é a cobrança desta assinatura no mês (veio na fatura, por exemplo). */
+export function cobrancaAnotada(r: Recorrente, mes: string, gastos: { dados: Gasto }[]): number | undefined {
+  if (!r.chave || r.chave.length < 3) return undefined;
+  for (const { dados: g } of gastos) {
+    const parcela = parcelas(g).find((p) => p.mes === mes);
+    if (parcela && chaveDeCobranca(`${g.descricao ?? ''} ${g.origem ?? ''}`).includes(r.chave)) return parcela.valor;
+  }
+  return undefined;
 }
 
 export const valeNoMes = (r: Recorrente, mes: string) => mes >= r.desde && (!r.ate || mes <= r.ate);
@@ -218,7 +235,7 @@ export function diaNoMes(mes: string, dia: number): string {
 export function valorNoMes(r: Recorrente, mes: string, hoje: string): number {
   const marcado = r.pagos?.[mes];
   if (marcado !== undefined) return marcado;
-  return r.tipo === 'entrada' && valeNoMes(r, mes) && diaNoMes(mes, r.dia) <= hoje ? r.valor : 0;
+  return (r.tipo === 'entrada' || r.automatica) && valeNoMes(r, mes) && diaNoMes(mes, r.dia) <= hoje ? r.valor : 0;
 }
 
 /** Antes de mudar o valor de uma entrada fixa, guarda o antigo nos meses que já passaram. */
@@ -257,10 +274,12 @@ export function receitasDoMes(entradas: { id: string; dados: Entrada }[], recorr
 }
 
 /** Contas fixas e assinaturas já pagas no mês, no mesmo formato dos gastos. */
-export function fixosPagos(recorrentes: { id: string; dados: Recorrente }[], mes: string): Lancamento[] {
+export function fixosPagos(recorrentes: { id: string; dados: Recorrente }[], mes: string, gastos: { dados: Gasto }[] = [], hoje = new Date().toLocaleDateString('sv')): Lancamento[] {
   return recorrentes.flatMap(({ id, dados: r }) => {
-    const valor = r.pagos?.[mes];
-    if (r.tipo === 'entrada' || !valor) return [];
+    if (r.tipo === 'entrada') return [];
+    // Se a cobrança já está anotada como gasto, ela não entra de novo.
+    const valor = cobrancaAnotada(r, mes, gastos) === undefined ? valorNoMes(r, mes, hoje) : 0;
+    if (!valor) return [];
     return [{ id, valor, noMes: valor, numero: 1, de: 1, data: diaNoMes(mes, r.dia), forma: r.forma ?? 'pix', cartao: r.cartao, area: r.area, descricao: r.nome }];
   });
 }

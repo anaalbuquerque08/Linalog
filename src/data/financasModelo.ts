@@ -1,0 +1,308 @@
+// As contas das finanças, sem nada de tela. Valores sempre em centavos.
+import type { NomeIcone } from '../components/Icone/catalogo';
+
+export const FORMAS = { credito: 'Crédito', debito: 'Débito', pix: 'Pix', dinheiro: 'Dinheiro' } as const;
+export type Forma = keyof typeof FORMAS;
+
+export interface Gasto {
+  valor: number;
+  /** AAAA-MM-DD da compra */
+  data: string;
+  forma: Forma;
+  cartao?: string;
+  area?: string;
+  /** Quem gastou, quando não foi a dona do app. */
+  pessoa?: string;
+  descricao?: string;
+  /** Só no crédito: em quantas vezes. */
+  parcelas?: number;
+  /** AAAA-MM em que o banco cobra; sem isso, vale o mês da compra. */
+  fatura?: string;
+  /** Quando parte das parcelas já tinha passado: o número da primeira guardada e o total. */
+  parcelaInicial?: number;
+  totalParcelas?: number;
+  /** A descrição que veio na fatura. */
+  origem?: string;
+  /** Sem ele, vale o ícone da área. */
+  icone?: NomeIcone;
+}
+
+/** O que a pessoa escolheu para uma loja, para repetir nas próximas faturas. */
+export interface Loja {
+  nome?: string;
+  icone?: NomeIcone;
+  area?: string;
+  pessoa?: string;
+}
+
+export interface CartaoBanco {
+  nome: string;
+  cor: string;
+  /** Quem costuma usar, quando não é a dona do app. */
+  usadoPor?: string;
+  oculto?: boolean;
+  /** Foto do cartão, como data URL. */
+  imagem?: string;
+  /** Dia do mês em que a fatura fecha e em que vence. */
+  fecha?: number;
+  vence?: number;
+  /** Conta usada só no débito: não há fatura para acompanhar. */
+  soDebito?: boolean;
+  /** Por mês, o que o extrato do banco diz: o saldo de antes, tudo que entrou e saiu e o saldo no fim. */
+  extratos?: Record<string, { inicial: number; final: number; entrou: number; saiu: number; data: string }>;
+}
+
+export interface Area {
+  nome: string;
+  cor: string;
+  icone: NomeIcone;
+  /** Teto por mês, em centavos. */
+  teto?: number;
+  oculto?: boolean;
+}
+
+export const AREAS_PADRAO: (Area & { id: string })[] = [
+  { id: 'mercado', nome: 'Mercado', cor: '#6f8f4a', icone: 'maca' },
+  { id: 'comida', nome: 'Comida fora', cor: '#c4704f', icone: 'cafe' },
+  { id: 'transporte', nome: 'Transporte', cor: '#3b7a8c', icone: 'bicicleta' },
+  { id: 'casa', nome: 'Casa', cor: '#8a6b4a', icone: 'casa' },
+  { id: 'saude', nome: 'Saúde', cor: '#b84a62', icone: 'saude' },
+  { id: 'lazer', nome: 'Lazer', cor: '#7a5aa8', icone: 'jogo' },
+  { id: 'compras', nome: 'Compras', cor: '#c99a3b', icone: 'brilho' },
+  { id: 'outros', nome: 'Outros', cor: '#7d7d74', icone: 'estrela' },
+];
+
+/** "1.234,5" → 123450. Devolve 0 quando não há um valor. */
+export function lerValor(texto: string): number {
+  const limpo = texto.replace(/[^\d,.]/g, '');
+  // Com vírgula, o ponto é de milhar; sem ela, um ponto seguido de 1 ou 2 algarismos é o decimal.
+  const normal = limpo.includes(',') ? limpo.replace(/\./g, '').replace(',', '.') : /\.\d{1,2}$/.test(limpo) ? limpo : limpo.replace(/\./g, '');
+  return Math.round(Number(normal) * 100) || 0;
+}
+
+export const escreverValor = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** AAAA-MM andando tantos meses para a frente ou para trás. */
+export function somarMeses(mes: string, passo: number): string {
+  const d = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 1 + passo, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+const mesesEntre = (de: string, ate: string) => (Number(ate.slice(0, 4)) - Number(de.slice(0, 4))) * 12 + Number(ate.slice(5, 7)) - Number(de.slice(5, 7));
+
+/** Quanto deste gasto cai no mês, e qual parcela é. Os centavos que sobram ficam na primeira. */
+export function parcelaNoMes(g: Gasto, mes: string): { valor: number; numero: number; de: number } | undefined {
+  const de = g.forma === 'credito' ? Math.max(1, g.parcelas ?? 1) : 1;
+  const n = mesesEntre(g.fatura ?? g.data.slice(0, 7), mes);
+  if (n < 0 || n >= de) return undefined;
+  const base = Math.floor(g.valor / de);
+  const antes = (g.parcelaInicial ?? 1) - 1;
+  return { valor: n === 0 ? g.valor - base * (de - 1) : base, numero: n + 1 + antes, de: g.totalParcelas ?? de + antes };
+}
+
+export interface Lancamento extends Gasto {
+  id: string;
+  /** O que cai neste mês. */
+  noMes: number;
+  numero: number;
+  de: number;
+}
+
+export function lancamentosDoMes(gastos: { id: string; dados: Gasto }[], mes: string): Lancamento[] {
+  return gastos
+    .flatMap(({ id, dados }) => {
+      const p = parcelaNoMes(dados, mes);
+      return p ? [{ ...dados, id, noMes: p.valor, numero: p.numero, de: p.de }] : [];
+    })
+    .sort((a, b) => b.data.localeCompare(a.data));
+}
+
+export const somar = (lista: Lancamento[]) => lista.reduce((t, l) => t + l.noMes, 0);
+
+/** Totais por área, cartão ou pessoa, do maior para o menor. */
+export function totaisPor(lista: Lancamento[], chave: (l: Lancamento) => string): [string, number][] {
+  const contas = new Map<string, number>();
+  for (const l of lista) contas.set(chave(l), (contas.get(chave(l)) ?? 0) + l.noMes);
+  return [...contas].sort((a, b) => b[1] - a[1]);
+}
+
+export const escreverDolar = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'USD' });
+
+/** Como `lerValor`, mas aceita o sinal de menos (desconto numa invoice). */
+export const lerComSinal = (texto: string) => (texto.trim().startsWith('-') ? -lerValor(texto) : lerValor(texto));
+
+export interface Entrada {
+  tipo: 'diaria' | 'invoice' | 'extra';
+  /** AAAA-MM-DD: o dia trabalhado, o dia em que a invoice foi enviada ou o dia em que o dinheiro entrou. */
+  data: string;
+  /** Em reais. Numa invoice, só depois de receber. */
+  valor?: number;
+  nome?: string;
+  /** O que compõe a invoice, em centavos de dólar. */
+  itens?: { nome: string; dolares: number }[];
+  recebidoEm?: string;
+  icone?: NomeIcone;
+  area?: string;
+}
+
+export const dolaresDa = (e: Entrada) => (e.itens ?? []).reduce((t, i) => t + i.dolares, 0);
+
+/** Tudo o que se repete todo mês: salário fixo, contas fixas e assinaturas. */
+export interface Recorrente {
+  tipo: 'entrada' | 'fixo' | 'assinatura';
+  nome: string;
+  valor: number;
+  dia: number;
+  /** AAAA-MM */
+  desde: string;
+  /** Último mês em que vale; sem ele, continua. */
+  ate?: string;
+  /** Quanto foi pago (ou recebido) em cada mês marcado. */
+  pagos?: Record<string, number>;
+  forma?: Forma;
+  cartao?: string;
+  area?: string;
+  /** Logo ou foto, como data URL pequena. */
+  imagem?: string;
+  /** Usado quando não há imagem. */
+  icone?: NomeIcone;
+}
+
+export const valeNoMes = (r: Recorrente, mes: string) => mes >= r.desde && (!r.ate || mes <= r.ate);
+
+/** O dia do vencimento dentro do mês, sem passar do último. */
+export function diaNoMes(mes: string, dia: number): string {
+  const ultimo = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+  return `${mes}-${String(Math.min(Math.max(dia, 1), ultimo)).padStart(2, '0')}`;
+}
+
+/**
+ * Quanto foi pago ou recebido no mês. A entrada fixa conta sozinha quando chega o dia;
+ * marcar zero diz que naquele mês não veio. Conta e assinatura só contam marcadas.
+ */
+export function valorNoMes(r: Recorrente, mes: string, hoje: string): number {
+  const marcado = r.pagos?.[mes];
+  if (marcado !== undefined) return marcado;
+  return r.tipo === 'entrada' && valeNoMes(r, mes) && diaNoMes(mes, r.dia) <= hoje ? r.valor : 0;
+}
+
+/** Antes de mudar o valor de uma entrada fixa, guarda o antigo nos meses que já passaram. */
+export function fixarPassado(r: Recorrente, hoje: string): Record<string, number> {
+  const pagos = { ...r.pagos };
+  for (let m = r.desde; m < hoje.slice(0, 7); m = somarMeses(m, 1)) if (valeNoMes(r, m)) pagos[m] ??= r.valor;
+  return pagos;
+}
+
+export interface Receita {
+  id: string;
+  tipo: 'diaria' | 'invoice' | 'mandinga' | 'fixa' | 'extra';
+  nome: string;
+  data: string;
+  valor: number;
+  icone?: NomeIcone;
+  area?: string;
+}
+
+/** O que vem da Mandinga tem aba própria. */
+export const ehDaMandinga = (nome: string) => /mandinga/i.test(nome);
+
+/** O que entrou de verdade no mês, do mais novo para o mais antigo. */
+export function receitasDoMes(entradas: { id: string; dados: Entrada }[], recorrentes: { id: string; dados: Recorrente }[], mes: string, hoje: string): Receita[] {
+  const soltas = entradas.flatMap(({ id, dados: e }): Receita[] => {
+    const data = e.tipo === 'invoice' ? e.recebidoEm : e.data;
+    if (!e.valor || !data?.startsWith(mes)) return [];
+    const nome = e.nome || (e.tipo === 'diaria' ? 'Diária' : e.tipo === 'invoice' ? 'Invoice' : 'Entrada');
+    return [{ id, tipo: ehDaMandinga(nome) ? 'mandinga' : e.tipo, nome, data, valor: e.valor, icone: e.icone, area: e.area }];
+  });
+  const fixas = recorrentes.flatMap(({ id, dados: r }): Receita[] => {
+    const valor = valorNoMes(r, mes, hoje);
+    return r.tipo === 'entrada' && valor ? [{ id, tipo: ehDaMandinga(r.nome) ? 'mandinga' : 'fixa', nome: r.nome, data: diaNoMes(mes, r.dia), valor, icone: (r.imagem as NomeIcone | undefined) ?? r.icone, area: r.area }] : [];
+  });
+  return [...soltas, ...fixas].sort((a, b) => b.data.localeCompare(a.data));
+}
+
+/** Contas fixas e assinaturas já pagas no mês, no mesmo formato dos gastos. */
+export function fixosPagos(recorrentes: { id: string; dados: Recorrente }[], mes: string): Lancamento[] {
+  return recorrentes.flatMap(({ id, dados: r }) => {
+    const valor = r.pagos?.[mes];
+    if (r.tipo === 'entrada' || !valor) return [];
+    return [{ id, valor, noMes: valor, numero: 1, de: 1, data: diaNoMes(mes, r.dia), forma: r.forma ?? 'pix', cartao: r.cartao, area: r.area, descricao: r.nome }];
+  });
+}
+
+const CORES = ['#3b7a8c', '#c4704f', '#7a5aa8', '#6f8f4a', '#c99a3b', '#b84a62', '#4a6a8a', '#8a6b4a'];
+/** Cor e ícone de partida para nomes conhecidos que chegam sem eles. */
+const CONHECIDOS: Record<string, { cor?: string; icone?: NomeIcone }> = {
+  nubank: { cor: '#8a05be' },
+  'alimentação': { cor: '#c4704f', icone: 'cafe' },
+  assinaturas: { cor: '#4a6a8a', icone: 'repetir' },
+};
+
+/** O que veio do questionário só tem nome e ordem. */
+export interface Guardado {
+  nome?: string;
+  ordem?: number;
+  cor?: string;
+  icone?: NomeIcone;
+  oculto?: boolean;
+}
+
+/**
+ * Junta o que vem de fábrica com o que está gravado. Quem já escolheu a própria lista no
+ * questionário fica só com a dela. Completa cor e ícone que faltarem.
+ */
+export function juntar<T extends Guardado>(padrao: (T & { id: string })[], salvos: { id: string; dados: Guardado }[], comIcone: boolean): { id: string; dados: T }[] {
+  const proprios = salvos.some((r) => r.dados.ordem !== undefined);
+  const todos = new Map<string, Guardado>(proprios ? [] : padrao.map(({ id, ...dados }) => [id, dados]));
+  for (const r of [...salvos].sort((a, b) => (a.dados.ordem ?? 999) - (b.dados.ordem ?? 999))) todos.set(r.id, { ...todos.get(r.id), ...r.dados });
+  return [...todos]
+    .filter(([, d]) => !d.oculto)
+    .map(([id, d], i) => {
+      const nome = d.nome ?? 'Sem nome';
+      const igual = padrao.find((p) => p.nome?.toLowerCase() === nome.toLowerCase());
+      const conhecido = CONHECIDOS[nome.toLowerCase()];
+      const icone = comIcone ? { icone: d.icone ?? igual?.icone ?? conhecido?.icone ?? 'estrela' } : {};
+      return { id, dados: { ...d, nome, cor: d.cor ?? igual?.cor ?? conhecido?.cor ?? CORES[i % CORES.length], ...icone } as T };
+    });
+}
+
+export interface Fatura {
+  /** O valor que o banco cobrou, em centavos. */
+  valor?: number;
+  /** AAAA-MM-DD */
+  vence?: string;
+  paga?: boolean;
+  arquivo?: { nome: string; dados: string };
+}
+
+/** Uma caixinha (dinheiro separado, com ou sem meta) ou um investimento. */
+export interface Reserva {
+  tipo: 'caixinha' | 'investimento';
+  nome: string;
+  cor: string;
+  icone?: NomeIcone;
+  imagem?: string;
+  /** Onde o dinheiro está. */
+  onde?: string;
+  meta?: number;
+  /** AAAA-MM-DD */
+  prazo?: string;
+  /** Guardar é positivo, tirar é negativo. */
+  /** `inicial` é o que já havia ao cadastrar: não conta como guardado no mês. */
+  movimentos: { data: string; valor: number; inicial?: boolean }[];
+  /** Só no investimento: quanto vale agora, informado à mão. */
+  atual?: number;
+}
+
+export const guardado = (r: Reserva) => r.movimentos.reduce((t, m) => t + m.valor, 0);
+/** Quanto a pessoa tem ali hoje. */
+export const saldo = (r: Reserva) => r.atual ?? guardado(r);
+export const guardadoNoMes = (lista: Reserva[], mes: string) => lista.reduce((t, r) => t + r.movimentos.filter((m) => !m.inicial && m.data.startsWith(mes)).reduce((s, m) => s + m.valor, 0), 0);
+
+/** Quanto guardar por mês para chegar na meta até o prazo, contando o mês atual. */
+export function porMes(r: Reserva, hoje: string): number | undefined {
+  if (!r.meta || !r.prazo) return undefined;
+  const falta = r.meta - saldo(r);
+  if (falta <= 0) return undefined;
+  return Math.ceil(falta / Math.max(1, mesesEntre(hoje.slice(0, 7), r.prazo.slice(0, 7)) + 1));
+}

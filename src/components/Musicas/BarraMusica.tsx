@@ -1,5 +1,6 @@
 import { Play, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Aviso } from '../Aviso/Aviso';
 import { procurar, tocar, type Tocavel } from '../../data/spotify';
 import { AcoesMusica } from './AcoesMusica';
 
@@ -16,6 +17,7 @@ export function BarraMusica() {
   const [busca, setBusca] = useState('');
   const [achados, setAchados] = useState<Achados>();
   const [aviso, setAviso] = useState('');
+  const [erro, setErro] = useState('');
   const termo = busca.trim();
 
   // Espera a pessoa parar de digitar antes de perguntar ao Spotify.
@@ -41,8 +43,8 @@ export function BarraMusica() {
   }, [termo]);
 
   const escolher = (item: Tocavel, inteiro: boolean) => {
-    setAviso('');
-    tocar(inteiro ? { contexto: item.uri } : { uri: item.uri }).then(() => setBusca(''), (e: Error) => setAviso(e.message));
+    setErro('');
+    tocar(inteiro ? { contexto: item.uri } : { uri: item.uri }).then(() => setBusca(''), (e: Error) => setErro(e.message));
   };
 
   return (
@@ -55,7 +57,8 @@ export function BarraMusica() {
       </div>
       {termo.length >= 2 && (
         <div className="pesquisa__painel">
-          {aviso && <p className="pesquisa__aviso" role="alert">{aviso}</p>}
+          {aviso && <p className="pesquisa__aviso" role="status">{aviso}</p>}
+          <Aviso texto={erro} />
           {!achados && !aviso && <div className="pesquisa__espera" role="status" aria-label="Procurando…"><i /><i /><i /></div>}
           {achados && GRUPOS.map((g) => achados[g.campo].length > 0 && (
             <section key={g.campo}>

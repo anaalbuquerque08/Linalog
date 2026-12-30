@@ -1,0 +1,10 @@
+.proximos { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.proximos li { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-2) 0; }
+.proximos li + li { border-top: 1px solid var(--cor-contorno); }
+.proximos__dia { display: flex; flex: none; flex-direction: column; align-items: center; width: 2.75rem; line-height: 1.1; }
+.proximos__dia strong { font-size: 1.5rem; }
+.proximos__dia small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.proximos__texto { display: flex; flex: 1; flex-direction: column; gap: 0.1rem; min-width: 0; overflow-wrap: anywhere; }
+.proximos__hora { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--texto-p); font-weight: 700; }
+.proximos__texto small { color: var(--cor-texto-suave); font-size: 0.75rem; }
+:root .proximos__mais { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; align-self: center; min-height: 0; padding: 0.3rem 0.8rem; border: 0; background: none; color: var(--cor-texto-suave); font: inherit; font-size: var(--texto-p); font-weight: 700; cursor: pointer; }

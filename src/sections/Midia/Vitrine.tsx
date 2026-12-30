@@ -29,7 +29,16 @@ function Bloco({ titulo, detalhe, icone, imagens = [], grande, aoAbrir }: Props)
 }
 
 /** A entrada da Mídia: música, séries, filmes, livros e jogos. */
-export function Vitrine({ musica, jogo, capaDaMusica, artesDoJogo, abrirMusica, abrirJogos }: {
+export function Vitrine({ musica, jogo, capaDaMusica, artesDoJogo, abrirMusica, abrirJogos, serie, arteDaSerie, abrirSeries, filme, arteDoFilme, abrirFilmes, livro, arteDoLivro, abrirLivros }: {
+  livro?: string;
+  arteDoLivro?: string;
+  abrirLivros: () => void;
+  filme?: string;
+  arteDoFilme?: string;
+  abrirFilmes: () => void;
+  serie?: string;
+  arteDaSerie?: string;
+  abrirSeries: () => void;
   musica?: string;
   jogo?: string;
   capaDaMusica?: string;
@@ -40,9 +49,9 @@ export function Vitrine({ musica, jogo, capaDaMusica, artesDoJogo, abrirMusica, 
   return (
     <div className="vitrine">
       <Bloco grande titulo="Música" detalhe={musica ?? 'Seu Spotify'} imagens={[capaDaMusica]} icone={<Music size={22} aria-hidden />} aoAbrir={abrirMusica} />
-      <Bloco titulo="Séries" detalhe="Em breve" icone={<Tv size={22} aria-hidden />} />
-      <Bloco titulo="Filmes" detalhe="Em breve" icone={<Clapperboard size={22} aria-hidden />} />
-      <Bloco titulo="Livros" detalhe="Em breve" icone={<BookOpen size={22} aria-hidden />} />
+      <Bloco titulo="Séries" detalhe={serie ?? 'Suas séries'} imagens={[arteDaSerie]} icone={<Tv size={22} aria-hidden />} aoAbrir={abrirSeries} />
+      <Bloco titulo="Filmes" detalhe={filme ?? 'Seus filmes'} imagens={[arteDoFilme]} icone={<Clapperboard size={22} aria-hidden />} aoAbrir={abrirFilmes} />
+      <Bloco titulo="Livros" detalhe={livro ?? 'Sua estante'} imagens={[arteDoLivro]} icone={<BookOpen size={22} aria-hidden />} aoAbrir={abrirLivros} />
       <Bloco grande titulo="Jogos" detalhe={jogo ?? 'Sua Steam'} imagens={artesDoJogo} icone={<Gamepad2 size={22} aria-hidden />} aoAbrir={abrirJogos} />
     </div>
   );

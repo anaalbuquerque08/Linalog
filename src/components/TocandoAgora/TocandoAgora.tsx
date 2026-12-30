@@ -1,64 +1,21 @@
 import { Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  comandar, conectarSpotify, faixaAtual, spotifyConectado, spotifyControla, type Comando, type Faixa,
-} from '../../data/spotify';
+import { useEffect } from 'react';
+import { conectarSpotify, esperaDoSpotify, spotifyConectado, spotifyControla } from '../../data/spotify';
+import { enviarComando, useTocando } from '../../data/tocando';
+import { Aviso } from '../Aviso/Aviso';
 import { Botao } from '../Botao/Botao';
 import { AcoesMusica } from '../Musicas/AcoesMusica';
 import './TocandoAgora.css';
-
-const INTERVALO_MS = 10_000;
 
 const tempo = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 
 /** Tocador do Spotify. Consulta só enquanto a tela está visível; a barra de espaço pausa e continua. */
 export function TocandoAgora() {
-  const [faixa, setFaixa] = useState<Faixa | null>(null);
-  const [aviso, setAviso] = useState('');
+  const { faixa, aviso } = useTocando();
   const conectado = spotifyConectado();
   const controla = spotifyControla();
-  const espera = useRef(0);
-
-  const buscar = useCallback(() => {
-    if (!conectado || document.visibilityState !== 'visible' || !navigator.onLine) return;
-    faixaAtual().then(setFaixa, () => setAviso('Não consegui falar com o Spotify agora.'));
-  }, [conectado]);
-
-  useEffect(() => {
-    buscar();
-    const relogio = setInterval(buscar, INTERVALO_MS);
-    document.addEventListener('visibilitychange', buscar);
-    // Quando outra parte do app manda tocar, atualiza sem esperar o relógio.
-    const aoMudar = () => void (espera.current = window.setTimeout(buscar, 700));
-    window.addEventListener('spotify:mudou', aoMudar);
-    return () => {
-      window.removeEventListener('spotify:mudou', aoMudar);
-      clearInterval(relogio);
-      clearTimeout(espera.current);
-      document.removeEventListener('visibilitychange', buscar);
-    };
-  }, [buscar]);
-
-  // Entre uma consulta e outra, o tempo anda sozinho.
-  useEffect(() => {
-    if (!faixa?.tocando) return;
-    const relogio = setInterval(
-      () => setFaixa((f) => f && { ...f, posicao: Math.min((f.posicao ?? 0) + 1000, f.duracao) }), 1000);
-    return () => clearInterval(relogio);
-  }, [faixa?.tocando]);
-
-  const enviar = useCallback(async (comando: Comando) => {
-    setAviso('');
-    // Responde na hora; a consulta seguinte confirma o estado real.
-    if (comando === 'play' || comando === 'pause') setFaixa((f) => f && { ...f, tocando: comando === 'play' });
-    try {
-      await comandar(comando);
-    } catch (erro) {
-      setAviso(erro instanceof Error ? erro.message : 'Não consegui enviar o comando.');
-    }
-    clearTimeout(espera.current);
-    espera.current = window.setTimeout(buscar, 700);
-  }, [buscar]);
+  const enviar = enviarComando;
+  const castigo = esperaDoSpotify();
 
   const alternar = faixa?.tocando ? 'pause' : 'play';
 
@@ -94,7 +51,7 @@ export function TocandoAgora() {
           </>
         ) : (
           <span className="tocando__artista">
-            {conectado ? 'Nada tocando no Spotify.' : 'Spotify ainda não conectado. Dá para conectar em Personalizar.'}
+            {castigo && conectado ? `O Spotify bloqueou os pedidos por um tempo. Libera em ${castigo}.` : conectado ? 'Nada tocando no Spotify.' : 'Spotify ainda não conectado. Dá para conectar em Personalizar.'}
           </span>
         )}
         {faixa?.posicao !== undefined && (
@@ -104,7 +61,7 @@ export function TocandoAgora() {
             <span>{tempo(faixa.duracao)}</span>
           </div>
         )}
-        {aviso && <span className="tocando__artista" role="alert">{aviso}</span>}
+        <Aviso texto={aviso} />
       </div>
 
       {faixa && <AcoesMusica key={faixa.uri} uri={faixa.uri} />}

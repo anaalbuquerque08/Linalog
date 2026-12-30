@@ -1,17 +1,32 @@
 import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { Botao } from '../../components/Botao/Botao';
 import { Banner } from '../../components/Banner/Banner';
-import { CartaoMidia } from '../../components/Midia/CartaoMidia';
+import { CartaoJogo } from '../../components/Midia/CartaoMidia';
 import { Tarefas } from '../../components/Tarefas/Tarefas';
+import { Destaque } from '../../components/Midia/Destaque';
 import { TocandoAgora } from '../../components/TocandoAgora/TocandoAgora';
 import { Cartao } from '../../components/Cartao/Cartao';
+import { ProximosEventos } from '../../components/Eventos/ProximosEventos';
 import { CartoesHoje } from '../../components/CartoesHoje/CartoesHoje';
 import { ContadorAgua } from '../../components/ContadorAgua/ContadorAgua';
 import { Mural } from '../../components/Mural/Mural';
 import { Recado } from '../../components/Recado/Recado';
 import { MiniCalendario } from '../../components/MiniCalendario/MiniCalendario';
 import { Pagina } from '../../components/Pagina/Pagina';
+import { HojeTrabalho } from '../../components/HojeTrabalho/HojeTrabalho';
+import { NovidadesDoDia, useNovidadesDoDia } from '../../components/Midia/NovidadesDoDia';
+import { UltimaSerie, ultimaVista } from '../../components/Midia/UltimaSerie';
+import { UltimaLeitura } from '../../components/Midia/UltimaLeitura';
+import { carregarEstante } from '../../components/Livros/carregarEstante';
+import { ultimaLeitura, type Livro } from '../../data/livrosModelo';
+import { useAtualizarSeries } from '../../components/Series/Novidades';
+import { useEspaco, useEspacos } from '../../data/espaco';
+import { googleLigado } from '../../data/google';
 import { dataLocal, lerPerfil } from '../../data/modelos';
+import { listar } from '../../data/armazem';
+import type { Serie } from '../../data/seriesModelo';
+import { useVersaoDados } from '../../data/useDados';
 import { useTema } from '../../theme/ContextoTema';
 import './Hoje.css';
 
@@ -32,31 +47,49 @@ function useAgora() {
 
 export default function Hoje() {
   const agora = useAgora();
+  const id = useEspaco();
+  const espaco = useEspacos().espacos.find((e) => e.id === id);
+  return espaco ? <HojeTrabalho key={id} espaco={espaco} agora={agora} /> : <HojePessoal agora={agora} />;
+}
+
+function HojePessoal({ agora }: { agora: Date }) {
   const [editando, setEditando] = useState(false);
   const perfil = lerPerfil();
   const { preferencias } = useTema();
+  const navegar = useNavigate();
+  useAtualizarSeries();
+  useVersaoDados();
+  useEffect(() => void carregarEstante(), []);
+  const leitura = ultimaLeitura(listar<Livro>('livros'));
+  const novidades = useNovidadesDoDia();
+  const serie = ultimaVista(listar<Serie>('series'));
   const hora = agora.getHours();
   const saudacao = hora >= 5 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite';
   const data = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const cartoes = [
     { id: 'tarefas', conteudo: <Tarefas dia={dataLocal(agora)} /> },
-    { id: 'lendo', conteudo: <CartaoMidia tipo="lendo" /> },
-    { id: 'jogando', conteudo: <CartaoMidia tipo="jogando" /> },
+    { id: 'jogando', conteudo: <CartaoJogo /> },
+    ...(serie ? [{ id: 'assistindo', conteudo: <UltimaSerie {...serie} /> }] : []),
+    ...(leitura ? [{ id: 'lendo', conteudo: <UltimaLeitura {...leitura} /> }] : []),
+    ...(novidades.length ? [{ id: 'novidades', conteudo: <NovidadesDoDia itens={novidades} abrirSerie={(id) => navegar(`/midia?ver=series&serie=${id}`)} /> }] : []),
+    { id: 'destaque', conteudo: <Destaque editando={editando} /> },
     { id: 'agua', conteudo: <ContadorAgua dia={dataLocal(agora)} /> },
     { id: 'calendario', conteudo: <MiniCalendario hoje={agora} /> },
     { id: 'mural', conteudo: <Mural /> },
     { id: 'recado', conteudo: <Recado /> },
-    ...(perfil?.acompanhar.includes('agenda')
-      ? [{
-          id: 'agenda',
-          conteudo: (
-            <Cartao titulo="Agenda do dia">
-              <p className="hoje__vazio">Seus eventos entram aqui quando a agenda ficar pronta.</p>
-            </Cartao>
-          ),
-        }]
-      : []),
+    ...(googleLigado()
+      ? [{ id: 'agenda', conteudo: <ProximosEventos /> }]
+      : perfil?.acompanhar.includes('agenda')
+        ? [{
+            id: 'agenda',
+            conteudo: (
+              <Cartao titulo="Agenda do dia">
+                <p className="hoje__vazio"><Link to="/agenda">Conectar a Google Agenda</Link></p>
+              </Cartao>
+            ),
+          }]
+        : []),
     ...(perfil?.acompanhar.includes('trabalho')
       ? [{
           id: 'trabalho',

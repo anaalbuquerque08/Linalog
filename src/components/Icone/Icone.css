@@ -1,3 +1,7 @@
 .icone {
   flex-shrink: 0;
 }
+.icone--imagem {
+  border-radius: 25%;
+  object-fit: cover;
+}

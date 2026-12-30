@@ -1,0 +1,39 @@
+/* Os fundos dos temas prontos, desenhados em CSS. A última camada vai sem posição. */
+:root {
+  --fundo-estrelado:
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent) 0 0 / 190px 210px,
+    radial-gradient(1px 1px at 90px 120px, #dfe6ff, transparent) 0 0 / 150px 170px,
+    radial-gradient(1px 1px at 40px 70px, rgb(255 255 255 / 0.7), transparent) 0 0 / 97px 113px,
+    radial-gradient(2px 2px at 160px 90px, #ffe9a8, transparent) 0 0 / 370px 330px,
+    radial-gradient(at 75% 15%, rgb(110 90 210 / 0.45), transparent 45%),
+    radial-gradient(at 10% 85%, rgb(40 100 190 / 0.4), transparent 50%),
+    linear-gradient(#070a18, #131a36);
+  --fundo-boreal:
+    radial-gradient(ellipse 90% 45% at 25% 10%, rgb(60 230 160 / 0.45), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 75% 28%, rgb(60 170 220 / 0.4), transparent 70%),
+    radial-gradient(ellipse 70% 35% at 55% 0%, rgb(160 90 230 / 0.35), transparent 70%),
+    radial-gradient(1px 1px at 50px 60px, #fff, transparent) 0 0 / 160px 180px,
+    linear-gradient(#04141a, #0a2224);
+  --fundo-crepusculo:
+    radial-gradient(circle at 50% 100%, rgb(255 190 90 / 0.75), transparent 45%),
+    linear-gradient(#1c1640 0%, #5b2a63 45%, #b0466a 72%, #e8794f);
+  --fundo-cafe:
+    radial-gradient(at 85% 10%, rgb(180 120 70 / 0.45), transparent 45%),
+    radial-gradient(at 10% 90%, rgb(140 90 55 / 0.4), transparent 50%),
+    linear-gradient(#f3e7d6, #ddc4a6);
+  --fundo-praia:
+    radial-gradient(circle at 85% 8%, rgb(255 224 130 / 0.9), transparent 25%),
+    linear-gradient(#bfe8f5 0%, #7fd0de 48%, #46aebf 58%, #f4e2bd 72%, #eed3a2);
+  --fundo-sakura:
+    radial-gradient(circle at 30px 40px, rgb(240 130 170 / 0.5) 5px, transparent 7px) 0 0 / 170px 150px,
+    radial-gradient(circle at 110px 100px, rgb(255 180 205 / 0.65) 8px, transparent 10px) 0 0 / 230px 210px,
+    radial-gradient(at 80% 0%, rgb(245 150 185 / 0.5), transparent 50%),
+    linear-gradient(#fdeef3, #f7d9e4);
+}
+
+:root[data-visual][data-fundo='estrelado'] { --degrade: var(--fundo-estrelado); }
+:root[data-visual][data-fundo='boreal'] { --degrade: var(--fundo-boreal); }
+:root[data-visual][data-fundo='crepusculo'] { --degrade: var(--fundo-crepusculo); }
+:root[data-visual][data-fundo='cafe'] { --degrade: var(--fundo-cafe); }
+:root[data-visual][data-fundo='praia'] { --degrade: var(--fundo-praia); }
+:root[data-visual][data-fundo='sakura'] { --degrade: var(--fundo-sakura); }

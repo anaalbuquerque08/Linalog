@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { apagar, obter, salvar } from '../data/armazem';
+import { resolverArte } from '../data/arteDoSlot';
 import { lerCache, salvarCache, validar } from '../data/preferencias';
 import { useVersaoDados } from '../data/useDados';
 import { aplicarTema } from './aplicarTema';
+import { FUNDOS_DE_TEMA } from './temasProntos';
 import { PREFERENCIAS_PADRAO, type Preferencias } from './preferencias';
 
 interface Tema {
@@ -43,11 +45,15 @@ export function ProvedorTema({ children }: { children: ReactNode }) {
   // A cópia local garante o tema certo na próxima abertura, antes de os dados carregarem.
   useEffect(() => salvarCache(preferencias), [preferencias, versao]);
 
+  const arte = resolverArte(preferencias.fundoArte) || preferencias.temaArte;
+
   useEffect(() => {
     const estilo = document.documentElement.style;
-    if (imagem?.startsWith('data:image/')) estilo.setProperty('--imagem-fundo', `url("${imagem}")`);
+    // Num tema pronto o desenho do tema aparece; a imagem enviada continua guardada.
+    if (arte) estilo.setProperty('--imagem-fundo', `url("${arte}")`);
+    else if (imagem?.startsWith('data:image/') && !FUNDOS_DE_TEMA.includes(preferencias.fundo)) estilo.setProperty('--imagem-fundo', `url("${imagem}")`);
     else estilo.removeProperty('--imagem-fundo');
-  }, [imagem]);
+  }, [imagem, preferencias.fundo, arte]);
 
   const alterar = (mudanca: Partial<Preferencias>) => {
     const atuais = obter('config', 'preferencias');
@@ -58,8 +64,10 @@ export function ProvedorTema({ children }: { children: ReactNode }) {
   };
 
   const definirImagemFundo = async (nova: Blob | null) => {
-    if (nova) await salvar('config', 'fundo', { url: await paraDataUrl(nova) });
-    else await apagar('config', 'fundo');
+    if (nova) {
+      await salvar('config', 'fundo', { url: await paraDataUrl(nova) });
+      alterar({ temaArte: '', fundoArte: '' });
+    } else await apagar('config', 'fundo');
   };
 
   const restaurar = async () => {

@@ -1,9 +1,11 @@
 import { Dices, Plus, Star } from 'lucide-react';
 import { useState } from 'react';
-import type { Item } from '../../data/jogosModelo';
+import { aoDesmarcar, type Item } from '../../data/jogosModelo';
 import { CapaJogo } from './CapaJogo';
+import { marcar } from './FichaJogo';
 import { Prioridades } from './Prioridades';
 import { Sorteio } from './Sorteio';
+import { Tirar } from './Tirar';
 import { useDuracoes } from './useDuracoes';
 
 export function Backlog({ itens, mostrados, abrir, adicionar }: { itens: Item[]; mostrados: Item[]; abrir: (id: string) => void; adicionar: () => void }) {
@@ -15,12 +17,13 @@ export function Backlog({ itens, mostrados, abrir, adicionar }: { itens: Item[];
   const grade = (lista: Item[]) => (
     <ul className="jogos__grade">
       {lista.map((i) => (
-        <li key={i.id}>
+        <li key={i.id} className="jogo-item">
           <button type="button" className="jogo" onClick={() => abrir(i.id)}>
             <CapaJogo item={i} />
             <span className="jogo__nome">{i.nome}</span>
             {i.duracao && <small className="jogo__tempo">{i.duracao} h</small>}
           </button>
+          <Tirar nome={i.nome} aoTirar={() => marcar(i.id, { ...aoDesmarcar('backlog'), prioridade: false })} />
         </li>
       ))}
     </ul>

@@ -12,7 +12,8 @@ export function corSobre(hex: string): string {
 
 export function aplicarTema(p: Preferencias, sistemaEscuro: boolean): void {
   const raiz = document.documentElement;
-  const escuro = p.tema === 'escuro' || (p.tema === 'auto' && sistemaEscuro);
+  // Com o fundo de uma cor só, o claro ou escuro segue a cor, para as letras continuarem legíveis.
+  const escuro = p.corFundo ? corSobre(p.corFundo) === '#ffffff' : p.tema === 'escuro' || (p.tema === 'auto' && sistemaEscuro);
   raiz.dataset.tema = escuro ? 'escuro' : 'claro';
 
   raiz.dataset.visual = p.visual;
@@ -38,7 +39,11 @@ export function aplicarTema(p: Preferencias, sistemaEscuro: boolean): void {
   raiz.dataset.icones = p.iconesColoridos ? 'coloridos' : 'simples';
   // Cores de letra escolhidas pela pessoa; sem escolha, valem as do tema.
   const escuraNoBanner = p.corTextoBanner !== '' && corSobre(p.corTextoBanner) === '#ffffff';
+  raiz.style.fontSize = p.escalaLetra === 1 ? '' : `${Math.round(p.escalaLetra * 100)}%`;
   const opcionais: Record<string, string> = {
+    '--cor-icones': p.corIcones,
+    '--fundo-solido': p.corFundo,
+    '--cor-cartao': p.corCartao && `color-mix(in srgb, ${p.corCartao} var(--opacidade-cartao), transparent)`,
     '--cor-texto': p.corTexto,
     '--cor-texto-suave': p.corTexto && `color-mix(in srgb, ${p.corTexto} 80%, transparent)`,
     '--texto-lateral': p.corTextoLateral,
@@ -51,6 +56,8 @@ export function aplicarTema(p: Preferencias, sistemaEscuro: boolean): void {
     if (valor) raiz.style.setProperty(nome, valor);
     else raiz.style.removeProperty(nome);
   }
+  // Cor sólida não leva o véu por cima, senão sairia diferente da escolhida.
+  if (p.corFundo) variaveis['--opacidade-veu'] = '0%';
   for (const [nome, valor] of Object.entries(variaveis)) raiz.style.setProperty(nome, valor);
 
   const corBarra = getComputedStyle(raiz).getPropertyValue('--cor-fundo').trim();

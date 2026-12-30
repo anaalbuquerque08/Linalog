@@ -12,17 +12,17 @@ interface Tarefa {
 }
 
 /** As pendentes continuam até serem feitas; as concluídas somem no dia seguinte. */
-export function Tarefas({ dia }: { dia: string }) {
+export function Tarefas({ dia, colecao = 'tarefas' }: { dia: string; colecao?: string }) {
   const [texto, setTexto] = useState('');
   useVersaoDados();
-  const tarefas = listar<Tarefa>('tarefas')
+  const tarefas = listar<Tarefa>(colecao)
     .filter((t) => !t.dados.feitaEm || t.dados.feitaEm === dia)
     .sort((a, b) => a.dados.criada - b.dados.criada);
 
   const adicionar = (e: FormEvent) => {
     e.preventDefault();
     const limpo = texto.trim();
-    if (limpo) void salvar('tarefas', crypto.randomUUID(), { texto: limpo, criada: Date.now() });
+    if (limpo) void salvar(colecao, crypto.randomUUID(), { texto: limpo, criada: Date.now() });
     setTexto('');
   };
 
@@ -33,10 +33,10 @@ export function Tarefas({ dia }: { dia: string }) {
           <li key={id}>
             <label>
               <input type="checkbox" checked={Boolean(dados.feitaEm)}
-                onChange={(e) => void salvar('tarefas', id, { ...dados, feitaEm: e.target.checked ? dia : undefined })} />
+                onChange={(e) => void salvar(colecao, id, { ...dados, feitaEm: e.target.checked ? dia : undefined })} />
               <span>{dados.texto}</span>
             </label>
-            <button type="button" aria-label={`Apagar ${dados.texto}`} onClick={() => void apagar('tarefas', id)}>×</button>
+            <button type="button" aria-label={`Apagar ${dados.texto}`} onClick={() => void apagar(colecao, id)}>×</button>
           </li>
         ))}
       </ul>

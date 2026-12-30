@@ -4,6 +4,7 @@ import type { Item } from '../../data/jogosModelo';
 import { lojaDoJogo, resenhasDaSteam, resenhasGuardadas, type Resenha } from '../../data/steam';
 import { CapaJogo } from './CapaJogo';
 import { horas } from './FichaJogo';
+import { TituloDobravel, useDobra } from './TituloDobravel';
 
 const A_VISTA = 3;
 
@@ -31,6 +32,7 @@ export function Resenhas({ itens, conectada, versao, abrir }: { itens: Item[]; c
   const [daSteam, setDaSteam] = useState<Resenha[]>(resenhasGuardadas);
   const [aviso, setAviso] = useState('');
   const [limite, setLimite] = useState(A_VISTA);
+  const [aberta, alternar] = useDobra('resenhas');
 
   // `versao` muda quando a pessoa toca em sincronizar.
   useEffect(() => {
@@ -52,56 +54,60 @@ export function Resenhas({ itens, conectada, versao, abrir }: { itens: Item[]; c
 
   return (
     <section className="jogos__secao">
-      <h2>Minhas resenhas</h2>
-      {aviso && <p className="jogos__nota" role="status">{aviso}</p>}
-      {total === 0 && !aviso && <p className="jogos__nota">Abra um jogo e escreva a sua resenha.</p>}
-      <ul className="resenhas">
-        {daqui.slice(0, limite).map((i) => (
-          <li key={i.id} className="resenha">
-            <button type="button" className="resenha__capa" onClick={() => abrir(i.id)} aria-label={`Abrir ${i.nome}`}>
-              <CapaJogo item={i} />
+      <TituloDobravel aberta={aberta} alternar={alternar}>Minhas resenhas · {total}</TituloDobravel>
+      {aberta && (
+        <>
+          {aviso && <p className="jogos__nota" role="status">{aviso}</p>}
+          {total === 0 && !aviso && <p className="jogos__nota">Abra um jogo e escreva a sua resenha.</p>}
+          <ul className="resenhas">
+            {daqui.slice(0, limite).map((i) => (
+              <li key={i.id} className="resenha">
+                <button type="button" className="resenha__capa" onClick={() => abrir(i.id)} aria-label={`Abrir ${i.nome}`}>
+                  <CapaJogo item={i} />
+                </button>
+                <div className="resenha__corpo">
+                  <h3>{i.nome}</h3>
+                  <p className="resenha__ficha">
+                    {i.nota && (
+                      <span className="resenha__nota" aria-label={`${i.nota} de 5`}>
+                        {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={14} fill={n <= i.nota! ? 'currentColor' : 'none'} aria-hidden />)}
+                      </span>
+                    )}
+                    {i.minutos !== undefined && <span>{horas(i.minutos)}</span>}
+                  </p>
+                  <Texto texto={i.comentario!.trim()} />
+                </div>
+              </li>
+            ))}
+            {daSteam.slice(0, Math.max(0, limite - daqui.length)).map((r) => {
+              const meu = item(r.appid);
+              return (
+                <li key={`steam-${r.appid}`} className="resenha">
+                  <button type="button" className="resenha__capa" disabled={!meu} onClick={() => abrir(meu!.id)} aria-label="Abrir o jogo">
+                    <CapaJogo item={meu ?? { id: String(r.appid), appid: r.appid, nome: '' }} />
+                  </button>
+                  <div className="resenha__corpo">
+                    <h3>{meu?.nome ?? <Nome appid={r.appid} />}</h3>
+                    <p className="resenha__ficha">
+                      <span className={`resenha__voto${r.recomenda ? '' : ' resenha__voto--nao'}`}>
+                        {r.recomenda ? <ThumbsUp size={13} aria-hidden /> : <ThumbsDown size={13} aria-hidden />}
+                        {r.recomenda ? 'Recomendado' : 'Não recomendado'}
+                      </span>
+                      {r.horas && <span>{r.horas} h</span>}
+                    </p>
+                    <Texto texto={r.texto} />
+                    <small>Steam{r.data && ` · ${r.data.replace(/\.$/, '')}`}</small>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {total > A_VISTA && (
+            <button type="button" className="jogos__link" onClick={() => setLimite(limite < total ? total : A_VISTA)}>
+              {limite < total ? `Ver todas (${total})` : 'Ver menos'}
             </button>
-            <div className="resenha__corpo">
-              <h3>{i.nome}</h3>
-              <p className="resenha__ficha">
-                {i.nota && (
-                  <span className="resenha__nota" aria-label={`${i.nota} de 5`}>
-                    {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={14} fill={n <= i.nota! ? 'currentColor' : 'none'} aria-hidden />)}
-                  </span>
-                )}
-                {i.minutos !== undefined && <span>{horas(i.minutos)}</span>}
-              </p>
-              <Texto texto={i.comentario!.trim()} />
-            </div>
-          </li>
-        ))}
-        {daSteam.slice(0, Math.max(0, limite - daqui.length)).map((r) => {
-          const meu = item(r.appid);
-          return (
-            <li key={`steam-${r.appid}`} className="resenha">
-              <button type="button" className="resenha__capa" disabled={!meu} onClick={() => abrir(meu!.id)} aria-label="Abrir o jogo">
-                <CapaJogo item={meu ?? { id: String(r.appid), appid: r.appid, nome: '' }} />
-              </button>
-              <div className="resenha__corpo">
-                <h3>{meu?.nome ?? <Nome appid={r.appid} />}</h3>
-                <p className="resenha__ficha">
-                  <span className={`resenha__voto${r.recomenda ? '' : ' resenha__voto--nao'}`}>
-                    {r.recomenda ? <ThumbsUp size={13} aria-hidden /> : <ThumbsDown size={13} aria-hidden />}
-                    {r.recomenda ? 'Recomendado' : 'Não recomendado'}
-                  </span>
-                  {r.horas && <span>{r.horas} h</span>}
-                </p>
-                <Texto texto={r.texto} />
-                <small>Steam{r.data && ` · ${r.data.replace(/\.$/, '')}`}</small>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {total > A_VISTA && (
-        <button type="button" className="jogos__link" onClick={() => setLimite(limite < total ? total : A_VISTA)}>
-          {limite < total ? `Ver todas (${total})` : 'Ver menos'}
-        </button>
+          )}
+        </>
       )}
     </section>
   );

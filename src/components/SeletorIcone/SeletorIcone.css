@@ -22,3 +22,7 @@
 .seletor-icone__item[aria-pressed='true'] {
   border-color: var(--cor-destaque);
 }
+
+.seletor-icone__imagem {
+  border: 1px dashed var(--cor-destaque);
+}

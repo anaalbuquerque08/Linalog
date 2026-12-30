@@ -9,6 +9,10 @@ interface Props {
   detalhe?: string;
   imagem?: string;
   icone?: ReactNode;
+  /** Várias capas numa montagem, no lugar de uma imagem só. */
+  montagem?: ReactNode[];
+  /** A montagem mostra todas as peças em fileiras, e não só quatro. */
+  mosaico?: boolean;
   /** Símbolo no canto, para dizer do que é o quadro mesmo com imagem. */
   marca?: ReactNode;
   /** Sem ação, o quadro só mostra. */
@@ -17,10 +21,12 @@ interface Props {
 }
 
 /** Quadro visual: a imagem ocupa tudo e o texto fica por cima. */
-export function Capa({ titulo, selo, detalhe, imagem, icone, marca, aoAbrir, link }: Props) {
+export function Capa({ titulo, selo, detalhe, imagem, icone, montagem, mosaico, marca, aoAbrir, link }: Props) {
+  const pecas = montagem?.slice(0, mosaico ? undefined : 4) ?? [];
   const conteudo = (
     <>
-      {imagem ? <img src={imagem} alt="" loading="lazy" /> : <span className="capa__icone">{icone ?? <Music size={32} aria-hidden />}</span>}
+      {pecas.length > 0 ? <span className={mosaico ? 'capa__montagem capa__montagem--mosaico' : 'capa__montagem'} aria-hidden>{pecas}</span>
+        : imagem ? <img src={imagem} alt="" loading="lazy" /> : <span className="capa__icone">{icone ?? <Music size={32} aria-hidden />}</span>}
       {imagem && marca && <span className="capa__marca">{marca}</span>}
       <span className="capa__texto">
         {selo && <span className="capa__selo">{selo}</span>}

@@ -25,14 +25,6 @@
   border-radius: 50%;
 }
 
-.tela-hoje__capa {
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 9rem;
-  border-radius: var(--raio-p);
-  background: var(--cor-destaque-suave);
-}
 
 /* A foto é redonda: os botões ficam por cima da borda de baixo, sem o círculo cortar. */
 .tela-hoje__perfil { overflow: visible; margin-bottom: 0.75rem; }

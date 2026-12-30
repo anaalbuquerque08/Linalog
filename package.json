@@ -11,15 +11,28 @@
     "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
+    "@fontsource-variable/cinzel": "^6.0.0",
+    "@fontsource-variable/cormorant-garamond": "^6.0.1",
+    "@fontsource-variable/dancing-script": "^6.0.1",
+    "@fontsource-variable/exo-2": "^6.0.1",
+    "@fontsource-variable/fraunces": "^6.0.2",
     "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/josefin-sans": "^6.0.1",
     "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource-variable/merriweather": "^6.0.1",
+    "@fontsource-variable/montserrat": "^6.0.1",
     "@fontsource-variable/nunito": "^6.0.1",
+    "@fontsource-variable/outfit": "^6.0.0",
+    "@fontsource-variable/playfair-display": "^6.0.1",
     "@fontsource-variable/quicksand": "^6.0.1",
+    "@fontsource-variable/raleway": "^6.0.1",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.96.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^7.18.8"
+    "react-router": "^7.18.8",
+    "simple-icons": "^16.42.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

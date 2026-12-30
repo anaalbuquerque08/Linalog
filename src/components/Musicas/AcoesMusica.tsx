@@ -1,6 +1,7 @@
 import { Check, Heart, ListMusic, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Aviso } from '../Aviso/Aviso';
 import { obter } from '../../data/armazem';
 import { adicionarNaPlaylist, curtir, estaoCurtidas, playlistsQueAceitam, spotifyPodeSalvar, type Playlist } from '../../data/spotify';
 import { lerEstilo, variaveisDaJanela } from '../Jogos/estiloJanela';
@@ -39,7 +40,7 @@ function EscolherPlaylist({ uri, aoFechar }: { uri: string; aoFechar: () => void
       const a = obter<{ ordem: string[]; ocultas: string[] }>('config', 'playlists');
       const lugar = (p: Playlist) => a?.ordem.indexOf(p.id) ?? 0;
       setListas(todas.filter((p) => !a?.ocultas.includes(p.id)).sort((x, y) => lugar(x) - lugar(y)));
-    }, () => setAviso('Não consegui buscar as playlists agora.'));
+    }, (e: Error) => setAviso(`Não consegui buscar as playlists. ${e.message}`));
   }, []);
 
   const por = (p: Playlist) => {
@@ -53,7 +54,7 @@ function EscolherPlaylist({ uri, aoFechar }: { uri: string; aoFechar: () => void
 
   return (
     <Janela titulo="Adicionar à playlist" aoFechar={aoFechar} estilo={variaveisDaJanela(lerEstilo())}>
-      {aviso && <p role="alert">{aviso}</p>}
+      <Aviso texto={aviso} />
       {!listas && !aviso && <p>Carregando…</p>}
       {listas?.length === 0 && <p>Você não tem playlists que aceitem músicas.</p>}
       <ul className="escolher">
@@ -115,7 +116,7 @@ export function AcoesMusica({ uri }: { uri?: string }) {
       <button type="button" className="acoes__botao" onClick={() => setAberta(true)} aria-label="Adicionar à playlist" title="Adicionar à playlist">
         <Plus size={20} aria-hidden />
       </button>
-      {aviso && <small role="alert">{aviso}</small>}
+      <Aviso texto={aviso} />
       {aberta && createPortal(<EscolherPlaylist uri={uri!} aoFechar={() => setAberta(false)} />, document.body)}
     </span>
   );

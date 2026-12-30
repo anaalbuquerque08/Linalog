@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
+import { Aviso } from '../Aviso/Aviso';
 import { salvar } from '../../data/armazem';
 import { salvarImagem } from '../../data/imagens';
 import { CAMPO_DA_DATA, diaDe, SITUACOES } from '../../data/jogosModelo';
 import { Botao } from '../Botao/Botao';
 import { chaveDaCapa } from './CapaJogo';
 import { Janela } from './Janela';
+import { CampoData } from '../CampoData/CampoData';
 
 export const PLATAFORMAS = ['PlayStation', 'Nintendo Switch', 'Xbox', 'PC (fora da Steam)', 'Celular', 'Outro'];
 
@@ -58,9 +60,9 @@ export function NovoJogo({ nomeInicial, mesInicial, listaInicial, aoFechar }: { 
             {SITUACOES.map((s) => <option key={s.valor} value={s.valor}>{s.rotulo}</option>)}
           </select>
         </label>
-        <label>Quando<input name="quando" type="date" defaultValue={mesInicial ? `${mesInicial}-01` : diaDe(new Date())} /></label>
+        <label>Quando<CampoData name="quando" defaultValue={mesInicial ? `${mesInicial}-01` : diaDe(new Date())} /></label>
         <label>Capa (opcional)<input name="capa" type="file" accept="image/*" /></label>
-        {erro && <p role="alert">{erro}</p>}
+        <Aviso texto={erro} />
         <Botao type="submit">Adicionar</Botao>
       </form>
     </Janela>

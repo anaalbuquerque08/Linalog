@@ -5,3 +5,15 @@ dev-dist/
 .env
 .env.*
 !.env.example
+
+# Listas pessoais, usadas só uma vez para importar.
+src/data/*.local.json
+
+# Exportações pessoais: nunca entram no Git.
+/TV TIME/
+
+# Faturas de exemplo: dados pessoais, nunca vão para o repositório.
+faturas/
+
+# Exportação da estante: dados pessoais.
+/Skoob/

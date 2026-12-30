@@ -156,14 +156,6 @@
 .curtidas__texto small { color: var(--cor-texto-suave); font-size: var(--texto-p); }
 .playlist__topo .playlist__coracao { display: grid; flex: none; place-items: center; width: 8rem; height: 8rem; border-radius: var(--raio-g); }
 
-.arrumar { display: flex; flex-direction: column; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
-.arrumar li { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-2); border: 1px solid var(--cor-contorno); border-radius: var(--raio-g); background: var(--cor-cartao); }
-.arrumar img, .arrumar li > i { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: var(--raio-p); background: var(--cor-destaque-suave); object-fit: cover; }
-.arrumar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.arrumar button { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-.arrumar button:hover { background: var(--cor-destaque-suave); }
-.arrumar .arrumar__alca { cursor: grab; touch-action: none; }
-.arrumar--ocultas li { opacity: 0.7; }
 
 /* Discos: quatro por fileira; no celular, dois e um pedaço do próximo. */
 .carrossel.carrossel--discos > li { flex-basis: 45%; }

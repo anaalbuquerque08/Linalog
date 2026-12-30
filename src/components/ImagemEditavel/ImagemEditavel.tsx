@@ -1,5 +1,6 @@
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useState, type ChangeEvent, type ReactNode } from 'react';
+import { Aviso } from '../Aviso/Aviso';
 import { lerImagem, removerImagem, salvarImagem } from '../../data/imagens';
 import { useVersaoDados } from '../../data/useDados';
 import './ImagemEditavel.css';
@@ -44,7 +45,7 @@ export function ImagemEditavel({ chave, rotulo, editavel = false, ladoMaximo = 1
           </button>
         )}
       </div>}
-      {erro && <p className="imagem-editavel__erro" role="alert">Não consegui usar essa imagem.</p>}
+      <Aviso texto={erro && 'Não consegui usar essa imagem.'} />
     </div>
   );
 }

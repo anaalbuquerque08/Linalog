@@ -93,3 +93,15 @@
   background: rgb(0 0 0 / 0.35);
   color: #fff;
 }
+
+/* As fotos das pessoas no banner do "Com quem". */
+
+/* Os atalhos à direita, acima dos blocos. */
+.midia__atalhos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espaco-2); margin-bottom: var(--espaco-3); }
+.midia__com { display: flex; align-items: center; gap: var(--espaco-2); min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--cor-contorno); border-radius: 99px; background: var(--cor-cartao); color: var(--cor-texto); font: inherit; font-weight: 700; cursor: pointer; transition: scale 0.2s; }
+.midia__com:hover { scale: 1.04; }
+.midia__recap { display: flex; align-items: center; gap: var(--espaco-2); min-height: 2.75rem; padding: 0 1.3rem; border: 0; border-radius: 99px; background: linear-gradient(120deg, #3b1d8f, #e0457b 70%, #ff9a3c); box-shadow: 0 6px 20px rgb(224 69 123 / 0.35); color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: scale 0.2s; }
+.midia__recap:hover { scale: 1.04; }
+.midia__faces { display: flex; }
+.midia__faces .rosto { width: 1.75rem; height: 1.75rem; font-size: 0.75rem; }
+.midia__faces .rosto + .rosto { margin-left: -0.5rem; }

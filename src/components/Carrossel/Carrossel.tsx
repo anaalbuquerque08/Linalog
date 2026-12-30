@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import './Carrossel.css';
 
 interface Props {
@@ -6,17 +6,30 @@ interface Props {
   total: number;
   porVez: number;
   className?: string;
+  /** Passa sozinho para o próximo, menos enquanto a pessoa estiver em cima. */
+  passa?: boolean;
   /** Os itens, cada um num <li>. */
   children: ReactNode;
 }
 
 /** Fileira que se arrasta, com bolinhas embaixo. */
-export function Carrossel({ total, porVez, className = '', children }: Props) {
+export function Carrossel({ total, porVez, className = '', passa, children }: Props) {
   const trilho = useRef<HTMLUListElement>(null);
   const toque = useRef({ x: 0, inicio: 0, apertado: false, andou: false });
   const [posicao, setPosicao] = useState(0);
   const pontos = Math.ceil(total / porVez);
   const sobra = () => (trilho.current ? trilho.current.scrollWidth - trilho.current.clientWidth : 0);
+
+  useEffect(() => {
+    if (!passa || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const relogio = setInterval(() => {
+      const t = trilho.current;
+      if (!t || document.hidden || t.matches(':hover, :focus-within')) return;
+      const fim = t.scrollLeft >= t.scrollWidth - t.clientWidth - 2;
+      t.scrollTo({ left: fim ? 0 : t.scrollLeft + t.clientWidth, behavior: 'smooth' });
+    }, 6000);
+    return () => clearInterval(relogio);
+  }, [passa]);
 
   // No dedo o navegador já arrasta; com o mouse é preciso fazer à mão.
   const apertar = (e: PointerEvent) => {

@@ -1,0 +1,9 @@
+.serie .filme__situacao { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.filme__corrigir { display: flex; flex-direction: column; gap: var(--espaco-3); margin-top: var(--espaco-2); padding: var(--espaco-3); border-radius: var(--raio-g); background: color-mix(in srgb, var(--cor-texto) 6%, transparent); }
+.filme__corrigir label { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
+.filme__corrigir input { min-height: 2.25rem; padding: 0 0.5rem; border: 0; border-radius: var(--raio-p); background: color-mix(in srgb, var(--cor-texto) 8%, transparent); }
+.quando { display: flex; flex-direction: column; gap: var(--espaco-2); text-align: left; }
+.quando > span { color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.serie .quando__pronto { min-height: 2.5rem; border: 1px solid var(--cor-contorno); border-radius: 99px; background: none; font-size: var(--texto-p); font-weight: 600; }
+.serie .quando .eps__anos { flex: none; }
+.serie .filme__corrigir label { flex-direction: column; align-items: stretch; gap: var(--espaco-2); text-align: left; }

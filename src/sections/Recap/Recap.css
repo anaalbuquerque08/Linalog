@@ -1,0 +1,196 @@
+.recap-acoes { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
+.recap-entrada { position: relative; display: flex; grid-column: 1 / -1; flex-direction: column; align-items: center; justify-content: center; gap: var(--espaco-3); min-height: min(32rem, 70dvh); padding: var(--espaco-5); overflow: hidden; border-radius: 2rem; background: linear-gradient(145deg, #3b1d8f, #e0457b 70%, #ff9a3c); color: #fff; text-align: center; isolation: isolate; }
+.recap-entrada > p { display: flex; align-items: center; gap: var(--espaco-2); margin: 0; }
+.recap-entrada > strong { font-size: clamp(5rem, 18vw, 11rem); line-height: 0.95; letter-spacing: -0.05em; }
+.recap-entrada ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
+.recap-entrada li { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; border-radius: 99px; background: rgb(255 255 255 / 0.18); font-size: var(--texto-p); }
+.recap-entrada button { display: inline-flex; align-items: center; gap: var(--espaco-2); min-height: 3rem; margin-top: var(--espaco-3); padding: 0 1.8rem; border: 0; border-radius: 99px; background: #fff; color: #2d0a45; font: inherit; font-weight: 700; cursor: pointer; }
+
+.stories { box-sizing: border-box; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #0b0b10; color: #fff; }
+.stories[open] { display: grid; place-items: center; }
+.stories__cartao { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(160deg, var(--de), var(--ate)); transition: background 0.6s; isolation: isolate; }
+.stories__barras { display: flex; flex: none; gap: 4px; margin: 0; padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem 0; list-style: none; }
+.stories__barras li { flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / 0.3); }
+.stories__barras i { display: block; width: 0; height: 100%; background: #fff; }
+.stories__passou i { width: 100%; }
+.stories__agora i { width: 100%; }
+.stories__topo { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; font-size: 0.8rem; }
+.stories__topo span { display: flex; align-items: center; gap: 0.3rem; opacity: 0.8; }
+.stories__cartao button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.25); color: #fff; cursor: pointer; }
+.stories__tela { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--espaco-3); min-height: 0; padding: var(--espaco-4) var(--espaco-4) var(--espaco-5); overflow-y: auto; text-align: center; user-select: none; touch-action: pan-y; scrollbar-width: none; }
+.stories__tela p { max-width: 22rem; margin: 0; }
+.stories__setas { display: none; }
+@media (min-width: 40rem) and (min-height: 36rem) {
+  .stories__cartao { width: min(28rem, 92vw); height: min(50rem, 94dvh); border-radius: 1.8rem; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6); }
+  .stories__setas { display: flex; flex: none; justify-content: space-between; padding: 0 0.75rem 0.75rem; }
+  .stories__setas button:disabled { opacity: 0.3; cursor: default; }
+}
+
+.recap-selo { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.9rem; border-radius: 99px; background: rgb(255 255 255 / 0.18); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.recap-titulo { margin: 0; font-size: clamp(3.5rem, 16vw, 6rem); line-height: 0.95; letter-spacing: -0.05em; }
+.recap-titulo em { color: #ffd166; font-style: normal; }
+.stories__tela p.recap-numero { display: flex; flex-direction: column; max-width: 100%; font-size: 1.3rem; font-weight: 600; }
+.recap-numero strong { font-size: clamp(5rem, 24vw, 8rem); line-height: 1; letter-spacing: -0.05em; }
+.recap-destaque { padding: var(--espaco-3); border-radius: 1rem; background: rgb(0 0 0 / 0.25); }
+.recap-blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-2); width: 100%; max-width: 22rem; margin: 0; padding: 0; list-style: none; }
+.recap-blocos li { display: flex; flex-direction: column; align-items: center; padding: var(--espaco-3); border-radius: 1.3rem; background: rgb(0 0 0 / 0.22); }
+.recap-blocos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.recap-blocos strong { font-size: 2.4rem; line-height: 1.1; }
+.recap-blocos span { font-size: 0.8rem; opacity: 0.8; }
+.recap-lista { display: flex; flex-direction: column; gap: var(--espaco-2); width: 100%; max-width: 24rem; margin: 0; padding: 0; list-style: none; text-align: left; }
+.recap-lista li { display: flex; align-items: center; gap: var(--espaco-3); padding: 0.55rem 0.8rem; border-radius: 1.1rem; background: rgb(0 0 0 / 0.22); }
+.recap-lista li:first-child { background: rgb(255 255 255 / 0.2); }
+.recap-lista em { width: 1.2rem; font-size: 1.5rem; font-style: normal; font-weight: 800; text-align: center; }
+.recap-lista li > span:last-child { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.recap-lista strong, .recap-lista small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recap-lista small { opacity: 0.75; }
+.recap-capa { display: grid; flex: none; place-items: center; width: 3rem; height: 3.6rem; overflow: hidden; border-radius: 0.5rem; background: rgb(255 255 255 / 0.16); text-align: center; }
+.recap-capa img { width: 100%; height: 100%; object-fit: cover; }
+.recap-capa b { padding: 0.25rem; font-size: 0.75rem; }
+.recap-fileira { display: flex; justify-content: center; gap: var(--espaco-2); }
+.recap-fileira .recap-capa { width: clamp(4.8rem, 24vw, 7rem); height: auto; aspect-ratio: 2 / 3; box-shadow: 0 10px 30px rgb(0 0 0 / 0.4); }
+.recap-mes { margin: 0; font-size: clamp(2.8rem, 12vw, 4.2rem); letter-spacing: -0.04em; }
+.recap-meses { display: flex; align-items: flex-end; gap: 0.35rem; width: 100%; max-width: 22rem; height: 9rem; margin: 0; padding: 0; list-style: none; }
+.recap-meses li { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.25rem; height: 100%; font-size: 0.7rem; }
+.recap-meses i { width: 100%; min-height: 3px; border-radius: 0.4rem; background: #fff; }
+.recap-final { display: flex; flex-direction: column; gap: var(--espaco-2); width: 100%; max-width: 22rem; margin: 0; padding: 0; list-style: none; }
+.recap-final li { display: flex; flex-direction: column; padding: 0.6rem 1rem; border-radius: 1.1rem; background: rgb(0 0 0 / 0.25); }
+.recap-final small { font-size: 0.7rem; letter-spacing: 0.08em; opacity: 0.7; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stories__agora i { animation: recap-barra 8s linear; }
+  .stories__cartao--pausado .stories__agora i { animation-play-state: paused; }
+  .stories__tela > :not(.recap-cenario, .recap-confete, ul, ol), .stories__tela li { animation: recap-sobe 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--vez, 0) * 130ms) backwards; }
+  .recap-meses li { animation: none !important; }
+  .recap-meses i { animation: recap-cresce 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .recap-entrada button { animation: recap-pulsa 2.4s ease-in-out infinite; }
+}
+@keyframes recap-barra { from { width: 0; } }
+@keyframes recap-sobe { from { opacity: 0; translate: 0 1.8rem; scale: 0.94; } }
+@keyframes recap-cresce { from { height: 0; } }
+@keyframes recap-pulsa { 50% { scale: 1.05; } }
+/* A capa do favorito, atrás de tudo. */
+.stories__fundo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.3; pointer-events: none; -webkit-mask-image: linear-gradient(#000 30%, rgb(0 0 0 / 0.35)); mask-image: linear-gradient(#000 30%, rgb(0 0 0 / 0.35)); }
+
+.recap-fatos { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-2); width: 100%; max-width: 22rem; margin: 0; }
+.recap-fatos div { padding: 0.55rem 0.7rem; border-radius: 1rem; background: rgb(0 0 0 / 0.32); }
+.recap-fatos div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.recap-fatos dt { font-size: 0.68rem; letter-spacing: 0.06em; opacity: 0.75; text-transform: uppercase; }
+.recap-fatos dd { display: -webkit-box; margin: 0; overflow: hidden; font-weight: 700; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+.recap-barrinhas { display: flex; flex: none; align-items: flex-end; gap: 4px; height: 2.5rem; }
+.recap-barrinhas i { width: 0.4rem; height: 40%; border-radius: 99px; background: #fff; }
+
+.recap-cartaz { flex: 1; min-height: 0; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 1rem; object-fit: contain; }
+.stories__cartao button.recap-salvar { display: inline-flex; flex: none; gap: var(--espaco-2); width: auto; height: auto; min-height: 3rem; padding: 0 1.8rem; border-radius: 99px; background: #fff; color: #2d0a45; font: inherit; font-weight: 700; }
+.recap-salvar:disabled { opacity: 0.6; }
+.recap-confete { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.recap-confete i { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stories__fundo { animation: recap-zoom 9s ease-out both; }
+  .stories__tela .recap-selo { animation: recap-estoura 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+  .stories__tela .recap-lista li { animation: recap-entra 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--vez, 0) * 160ms) backwards; }
+  .stories__tela .recap-blocos li, .stories__tela .recap-fatos div { animation: recap-estoura 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--vez, 0) * 130ms) backwards; }
+  .stories__tela .recap-fileira .recap-capa { animation: recap-cai 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; }
+  .recap-fileira .recap-capa:nth-child(1) { rotate: -7deg; animation-delay: 0.45s !important; }
+  .recap-fileira .recap-capa:nth-child(2) { animation-delay: 0.62s !important; }
+  .recap-fileira .recap-capa:nth-child(3) { rotate: 7deg; animation-delay: 0.79s !important; }
+  .stories__tela .recap-titulo, .stories__tela .recap-mes, .stories__tela .recap-faixa { animation: recap-gira 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
+  .stories__tela .recap-cartaz { animation: recap-gira 1s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .recap-barrinhas i { animation: recap-equaliza 0.7s ease-in-out infinite alternate; }
+  .recap-confete i { display: block; position: absolute; top: -1rem; left: calc(var(--x) * 1%); width: 0.5rem; height: 0.85rem; border-radius: 2px; background: #ffd166; animation: recap-chove 2.8s linear calc(var(--t) * 0.22s) 2 both; }
+  .recap-confete i:nth-child(3n) { background: #53e8be; }
+  .recap-confete i:nth-child(3n + 1) { background: #ff8fb1; }
+}
+@keyframes recap-zoom { from { scale: 1.25; opacity: 0; } }
+@keyframes recap-estoura { from { opacity: 0; scale: 0.4; } }
+@keyframes recap-entra { from { opacity: 0; translate: 4rem 0; } }
+@keyframes recap-cai { from { opacity: 0; translate: 0 -5rem; rotate: 0deg; scale: 1.3; } }
+@keyframes recap-gira { from { opacity: 0; rotate: -6deg; scale: 0.7; } }
+@keyframes recap-equaliza { to { height: 100%; } }
+@keyframes recap-chove { to { translate: 0 105dvh; rotate: 540deg; } }
+
+/* Cenários: cortinas de cinema, sala de casa, céu de viagem. */
+.recap-cenario { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.recap-cenario--cinema::before, .recap-cenario--cinema::after { content: ''; position: absolute; top: 0; bottom: 0; width: 18%; background: repeating-linear-gradient(90deg, #5c0710 0 0.6rem, #a3121f 0.6rem 1.2rem, #7c0b16 1.2rem 1.8rem); box-shadow: 0 0 2rem rgb(0 0 0 / 0.6); }
+.recap-cenario--cinema::before { left: 0; border-radius: 0 0 100% 0 / 0 0 18% 0; }
+.recap-cenario--cinema::after { right: 0; border-radius: 0 0 0 100% / 0 0 0 18%; }
+.recap-cenario--casa { background: radial-gradient(circle at 80% 12%, rgb(255 205 120 / 0.55), transparent 40%), linear-gradient(transparent 82%, rgb(60 30 15 / 0.6) 82%); }
+.recap-cenario--viagem { background: radial-gradient(circle at 18% 14%, rgb(255 230 150 / 0.7), transparent 25%), radial-gradient(ellipse at 70% 90%, rgb(255 255 255 / 0.35), transparent 45%); }
+.recap-cenario--sozinha, .recap-cenario--amigos, .recap-cenario--dupla { background: linear-gradient(transparent 55%, rgb(0 0 0 / 0.35)), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 2.5rem), repeating-linear-gradient(rgb(255 255 255 / 0.09) 0 1px, transparent 1px 2.5rem); }
+
+.recap-medidas { display: flex; flex: none; flex-direction: column; gap: var(--espaco-2); width: 100%; max-width: 22rem; margin: 0; padding: 0; list-style: none; }
+.recap-medidas li { display: grid; grid-template-columns: 8.5rem 1fr 2rem; align-items: center; gap: var(--espaco-2); padding: 0.5rem 0.75rem; border-radius: 99px; background: rgb(0 0 0 / 0.35); font-size: var(--texto-p); text-align: left; }
+.recap-medidas i { height: 0.5rem; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / 0.2); }
+.recap-medidas b { display: block; height: 100%; border-radius: inherit; background: #ffd166; }
+.recap-pessoa { display: grid; flex: none; place-items: center; width: 9rem; height: 9rem; }
+.recap-pessoa > * { scale: 1; width: 9rem !important; height: 9rem !important; font-size: 3rem !important; box-shadow: 0 0 0 0.4rem rgb(255 255 255 / 0.35); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .recap-medidas li { animation: recap-entra 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--vez, 0) * 140ms) backwards !important; }
+  .recap-medidas b { animation: recap-estica 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.8s backwards; }
+  .recap-cenario--cinema::before { animation: recap-cortina 1.4s cubic-bezier(0.7, 0, 0.3, 1) backwards; }
+  .recap-cenario--cinema::after { animation: recap-cortina 1.4s cubic-bezier(0.7, 0, 0.3, 1) backwards; }
+}
+@keyframes recap-estica { from { width: 0; } }
+@keyframes recap-cortina { from { width: 50%; } }
+
+/* Celular deitado: tudo menor, para caber sem rolar muito. */
+.stories__topo .stories__botoes { gap: 0.25rem; opacity: 1; }
+
+/* A música do ano: a capa grande, respirando. */
+.recap-disco .recap-capa { width: min(60vw, 14rem); height: auto; aspect-ratio: 1; border-radius: 1.25rem; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.5); }
+.recap-faixa { margin: 0; font-size: clamp(1.4rem, 6vw, 2rem); line-height: 1.15; }
+@media (prefers-reduced-motion: no-preference) {
+  .recap-disco .recap-capa { animation: recap-pulsa 2.4s ease-in-out infinite; }
+}
+@keyframes recap-pulsa { 50% { transform: scale(1.04); } }
+@media (max-height: 30rem) { .recap-disco .recap-capa { width: 6rem; } }
+
+@media (max-height: 30rem) {
+  .stories__tela { gap: var(--espaco-2); padding-block: var(--espaco-2); }
+  .recap-numero strong { font-size: 4rem; }
+  .recap-titulo { font-size: 3rem; }
+  .recap-lista, .recap-final { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 40rem; }
+  .recap-blocos { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 40rem; }
+  .recap-blocos li:last-child:nth-child(odd) { grid-column: auto; }
+  .recap-fileira .recap-capa { width: 4rem; }
+  .recap-meses { height: 5rem; }
+  .recap-fatos { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 40rem; }
+  .recap-fatos div:last-child:nth-child(odd) { grid-column: auto; }
+  .recap-barrinhas, .recap-carinha { display: none; }
+  .recap-pessoa, .recap-pessoa > * { width: 4rem !important; height: 4rem !important; }
+  .recap-medidas { gap: 0.25rem; }
+}
+
+/* Acabamento: fundo escuro com luz colorida, banner no alto, cartões de vidro e letra de revista. */
+.stories__cartao { background: radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--ate) 70%, transparent), transparent 70%), radial-gradient(90% 60% at 0% 55%, color-mix(in srgb, var(--de) 75%, transparent), transparent 75%), #0b0a12; font-family: 'Inter Variable', system-ui, sans-serif; }
+.stories__fundo { bottom: auto; height: 62%; opacity: 0.75; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
+.stories__atras { display: none; }
+@media (min-width: 40rem) and (min-height: 36rem) {
+  .stories__atras { display: block; position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); object-fit: cover; filter: blur(42px) brightness(0.45) saturate(1.3); pointer-events: none; }
+  .stories__cartao { border: 1px solid rgb(255 255 255 / 0.14); }
+}
+.stories__barras, .stories__topo { text-shadow: 0 1px 6px rgb(0 0 0 / 0.7); }
+.stories__tela { text-shadow: 0 2px 14px rgb(0 0 0 / 0.65); }
+.recap-titulo, .recap-mes, .recap-faixa, .recap-numero strong, .recap-blocos strong, .recap-lista em, .recap-entrada > strong { font-family: 'Playfair Display Variable', Georgia, serif; font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+.recap-titulo em { color: #e9cf9a; font-style: italic; }
+.recap-selo { border: 1px solid rgb(233 207 154 / 0.45); background: rgb(0 0 0 / 0.3); color: #f1dfb6; font-size: 0.72rem; letter-spacing: 0.18em; }
+.recap-fatos div, .recap-lista li, .recap-lista li:first-child, .recap-blocos li, .recap-final li, .recap-medidas li, .recap-destaque { border: 1px solid rgb(255 255 255 / 0.12); background: rgb(12 10 20 / 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-shadow: none; }
+.recap-lista li:first-child { border-color: rgb(233 207 154 / 0.55); }
+.recap-medidas b, .recap-confete i { background: #e9cf9a; }
+.recap-confete i { width: 0.3rem; height: 0.5rem; opacity: 0.8; }
+.recap-confete i:nth-child(n) { background: #e9cf9a; }
+.recap-confete i:nth-child(3n) { background: #fff; }
+.recap-entrada { background: #0b0a12; }
+.recap-entrada__banner { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; -webkit-mask-image: linear-gradient(#000 40%, rgb(0 0 0 / 0.35)); mask-image: linear-gradient(#000 40%, rgb(0 0 0 / 0.35)); }
+.recap-entrada { text-shadow: 0 2px 16px rgb(0 0 0 / 0.7); }
+.recap-entrada button { text-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .stories__tela .recap-selo, .stories__tela .recap-blocos li, .stories__tela .recap-fatos div { animation-name: recap-sobe; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  .recap-fileira .recap-capa:nth-child(1), .recap-fileira .recap-capa:nth-child(3) { rotate: none; }
+  .stories__tela .recap-titulo, .stories__tela .recap-mes, .stories__tela .recap-faixa, .stories__tela .recap-cartaz { animation-name: recap-sobe; }
+}
+/* O fundo desfocado passa das bordas de propósito: não pode criar rolagem. */
+.stories { overflow: hidden; }

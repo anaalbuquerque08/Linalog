@@ -1,10 +1,14 @@
-import { Check, Plus, Search, X } from 'lucide-react';
+import { Check, Gamepad2, Plus, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { obter, salvar } from '../../data/armazem';
 import { appidDe, type Item, type Marca } from '../../data/jogosModelo';
 import { buscarJogos, capaReserva, conquistas, lojaDoJogo, steamId, type Achado } from '../../data/steam';
+import { enderecoDaCapa } from './CapaJogo';
 
 const PROCURANDO = 'Procurando…';
+
+/** Para comparar nomes sem ligar para maiúsculas nem acentos. */
+const simples = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 interface Props {
   /** Jogos que a pessoa já tem, para abrir em vez de adicionar de novo. */
@@ -21,6 +25,10 @@ export function BarraBusca({ itens, lista, abrir, aMao }: Props) {
   const [achados, setAchados] = useState<Achado[]>([]);
   const [aviso, setAviso] = useState('');
   const termo = busca.trim();
+  // O que já é dela e a Steam não trouxe, como os jogos adicionados à mão.
+  const meus = termo.length < 2 ? [] : itens
+    .filter((i) => !i.oculto && simples(i.nome).includes(simples(termo)) && !achados.some((j) => j.appid === i.appid))
+    .slice(0, 4);
 
   // Espera a pessoa parar de digitar antes de perguntar à Steam.
   useEffect(() => {
@@ -84,8 +92,23 @@ export function BarraBusca({ itens, lista, abrir, aMao }: Props) {
           ) : (
             aviso && <p className="pesquisa__aviso" role="status">{aviso}</p>
           )}
-          {achados.length > 0 && (
+          {meus.length + achados.length > 0 && (
             <ul className="achados">
+              {meus.map((i) => {
+                const capa = enderecoDaCapa(i);
+                return (
+                  <li key={i.id}>
+                    <button type="button" onClick={() => escolher(i.id)} aria-label={`Abrir ${i.nome}`}>
+                      {capa ? <img src={capa} alt="" loading="lazy" /> : <i className="achados__semcapa"><Gamepad2 size={20} aria-hidden /></i>}
+                      <span>
+                        <strong>{i.nome}</strong>
+                        <small><Check size={12} aria-hidden /> Na sua biblioteca</small>
+                      </span>
+                      <b aria-hidden>Abrir</b>
+                    </button>
+                  </li>
+                );
+              })}
               {achados.map((j) => {
                 const meu = itens.find((i) => i.appid === j.appid && !i.oculto);
                 return (

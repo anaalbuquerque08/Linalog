@@ -35,11 +35,30 @@ export interface Conquistas {
 export const steamDisponivel = temNuvem;
 export const steamId = () => obter<{ id?: string }>('config', 'steam')?.id;
 
+const ARTES = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps';
+
+/**
+ * Jogos novos guardam as imagens numa pasta com código, que não dá para adivinhar pelo número.
+ * Para incluir outro: os nomes vêm de IStoreBrowseService/GetItems (include_assets).
+ */
+const PASTAS: Record<number, { capa: string; faixa: string; larga: string }> = {
+  // PEAK
+  3527290: {
+    capa: '480bd879ac737921bfa2529a6fea15961267ad21/library_600x900.jpg',
+    faixa: 'd75184257596a3d2b402c58db0ef28844804e952/library_hero.jpg',
+    larga: '31bac6b2eccf09b368f5e95ce510bae2baf3cfcd/header.jpg',
+  },
+};
+
+const arte = (appid: number, tipo: 'capa' | 'faixa' | 'larga', padrao: string) => `${ARTES}/${appid}/${PASTAS[appid]?.[tipo] ?? padrao}`;
+
 /** Capa em pé e, se o jogo não tiver, a deitada. */
-export const capaDoJogo = (appid: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_600x900.jpg`;
+export const capaDoJogo = (appid: number) => arte(appid, 'capa', 'library_600x900.jpg');
 /** Faixa larga da biblioteca (1920×620), para o topo das janelas. */
-export const faixaDoJogo = (appid: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_hero.jpg`;
-export const capaReserva = (appid: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
+export const faixaDoJogo = (appid: number) => arte(appid, 'faixa', 'library_hero.jpg');
+export const capaReserva = (appid: number) => arte(appid, 'larga', 'header.jpg');
+/** As outras artes do jogo, para quem quer uma imagem diferente no mural. */
+export const outrasArtes = (appid: number) => [`${ARTES}/${appid}/capsule_616x353.jpg`, capaDoJogo(appid), capaReserva(appid), faixaDoJogo(appid)];
 
 export function conectarSteam(): void {
   const escolha = 'http://specs.openid.net/auth/2.0/identifier_select';
@@ -103,6 +122,15 @@ export async function guardarUltimo(id: string, jogos: Jogo[]): Promise<void> {
   }
 }
 
+/** Na primeira visita do ano, anota o total de cada jogo: é o ponto de partida das horas do ano. */
+async function guardarBaseDoAno(jogos: Jogo[]): Promise<void> {
+  const em = new Date().toLocaleDateString('sv');
+  const chave = `jogosBase-${em.slice(0, 4)}`;
+  // Só vale se for guardado em janeiro: mais tarde, faltaria um pedaço grande do ano.
+  if (em.slice(5, 7) !== '01' || obter('config', chave)) return;
+  await salvar('config', chave, { em, minutos: Object.fromEntries(jogos.map((j) => [String(j.appid), j.minutos])) });
+}
+
 /** A Steam só lista os emprestados por duas semanas; aqui eles ficam guardados. */
 async function guardarEmprestados(jogos: NonNullable<Biblioteca['familia']>): Promise<void> {
   for (const j of jogos) {
@@ -138,11 +166,14 @@ export async function biblioteca(forcar = false): Promise<Biblioteca | null> {
   await guardarEmprestados(dados.familia ?? []);
   await guardarVistos(dados);
   localStorage.setItem(CACHE, JSON.stringify({ id, em: Date.now(), dados }));
+  await guardarBaseDoAno(dados.jogos);
   await guardarUltimo(id, dados.jogos);
   return dados;
 }
 
 export interface Loja {
+  /** Endereços das capturas de tela da loja. */
+  imagens?: string[];
   nome?: string;
   descricao?: string;
   generos?: string[];
@@ -152,6 +183,12 @@ export interface Loja {
   lancamento?: string;
   metacritic?: number;
 }
+
+/** As capturas de tela do jogo, no mesmo endereço das outras artes. */
+export const capturasDaLoja = (loja: Loja) => (loja.imagens ?? []).flatMap((u) => {
+  const caminho = u.match(/\/steam\/apps\/([\w./-]+)/)?.[1];
+  return caminho ? [`${ARTES}/${caminho}`] : [];
+});
 
 const lojaVista = new Map<number, Promise<Loja>>();
 
@@ -164,6 +201,25 @@ export function lojaDoJogo(appid: number): Promise<Loja> {
     pedido.catch(() => lojaVista.delete(appid));
   }
   return pedido;
+}
+
+export interface DoAno {
+  /** Minutos jogados no ano, por appid (só quando a Steam entrega a retrospectiva) */
+  minutos: Record<string, number>;
+  /** Conquistas desbloqueadas no ano, por appid */
+  conquistas: Record<string, number>;
+}
+
+/** Fica guardado por um dia: são muitos pedidos à Steam. */
+export async function steamDoAno(ano: string, appids: number[]): Promise<DoAno | undefined> {
+  const id = steamId();
+  if (!id || !appids.length) return undefined;
+  const chave = `linalog:steam:ano:${id}:${ano}`;
+  const guardado = JSON.parse(localStorage.getItem(chave) ?? 'null') as { em: number; dados: DoAno } | null;
+  if (guardado && Date.now() - guardado.em < 86_400_000) return guardado.dados;
+  const dados = await chamar<DoAno>({ acao: 'doAno', steamid: id, ano: Number(ano), appids });
+  localStorage.setItem(chave, JSON.stringify({ em: Date.now(), dados }));
+  return dados;
 }
 
 const conquistasVistas = new Map<string, Promise<Conquistas>>();
@@ -223,3 +279,23 @@ export async function resenhasDaSteam(forcar = false): Promise<Resenha[]> {
 /** Horas para terminar, segundo o IGDB. Jogo que ele não conhece fica de fora. */
 export const duracoesDosJogos = async (appids: number[]) =>
   (await chamar<{ duracoes: Record<string, number> }>({ acao: 'duracoes', appids, steamid: steamId() })).duracoes;
+
+export interface Noticia {
+  appid: number;
+  titulo: string;
+  link: string;
+  /** Segundos desde 1970 */
+  data: number;
+}
+
+const NOTICIAS = 'linalog:steam:noticias';
+
+/** Notícias oficiais dos jogos, guardadas por seis horas. */
+export async function noticiasDosJogos(appids: number[]): Promise<Noticia[]> {
+  const chave = appids.join();
+  const guardada = JSON.parse(localStorage.getItem(NOTICIAS) ?? 'null');
+  if (guardada?.chave === chave && Date.now() - guardada.em < 6 * 60 * 60 * 1000) return guardada.lista;
+  const { noticias } = await chamar<{ noticias: Noticia[] }>({ acao: 'noticias', appids, steamid: steamId() });
+  localStorage.setItem(NOTICIAS, JSON.stringify({ chave, em: Date.now(), lista: noticias }));
+  return noticias;
+}

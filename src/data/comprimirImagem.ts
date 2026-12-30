@@ -16,3 +16,12 @@ export async function comprimirImagem(arquivo: File, ladoMaximo = 1920): Promise
   if (!blob) throw new Error('Falha ao comprimir a imagem');
   return blob;
 }
+
+/** Para guardar a imagem junto do registro. */
+export const paraDataUrl = (blob: Blob) =>
+  new Promise<string>((ok, falha) => {
+    const leitor = new FileReader();
+    leitor.onload = () => ok(leitor.result as string);
+    leitor.onerror = () => falha(leitor.error);
+    leitor.readAsDataURL(blob);
+  });

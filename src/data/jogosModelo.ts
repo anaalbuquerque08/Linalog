@@ -20,6 +20,8 @@ export interface Marca {
   rejogadoEm?: string;
   jogadoEm?: string;
   oculto?: boolean;
+  /** Sem final (multiplayer e afins): fica em Ongoing, fora do Jogando agora */
+  continuo?: boolean;
   favorito?: boolean;
   /** A platina da Steam já foi anotada: se a pessoa desmarcar, não volta sozinha. */
   platinaSteam?: boolean;
@@ -40,6 +42,8 @@ export interface Marca {
   dificuldade?: string;
   recomenda?: string;
   listas?: string[];
+  /** Com quem joga: ids das pessoas. */
+  com?: string[];
   /** Jogo da Steam que não é da conta (família ou adicionado pelo link). Guardado para não sumir. */
   emprestado?: { nome: string; minutos: number; visto: number };
   /** Só nos jogos adicionados à mão */

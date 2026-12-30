@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Aviso } from '../../components/Aviso/Aviso';
 import { Botao } from '../../components/Botao/Botao';
 import { Campo } from '../../components/Campo/Campo';
 import { Cartao } from '../../components/Cartao/Cartao';
@@ -65,7 +66,7 @@ export default function Entrar() {
           <Campo rotulo="E-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <Campo rotulo="Senha" type="password" autoComplete={criando ? 'new-password' : 'current-password'} required minLength={8}
             value={senha} onChange={(e) => setSenha(e.target.value)} />
-          {aviso && <p role="alert">{aviso}</p>}
+          <Aviso texto={aviso} />
           <Botao type="submit" disabled={enviando}>{criando ? 'Criar conta' : 'Entrar'}</Botao>
           <Botao variante="suave" onClick={() => { setCriando(!criando); setAviso(''); }}>
             {criando ? 'Já tenho conta' : 'Criar uma conta'}

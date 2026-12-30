@@ -1,5 +1,6 @@
 import { CalendarDays, ChevronLeft, Music, RefreshCw } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Aviso } from '../Aviso/Aviso';
 import { guardarTocadas, historico } from '../../data/musicas';
 import { maisRepetidas, minutos, porMes, type Contagem } from '../../data/relatorio';
 import {
@@ -43,7 +44,7 @@ function useTocar() {
       tocar(uri.startsWith('spotify:track:') ? { uri } : { contexto: uri }).catch((e: Error) => setAviso(e.message));
     };
   };
-  return { tocarLink, aviso: aviso && <p className="musicas__nota" role="alert">{aviso}</p> };
+  return { tocarLink, aviso: <Aviso texto={aviso} /> };
 }
 
 function Linha({ imagem, nome, detalhe, lado, aoTocar }: Destaque & { lado?: ReactNode; aoTocar?: () => void }) {
@@ -135,7 +136,7 @@ function MaisOuvidas() {
     <>
       <Seletor rotulo="Período" valor={periodo} opcoes={PERIODOS} aoMudar={setPeriodo} />
       {aviso}
-      {erro && <p role="alert">Não consegui falar com o Spotify agora.</p>}
+      <Aviso texto={erro && 'Não consegui falar com o Spotify agora.'} />
       {!erro && !dados && <p className="musicas__nota">Carregando…</p>}
       {dados && ([['Artistas', dados.artistas], ['Músicas', dados.musicas]] as const).map(([titulo, lista]) => (
         <section key={titulo} className="musicas__secao">
@@ -287,7 +288,7 @@ export function Musicas({ vista, mes, lista, abrir, voltar }: { vista: Vista; me
         </Cartao>
       ) : (
         <>
-          {erro && <p role="alert">Não consegui atualizar pelo Spotify agora.</p>}
+          <Aviso texto={erro && 'Não consegui atualizar pelo Spotify agora.'} />
           <BarraMusica />
           {vista === 'playlist' ? <UmaPlaylist key={lista} id={lista} />
             : vista === 'hoje' ? <Hoje />

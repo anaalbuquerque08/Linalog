@@ -1,23 +1,26 @@
 import { ChevronLeft, ChevronRight, Dices, Heart, Library, ListFilter, ListPlus, Pencil, Plus, RefreshCw, Trash2, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { Aviso } from '../Aviso/Aviso';
 import { apagar, listar } from '../../data/armazem';
 import { anos, doMes, entradas, filtrar, finalizadosDoAno, foiPlatinado, juntar, mesDe, resumo, SITUACOES, sugestoesDoMes, type Item, type Marca } from '../../data/jogosModelo';
 import { biblioteca, concluirSteam, conectarSteam, desconectarSteam, steamDisponivel, steamId, type Biblioteca } from '../../data/steam';
 import { useVersaoDados } from '../../data/useDados';
 import { Botao } from '../Botao/Botao';
-import { Capa } from '../Capa/Capa';
 import { Cartao } from '../Cartao/Cartao';
 import { Backlog } from './Backlog';
 import { BarraBusca } from './BarraBusca';
+import { Capa } from '../Capa/Capa';
 import { CapaJogo, enderecoDaCapa } from './CapaJogo';
+import { Continuos } from './Continuos';
 import { Destaques } from './Destaques';
 import { EditorLista } from './EditorLista';
-import { FichaJogo, horas } from './FichaJogo';
+import { FichaJogo, horas, marcar } from './FichaJogo';
 import { Filtros, quantosFiltros, SEM_FILTRO } from './Filtros';
 import { IconeSteam } from './IconeSteam';
 import { NovoJogo } from './NovoJogo';
 import { Resenhas } from './Resenhas';
+import { Tirar } from './Tirar';
 import { useDuracoes } from './useDuracoes';
 import { useFichas } from './useFichas';
 import { usePlatinas } from './usePlatinas';
@@ -27,17 +30,19 @@ const POR_VEZ = 24;
 const MESES = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 const nomeDoMes = (mes: string) => new Date(`${mes}-15`).toLocaleDateString('pt-BR', { month: 'long' });
 const quantos = (n: number) => `${n} ${n === 1 ? 'jogo' : 'jogos'}`;
-const capaDe = (itens: Item[]) => itens.map(enderecoDaCapa).find(Boolean);
+/** As capas dos primeiros jogos que têm uma, para a montagem do quadro. */
+const montagemDe = (itens: Item[]) => itens.filter(enderecoDaCapa).slice(0, 4).map((i) => <CapaJogo key={i.id} item={i} />);
 
-function Grade({ itens, abrir }: { itens: Item[]; abrir: (id: string) => void }) {
+function Grade({ itens, abrir, tirar }: { itens: Item[]; abrir: (id: string) => void; tirar?: (item: Item) => void }) {
   return (
     <ul className="jogos__grade">
       {itens.map((i) => (
-        <li key={i.id}>
+        <li key={i.id} className="jogo-item">
           <button type="button" className="jogo" onClick={() => abrir(i.id)}>
             <CapaJogo item={i} />
             <span className="jogo__nome">{i.nome}</span>
           </button>
+          {tirar && <Tirar nome={i.nome} aoTirar={() => tirar(i)} />}
         </li>
       ))}
     </ul>
@@ -96,26 +101,34 @@ function Periodos({ rotulo, botoes }: { rotulo: string; botoes: Periodo[] }) {
   );
 }
 
-function Todos({ itens, abrir, filtro }: { itens: Item[]; abrir: (id: string) => void; filtro: React.ReactNode }) {
-  const [busca, setBusca] = useState('');
+function Todos({ itens, abrir }: { itens: Item[]; abrir: (id: string) => void }) {
   const [limite, setLimite] = useState(POR_VEZ);
   const [escondidos, setEscondidos] = useState(false);
-  const termo = busca.trim().toLocaleLowerCase('pt-BR');
-  const lista = itens.filter((i) => Boolean(i.oculto) === escondidos && i.nome.toLocaleLowerCase('pt-BR').includes(termo));
+  const [daFamilia, setDaFamilia] = useState(false);
+  // Os escondidos aparecem juntos, sem separar por aba.
+  const lista = itens.filter((i) => Boolean(i.oculto) === escondidos && (escondidos || Boolean(i.familia) === daFamilia));
+  const contar = (familia: boolean) => itens.filter((i) => !i.oculto && Boolean(i.familia) === familia).length;
 
   return (
-    <Secao titulo={escondidos ? 'Jogos escondidos' : 'Todos os jogos'}>
-      <div className="jogos__procura">
-        <input className="jogos__busca" type="search" placeholder="Buscar jogo…" aria-label="Buscar jogo" value={busca}
-          onChange={(e) => { setBusca(e.target.value); setLimite(POR_VEZ); }} />
-        {filtro}
+    <section className="jogos__secao">
+      <div className="biblioteca__topo">
+      <h2>{escondidos ? 'Jogos escondidos' : 'Biblioteca'}</h2>
+      {!escondidos && (
+        <div className="ficha__tipo jogos__abas" role="group" aria-label="De quem são os jogos">
+          {[false, true].map((familia) => (
+            <button key={String(familia)} type="button" aria-pressed={daFamilia === familia} onClick={() => { setDaFamilia(familia); setLimite(POR_VEZ); }}>
+              {familia ? 'Família Steam' : 'Meus jogos'} · {contar(familia)}
+            </button>
+          ))}
+        </div>
+      )}
       </div>
       {lista.length === 0 ? <p className="jogos__nota">Nada por aqui.</p> : <Grade itens={lista.slice(0, limite)} abrir={abrir} />}
       {lista.length > limite && <Botao variante="suave" onClick={() => setLimite((n) => n + POR_VEZ)}>Mostrar mais</Botao>}
       <button type="button" className="jogos__link" onClick={() => setEscondidos((v) => !v)}>
         {escondidos ? 'Ver a biblioteca' : 'Ver jogos escondidos'}
       </button>
-    </Secao>
+    </section>
   );
 }
 
@@ -163,8 +176,9 @@ export function Jogos({ voltar }: { voltar: () => void }) {
   usePlatinas(visiveis);
   const listas = listar<{ nome: string }>('listas').sort((a, b) => a.dados.nome.localeCompare(b.dados.nome, 'pt-BR'));
   const lista = listas.find((l) => l.id === idLista);
-  const jogando = visiveis.filter((i) => i.estado === 'jogando');
-  const destaque = jogando.length > 0 ? jogando : visiveis.filter((i) => i.ultimo).slice(0, 1);
+  const continuos = visiveis.filter((i) => i.continuo);
+  const jogando = visiveis.filter((i) => i.estado === 'jogando' && !i.continuo);
+  const destaque = jogando.length > 0 ? jogando : visiveis.filter((i) => i.ultimo && !i.continuo).slice(0, 1);
 
   const ir = (parametros: Record<string, string>) => setBusca({ ver: 'jogos', ...parametros });
   const recuar = () => {
@@ -257,14 +271,12 @@ export function Jogos({ voltar }: { voltar: () => void }) {
         </p>
       )}
       {resultado && <p className="jogos__nota" role="status">{resultado}</p>}
-      {!todos && (
-        <div className="jogos__procura">
-          <BarraBusca itens={itens} lista={lista?.id} abrir={setAberto} aMao={setAdicionando} />
-          {botaoFiltro}
-        </div>
-      )}
+      <div className="jogos__procura">
+        <BarraBusca itens={itens} lista={lista?.id} abrir={setAberto} aMao={setAdicionando} />
+        {botaoFiltro}
+      </div>
 
-      {erro && <p role="alert">{erro}</p>}
+      <Aviso texto={erro} />
       {steamDisponivel && !id && (
         <Cartao titulo="Steam">
           <p>Entre com a sua conta da Steam para trazer seus jogos.</p>
@@ -278,6 +290,7 @@ export function Jogos({ voltar }: { voltar: () => void }) {
         </Cartao>
       )}
 
+      <div className="tela" key={[ano, mes, idLista, todos, noBacklog, anoFinalizado].join('|')}>
       {mes ? (
         <>
           <h2 className="jogos__titulo">{nomeDoMes(mes)} de {mes.slice(0, 4)}</h2>
@@ -331,7 +344,8 @@ export function Jogos({ voltar }: { voltar: () => void }) {
       ) : lista ? (
         <Secao titulo={lista.dados.nome}>
           {visiveis.some((i) => i.listas?.includes(lista.id))
-            ? <Grade itens={passam(daTela!)} abrir={setAberto} />
+            ? <Grade itens={passam(daTela!)} abrir={setAberto}
+                tirar={(i) => marcar(i.id, { listas: i.listas?.filter((x) => x !== lista.id) })} />
             : <p className="jogos__nota">Lista vazia.</p>}
           <button type="button" className="jogos__link" onClick={() => setEditandoLista(lista.id)}>
             <Pencil size={14} aria-hidden /> Escolher os jogos
@@ -341,7 +355,7 @@ export function Jogos({ voltar }: { voltar: () => void }) {
           </button>
         </Secao>
       ) : todos ? (
-        <Todos itens={passam(itens)} abrir={setAberto} filtro={botaoFiltro} />
+        <Todos itens={passam(itens)} abrir={setAberto} />
       ) : (
         <>
           {numeros.total > 0 && (
@@ -352,19 +366,20 @@ export function Jogos({ voltar }: { voltar: () => void }) {
               <li><button type="button" onClick={() => ir({ finalizados: String(new Date().getFullYear()) })}><strong>{numeros.finalizados}</strong> {numeros.finalizados === 1 ? 'finalizado' : 'finalizados'} em {new Date().getFullYear()}</button></li>
             </ul>
           )}
-          {destaque.length > 0 && <Destaques titulo={jogando.length > 0 ? 'Jogando agora' : 'Jogado por último'} itens={destaque} abrir={setAberto} />}
+          {destaque.length > 0 && <Destaques titulo={jogando.length > 0 ? `Jogando agora · ${jogando.length}` : 'Jogado por último'} itens={destaque} abrir={setAberto} />}
+          {continuos.length > 0 && <Continuos itens={continuos} abrir={setAberto} />}
           <section className="jogos__secao">
             <div className="listas__topo">
               <h2>Minhas listas</h2>
               <button type="button" onClick={() => setEditandoLista('nova')}><Plus size={16} aria-hidden /> Nova lista</button>
             </div>
             <div className="capas">
-              <Capa titulo="Biblioteca" detalhe={quantos(visiveis.length)} imagem={capaDe(visiveis)} icone={<Library size={28} aria-hidden />} aoAbrir={() => ir({ todos: '1' })} />
-              <Capa titulo="Backlog" detalhe={quantos(visiveis.filter((i) => i.estado === 'backlog').length)} imagem={capaDe(visiveis.filter((i) => i.estado === 'backlog'))}
+              <Capa titulo="Biblioteca" detalhe={quantos(visiveis.length)} montagem={montagemDe(visiveis)} icone={<Library size={28} aria-hidden />} aoAbrir={() => ir({ todos: '1' })} />
+              <Capa titulo="Backlog" detalhe={quantos(visiveis.filter((i) => i.estado === 'backlog').length)} montagem={montagemDe(visiveis.filter((i) => i.estado === 'backlog'))}
                 icone={<Dices size={28} aria-hidden />} aoAbrir={() => ir({ backlog: '1' })} />
               {listas.map((l) => {
                 const nela = visiveis.filter((i) => i.listas?.includes(l.id));
-                return <Capa key={l.id} titulo={l.dados.nome} detalhe={quantos(nela.length)} imagem={capaDe(nela)} icone={<ListPlus size={28} aria-hidden />} aoAbrir={() => ir({ lista: l.id })} />;
+                return <Capa key={l.id} titulo={l.dados.nome} detalhe={quantos(nela.length)} montagem={montagemDe(nela)} icone={<ListPlus size={28} aria-hidden />} aoAbrir={() => ir({ lista: l.id })} />;
               })}
             </div>
           </section>
@@ -385,6 +400,7 @@ export function Jogos({ voltar }: { voltar: () => void }) {
           {id && <button type="button" className="jogos__link" onClick={() => void desconectarSteam().then(() => setDados(null))}>Desconectar a Steam</button>}
         </>
       )}
+      </div>
 
       {editandoLista && (
         <EditorLista itens={visiveis} backlog={editandoLista === 'backlog'}

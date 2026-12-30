@@ -144,6 +144,17 @@ export async function atender(pedido: Request): Promise<Response> {
       return responder({ jogos: itens.filter((i) => i.type === 'app').map((i) => ({ appid: i.id, nome: i.name, imagem: i.tiny_image })) });
     }
 
+    // Notícias oficiais dos jogos: a lista é pública, mas o navegador não pode pedi-la direto.
+    if (corpo.acao === 'noticias') {
+      const appids = (Array.isArray(corpo.appids) ? corpo.appids : []).map(Number).filter((a: number) => Number.isInteger(a) && a > 0).slice(0, 8);
+      const listas = await Promise.all(appids.map(async (appid: number) => {
+        const resposta = await fetch(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appid}&count=2&maxlength=1&feeds=steam_community_announcements`);
+        const d = await resposta.json().catch(() => null);
+        return (d?.appnews?.newsitems ?? []).map((n: { title: string; url: string; date: number }) => ({ appid, titulo: n.title, link: n.url, data: n.date }));
+      }));
+      return responder({ noticias: listas.flat().sort((a, b) => b.data - a.data) });
+    }
+
     // Ficha pública da loja: não usa a chave.
     if (corpo.acao === 'loja') {
       const appid = Number(corpo.appid);
@@ -161,6 +172,7 @@ export async function atender(pedido: Request): Promise<Response> {
         publicadora: d.publishers?.join(', '),
         lancamento: d.release_date?.date,
         metacritic: d.metacritic?.score,
+        imagens: (d.screenshots ?? []).slice(0, 8).map((s: { path_full: string }) => s.path_full),
       });
     }
 
@@ -221,6 +233,29 @@ export async function atender(pedido: Request): Promise<Response> {
         if (lidas.length < 10) break;
       }
       return responder({ resenhas });
+    }
+
+    // O que aconteceu dentro de um ano: as horas vêm da retrospectiva da Steam (se ela entregar)
+    // e as conquistas, das datas em que foram desbloqueadas.
+    if (corpo.acao === 'doAno') {
+      const ano = Number(corpo.ano);
+      if (!Number.isInteger(ano) || ano < 2003 || ano > 2100) return responder({ erro: 'Ano inválido.' }, 400);
+      const appids = (Array.isArray(corpo.appids) ? corpo.appids : []).map(Number).filter((a: number) => Number.isInteger(a) && a > 0).slice(0, 40);
+      const [revista, contas] = await Promise.all([
+        steam('ISaleFeatureService/GetUserYearInReview/v1', { steamid, year: String(ano) }),
+        Promise.all(appids.map(async (appid: number) => {
+          const d = await steam('ISteamUserStats/GetPlayerAchievements/v1', { steamid, appid: String(appid) });
+          const lista: { achieved: number; unlocktime: number }[] = d.playerstats?.achievements ?? [];
+          // Hora de Brasília, para a virada do ano cair no dia certo.
+          const n = lista.filter((c) => c.achieved && new Date((c.unlocktime - 3 * 3600) * 1000).getUTCFullYear() === ano).length;
+          return [appid, n] as const;
+        })),
+      ]);
+      const jogos: { appid: number; stats?: { total_playtime_seconds?: number } }[] = revista.response?.stats?.playtime_stats?.games ?? [];
+      return responder({
+        minutos: Object.fromEntries(jogos.flatMap((j) => (j.stats?.total_playtime_seconds ? [[j.appid, Math.round(j.stats.total_playtime_seconds / 60)]] : []))),
+        conquistas: Object.fromEntries(contas.filter(([, n]) => n > 0)),
+      });
     }
 
     if (corpo.acao === 'conquistas') {

@@ -1,0 +1,9 @@
+.troca-espaco { display: flex; flex-shrink: 0; overflow-x: auto; grid-column: 1 / -1; gap: 2px; margin-bottom: var(--espaco-1); padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--cor-texto) 8%, transparent); }
+.troca-espaco button { flex: 1; min-width: 0; padding: 0.3rem 0.25rem; border: 0; border-radius: 999px; background: none; color: var(--cor-texto-suave); font: inherit; font-size: var(--texto-p); font-weight: 700; cursor: pointer; }
+.troca-espaco button[aria-pressed='true'] { background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+
+@media (min-width: 52rem) {
+  .troca-espaco { margin-bottom: var(--espaco-3); }
+  .troca-espaco button:not([aria-pressed='true']) { color: var(--texto-lateral, var(--cor-texto-suave)); }
+}
+

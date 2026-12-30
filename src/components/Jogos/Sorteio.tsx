@@ -1,5 +1,5 @@
 import { Dices, Shuffle, User, Users, UsersRound } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { aoMarcar, DURACOES, filtrar, type Item, type Modo } from '../../data/jogosModelo';
 import { Botao } from '../Botao/Botao';
 import { CapaJogo } from './CapaJogo';
@@ -18,11 +18,11 @@ const MODOS = [
 
 /** Quantas capas passam na roleta, e em qual delas ela para. */
 const VOLTAS = 30;
-const PARADA = 26;
+export const PARADA = 26;
 
-const sortearUm = (lista: Item[]) => lista[Math.floor(Math.random() * lista.length)];
+export const sortearUm = <T,>(lista: T[]) => lista[Math.floor(Math.random() * lista.length)];
 
-function embaralhar(lista: Item[]): Item[] {
+function embaralhar<T>(lista: T[]): T[] {
   const nova = [...lista];
   for (let i = nova.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -31,8 +31,8 @@ function embaralhar(lista: Item[]): Item[] {
   return nova;
 }
 
-/** Os jogos do filtro em fila, todos uma vez antes de qualquer um voltar, parando no que saiu. */
-function montarRoleta(candidatos: Item[], sai: Item): Item[] {
+/** Os candidatos em fila, todos uma vez antes de qualquer um voltar, parando no que saiu. */
+export function montarRoleta<T>(candidatos: T[], sai: T): T[] {
   const ordem = embaralhar(candidatos);
   const onde = ordem.indexOf(sai) - PARADA;
   const total = ordem.length;
@@ -42,7 +42,7 @@ function montarRoleta(candidatos: Item[], sai: Item): Item[] {
 const CORES = ['#f4c55c', '#e2725b', '#7fb685', '#6fa8dc', '#c38bd9', '#fff3d6'];
 
 /** Uma explosão de papel picado saindo do meio da capa. */
-function Confete() {
+export function Confete() {
   return (
     <span className="confete" aria-hidden>
       {Array.from({ length: 48 }, (_, n) => {
@@ -62,7 +62,7 @@ function Confete() {
 }
 
 /** Fileiras de capas do backlog passando, cada uma para um lado. */
-function Montagem({ itens }: { itens: Item[] }) {
+export function Montagem<T>({ itens, capa }: { itens: T[]; capa: (item: T, chave: number) => ReactNode }) {
   return (
     <div className="montagem" aria-hidden>
       <div className="montagem__palco">
@@ -73,7 +73,7 @@ function Montagem({ itens }: { itens: Item[] }) {
           return (
             <div key={fileira} style={{ animationDuration: `${volta.length * 9}s` }}>
               {/* Duas voltas seguidas, para emendar sem pulo. */}
-              {[...volta, ...volta].map((i, n) => <CapaJogo key={n} item={i} />)}
+              {[...volta, ...volta].map(capa)}
             </div>
           );
         })}
@@ -110,7 +110,7 @@ export function Sorteio({ itens, abrir, aoFechar }: { itens: Item[]; abrir: (id:
   return (
     <Janela titulo={!escolhido ? 'O que vamos jogar?' : girando ? 'Sorteando…' : 'Jogo escolhido'} aoFechar={aoFechar}
       estilo={{ ...variaveisDaJanela(estilo), '--janela-largura': '32rem' } as CSSProperties}
-      topo={!escolhido && estilo.arte !== 'sem' ? <Montagem itens={itens} /> : undefined}>
+      topo={!escolhido && estilo.arte !== 'sem' ? <Montagem itens={itens} capa={(i, n) => <CapaJogo key={n} item={i} />} /> : undefined}>
       {!escolhido ? (
         <div className="sorteio">
           <h3>Com quem?</h3>

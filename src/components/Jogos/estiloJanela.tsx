@@ -1,3 +1,4 @@
+import { SeletorCor } from '../SeletorCor/SeletorCor';
 import type { CSSProperties, ReactNode } from 'react';
 import { obter, salvar } from '../../data/armazem';
 
@@ -15,7 +16,7 @@ export interface EstiloJanela {
   cor?: string;
 }
 
-const PADRAO: EstiloJanela = { largura: 46, transparencia: 28, desfoque: 28, cantos: 1.5, arte: 'grande' };
+const PADRAO: EstiloJanela = { largura: 62, transparencia: 28, desfoque: 28, cantos: 1.5, arte: 'grande' };
 
 export const lerEstilo = (): EstiloJanela => ({ ...PADRAO, ...obter<Partial<EstiloJanela>>('config', 'janela-jogo') });
 
@@ -74,9 +75,7 @@ export function EditorJanela({ estilo, capa }: { estilo: EstiloJanela; capa: Rea
           {CORES.map((cor) => (
             <button key={cor} type="button" style={{ background: cor }} aria-label={`Cor ${cor}`} aria-pressed={estilo.cor === cor} onClick={() => mudar({ cor })} />
           ))}
-          <label className="editor__outra" title="Escolher outra cor">
-            <input type="color" aria-label="Escolher outra cor" value={estilo.cor ?? CORES[0]} onChange={(e) => mudar({ cor: e.target.value })} />
-          </label>
+          <SeletorCor rotulo="Escolher outra cor" valor={estilo.cor ?? CORES[0]} aoMudar={(cor) => mudar({ cor })} />
         </div>
       </section>
 

@@ -1,0 +1,46 @@
+.rosto { display: inline-grid; flex: none; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border-radius: 50%; background: var(--cor-destaque); color: var(--cor-sobre-destaque); font-size: var(--texto-p); font-weight: 700; }
+/* Com o nome repetido: o rosto aparece dentro de cartões que esticam toda imagem. */
+.rosto.rosto img { position: static; z-index: auto; width: 100%; height: 100%; object-fit: cover; }
+.rostos { display: flex; }
+.rostos .rosto { border: 2px solid #fff; }
+.rostos .rosto + .rosto { margin-left: -0.5rem; }
+.com-quem { display: flex; flex-direction: column; gap: var(--espaco-3); text-align: left; }
+.pessoas__nova { display: flex; gap: var(--espaco-2); }
+.pessoas__nova input { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 var(--espaco-4); border: 1px solid var(--cor-contorno); border-radius: 99px; background: color-mix(in srgb, var(--cor-texto) 6%, transparent); color: inherit; font: inherit; }
+:root .pessoas__nova button { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: var(--cor-destaque); color: var(--cor-sobre-destaque); cursor: pointer; }
+.com-quem__recap { display: flex; flex-direction: column; gap: var(--espaco-3); margin: 0; padding: 0; list-style: none; }
+.com-quem__recap li { display: flex; align-items: center; gap: var(--espaco-3); }
+.com-quem__recap strong { flex: 1; text-align: left; }
+/* Quem estava junto: no canto de cima do cartão. */
+.junto { position: absolute; z-index: 1; top: var(--espaco-3); right: var(--espaco-3); }
+/* O quadro de "com quem" embaixo do episódio. */
+.junto__painel { display: flex; flex-direction: column; gap: var(--espaco-3); margin-top: var(--espaco-2); padding: var(--espaco-4); border-radius: var(--raio-p); background: var(--cor-cartao); }
+.junto__vezes { display: flex; gap: 4px; padding: 4px; overflow-x: auto; border-radius: 99px; background: color-mix(in srgb, var(--cor-texto) 8%, transparent); }
+:root .junto__vezes button { flex: 1; min-height: 2.25rem; padding: 0 0.8rem; border: 0; border-radius: 99px; background: none; color: var(--cor-texto-suave); font: inherit; font-size: var(--texto-p); white-space: nowrap; cursor: pointer; }
+:root .junto__vezes button[aria-pressed='true'] { background: var(--cor-destaque); color: var(--cor-sobre-destaque); font-weight: 600; }
+:root .junto__todos { min-height: 2.5rem; border: 1px solid var(--cor-contorno); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; }
+
+/* Rostos lado a lado, que se arrastam: a lista não cresce para baixo. */
+.carrossel.faces { gap: var(--espaco-2); scroll-snap-type: none; }
+.carrossel.faces > li { flex: 0 0 4.5rem; }
+:root .faces button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 100%; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; user-select: none; }
+.faces .rosto { width: 3.25rem; height: 3.25rem; border: 2px solid transparent; font-size: 1.2rem; transition: border-color 0.2s; }
+.faces button[aria-pressed='true'] .rosto { border-color: var(--cor-destaque); box-shadow: 0 0 0 2px var(--cor-destaque); }
+.faces .rosto--mais { border: 2px dashed var(--cor-contorno); background: none; color: inherit; }
+.faces i { position: absolute; top: 2.3rem; right: 0.45rem; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+.faces small { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; font-size: 0.75rem; }
+.com-quem__grupos { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+:root .com-quem__grupos button { display: inline-flex; flex: none; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.9rem; border: 1px solid var(--cor-contorno); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; }
+:root .com-quem__grupos button[aria-pressed='true'] { border-color: var(--cor-destaque); background: var(--cor-destaque-suave); }
+.com-quem__grupos .rosto { width: 1.75rem; height: 1.75rem; }
+.pessoas__titulo { margin: 0; font-size: var(--texto-p); color: var(--cor-texto-suave); }
+.pessoas__painel { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+.pessoas__painel--grupo { flex-direction: column; align-items: stretch; }
+.pessoas__dica { margin: 0; color: var(--cor-texto-suave); font-size: var(--texto-p); }
+:root .pessoas__acao { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--cor-contorno); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; }
+.pessoas__acao input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* Selinho no canto de baixo da capa. */
+.selo-com { position: absolute; right: 0.4rem; bottom: 0.4rem; z-index: 1; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 50%; background: rgb(0 0 0 / 0.6); color: #fff; backdrop-filter: blur(6px); }
+.series__capa, .jogo__capa { position: relative; }
+:root .pessoas__acao:disabled { opacity: 0.35; cursor: default; }

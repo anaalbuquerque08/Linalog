@@ -43,7 +43,7 @@
   width: 0.9em;
   height: 0.9em;
   margin-right: 0.4em;
-  background: #6f8f4a;
+  background: var(--cor-icones, #6f8f4a);
   mask: var(--folha) center / contain no-repeat;
   vertical-align: -0.08em;
 }

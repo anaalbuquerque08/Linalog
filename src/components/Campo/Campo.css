@@ -26,8 +26,5 @@
   accent-color: var(--cor-destaque);
 }
 
-.campo__entrada--color {
-  width: 4rem;
-  padding: var(--espaco-1);
-  cursor: pointer;
-}
+/* Cor: o nome de um lado e uma bolinha do outro. */
+.campo--cor { flex-direction: row; align-items: center; justify-content: space-between; min-height: var(--toque-minimo); }

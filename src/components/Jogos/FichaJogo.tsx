@@ -9,7 +9,10 @@ import { ArteTopo, chaveDoBanner } from './ArteTopo';
 import { CapaJogo, chaveDaCapa } from './CapaJogo';
 import { EditorJanela, lerEstilo, variaveisDaJanela } from './estiloJanela';
 import { Janela } from './Janela';
+import '../Series/Series.css';
 import { PLATAFORMAS } from './NovoJogo';
+import { ComQuem, Rostos } from '../Pessoas/Pessoas';
+import { CampoData } from '../CampoData/CampoData';
 
 export const horas = (minutos: number) => (minutos < 60 ? `${minutos} min` : `${Math.round(minutos / 60).toLocaleString('pt-BR')} h`);
 const data = (segundos: number) => new Date(segundos * 1000).toLocaleDateString('pt-BR');
@@ -89,20 +92,24 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
       titulo={item.nome}
       aoFechar={aoFechar}
       estilo={variaveisDaJanela(estilo)}
-      topo={<ArteTopo key={item.id} id={item.id} appid={item.appid} arte={estilo.arte} />}
-      acao={
-        <>
-        <button type="button" aria-pressed={editando} aria-label="Personalizar esta janela" title="Personalizar esta janela" onClick={() => setEditando((v) => !v)}>
-          <Pencil size={16} aria-hidden />
-        </button>
-        <button type="button" className="ficha__coracao" aria-pressed={Boolean(item.favorito)} aria-label="Favorito"
-          title={item.favorito ? 'Tirar dos favoritos' : 'Favoritar'} onClick={() => marcar(item.id, { favorito: !item.favorito })}>
-          <Heart size={18} fill={item.favorito ? 'currentColor' : 'none'} aria-hidden />
-        </button>
-        </>
-      }
     >
-      <div className="ficha__dados">
+      <div className="ficha__dados jogo-ficha">
+        <div className={`serie__capa jogo-capa jogo-capa--${estilo.arte}`}>
+          <ArteTopo key={item.id} id={item.id} appid={item.appid} arte={estilo.arte} />
+          <span className="serie__poster jogo-capa__poster"><CapaJogo item={item} /></span>
+          <div className="serie__titulo">
+            <strong>{item.nome}</strong>
+            {resumo && <small>{resumo}</small>}
+            <Rostos ids={item.com ?? []} />
+          </div>
+          <button type="button" className="serie__coracao jogo-capa__editar" aria-pressed={editando} aria-label="Personalizar esta janela" title="Personalizar esta janela" onClick={() => setEditando((v) => !v)}>
+            <Pencil size={18} aria-hidden />
+          </button>
+          <button type="button" className="serie__coracao" aria-pressed={Boolean(item.favorito)} aria-label="Favorito"
+            title={item.favorito ? 'Tirar dos favoritos' : 'Favoritar'} onClick={() => marcar(item.id, { favorito: !item.favorito })}>
+            <Heart size={20} fill={item.favorito ? 'currentColor' : 'none'} aria-hidden />
+          </button>
+        </div>
         {editando && (
           <EditorJanela estilo={estilo} capa={
             <div className="ficha__imagens">
@@ -121,9 +128,6 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
             </div>
           } />
         )}
-        {resumo && <p className="ficha__resumo">{resumo}</p>}
-
-
         {numeros.length > 0 && (
           <div className="ficha__numeros">
             {numeros.map(([valor, rotulo]) => (
@@ -135,6 +139,13 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
           </div>
         )}
 
+        <div className="ficha__tipo" role="group" aria-label="Tipo de jogo">
+          <button type="button" aria-pressed={!item.continuo} onClick={() => marcar(item.id, { continuo: false })}>Tem final</button>
+          <button type="button" aria-pressed={Boolean(item.continuo)} onClick={() => marcar(item.id, { continuo: true })}>Ongoing</button>
+        </div>
+
+        <div className="jogo-ficha__colunas">
+        <div className="jogo-ficha__coluna">
         <section className="ficha__bloco">
           <h3>O que você fez nesse jogo?</h3>
           <div className="ficha__situacoes">
@@ -151,8 +162,8 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
             <div className="ficha__campos">
               {datas.map(([campo, rotulo]) => (
                 <label key={campo}>{rotulo}
-                  <input type="date" value={item[campo] ?? ''}
-                    onChange={(e) => marcar(item.id, { [campo]: e.target.value || undefined, ...(campo !== 'inicio' && { mes: undefined }) })} />
+                  <CampoData value={item[campo] ?? ''}
+                    onChange={(d) => marcar(item.id, { [campo]: d || undefined, ...(campo !== 'inicio' && { mes: undefined }) })} />
                 </label>
               ))}
               <label>{item.estado === 'backlog' ? 'Onde vou jogar' : 'Onde joguei'}
@@ -166,6 +177,13 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
           )}
         </section>
 
+        <section className="ficha__bloco">
+          <h3>Joguei com</h3>
+          <ComQuem marcadas={item.com ?? []} mudar={(com) => marcar(item.id, { com })} />
+        </section>
+
+        </div>
+        <div className="jogo-ficha__coluna">
         <section className="ficha__bloco">
           <h3>O que você achou?</h3>
           <div className="ficha__estrelas" role="group" aria-label="Minha nota">
@@ -184,6 +202,9 @@ export function FichaJogo({ item, aoFechar }: { item: Item; aoFechar: () => void
           <textarea rows={4} maxLength={5000} aria-label="Minha resenha" placeholder="Minha resenha…" defaultValue={item.comentario ?? ''}
             onChange={(e) => marcar(item.id, { comentario: e.target.value, comentarioEm: Date.now() })} />
         </section>
+
+        </div>
+        </div>
 
         <details className="ficha__mais">
           <summary>Listas e opções</summary>

@@ -1,0 +1,46 @@
+/** O clique do app: um som curto e, no botão, um anel na cor de destaque. */
+const CHAVE = 'linalog-som';
+export const somLigado = () => localStorage.getItem(CHAVE) !== 'nao';
+/** Vale para este aparelho: som depende de onde a pessoa está. */
+export const ligarSom = (ligado: boolean) => localStorage.setItem(CHAVE, ligado ? 'sim' : 'nao');
+
+let audio: AudioContext | undefined;
+
+/** Um "tup" macio, feito na hora: uma nota grave que cai depressa, como um toque no veludo. */
+export function tocarClique(): void {
+  if (!somLigado() || typeof AudioContext === 'undefined') return;
+  audio ??= new AudioContext();
+  if (audio.state === 'suspended') void audio.resume();
+  const agora = audio.currentTime;
+  const onda = audio.createOscillator();
+  const ganho = audio.createGain();
+  onda.type = 'sine';
+  onda.frequency.setValueAtTime(320, agora);
+  onda.frequency.exponentialRampToValueAtTime(130, agora + 0.05);
+  // Sobe em 3 ms para não estalar.
+  ganho.gain.setValueAtTime(0.0001, agora);
+  ganho.gain.exponentialRampToValueAtTime(0.11, agora + 0.003);
+  ganho.gain.exponentialRampToValueAtTime(0.0001, agora + 0.06);
+  onda.connect(ganho).connect(audio.destination);
+  onda.start(agora);
+  onda.stop(agora + 0.07);
+}
+
+export function ligarToque(): void {
+  const parado = matchMedia('(prefers-reduced-motion: reduce)');
+  addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const botao = e.target.closest<HTMLElement>('button:not(:disabled), a.botao, summary');
+    if (!botao) return;
+    tocarClique();
+    if (parado.matches || !botao.animate) return;
+    // composite "add" soma o anel à sombra que o botão já tem, sem apagá-la.
+    botao.animate(
+      [
+        { boxShadow: '0 0 0 0 color-mix(in srgb, var(--cor-destaque) 75%, transparent)', filter: 'brightness(1.2)' },
+        { boxShadow: '0 0 0 12px transparent', filter: 'brightness(1)' },
+      ],
+      { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', composite: 'add' },
+    );
+  }, true);
+}

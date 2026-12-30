@@ -30,6 +30,18 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}', 'assets/*.png'],
         // Só o alfabeto latino é necessário em português.
         globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '**/*math*', '**/*symbols*'],
+        // Capas e fotos vistas uma vez ficam no aparelho e abrem na hora.
+        runtimeCaching: [{
+          urlPattern: /^https:\/\/image\.tmdb\.org\//,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'imagens-tmdb',
+            // Com CORS a resposta não é "opaca", que ocuparia muito mais espaço no aparelho.
+            fetchOptions: { mode: 'cors', credentials: 'omit' },
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 600, maxAgeSeconds: 30 * 24 * 3600, purgeOnQuotaError: true },
+          },
+        }],
       },
     }),
   ],

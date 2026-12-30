@@ -1,5 +1,7 @@
 import { Eye, EyeOff, GripVertical, Heart, ListMusic, Play } from 'lucide-react';
 import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import '../Arrumar/Arrumar.css';
+import { Aviso } from '../Aviso/Aviso';
 import { obter, salvar } from '../../data/armazem';
 import { faixasDaPlaylist, minhasPlaylists, musicasCurtidas, tocar, type Playlist, type Tocavel } from '../../data/spotify';
 import { useVersaoDados } from '../../data/useDados';
@@ -25,7 +27,7 @@ function usePlaylists(versao = versaoGuardada) {
         versaoGuardada = versao;
         if (vale) setListas(l);
       },
-      () => vale && setErro('Não consegui buscar as playlists agora.'),
+      (e: Error) => vale && setErro(`Não consegui buscar as playlists. ${e.message}`),
     );
     return () => void (vale = false);
   }, [versao]);
@@ -157,7 +159,7 @@ export function MinhasPlaylists({ versao, abrir }: { versao: number; abrir: (id:
         <h2>Minhas playlists</h2>
         {todas.length > 0 && <Botao variante="suave" onClick={() => setOrganizando((o) => !o)}>{organizando ? 'Pronto' : 'Organizar'}</Botao>}
       </div>
-      {erro && <p role="alert">{erro}</p>}
+      <Aviso texto={erro} />
       {!listas && !erro && <p className="musicas__nota">Carregando…</p>}
       {organizando ? (
         <Organizar visiveis={visiveis} ocultas={ocultas} guardar={(ordem, escondidas) => void salvar('config', 'playlists', { ordem, ocultas: escondidas })} />
@@ -225,7 +227,7 @@ export function UmaPlaylist({ id }: { id: string }) {
           <Botao onClick={() => mandar()} disabled={curtidas && !faixas?.length}><Play size={16} fill="currentColor" aria-hidden /> {curtidas ? 'Tocar curtidas' : 'Tocar playlist'}</Botao>
         </div>
       </div>
-      {aviso && <p className="musicas__nota" role="alert">{aviso}</p>}
+      <Aviso texto={aviso} />
       {!faixas ? <p className="musicas__nota">Carregando…</p> : <Faixas itens={faixas} aoTocar={mandar} />}
       {mais && <Botao variante="suave" onClick={() => void carregar(faixas!.length)}>Mostrar mais</Botao>}
     </section>

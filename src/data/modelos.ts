@@ -20,19 +20,21 @@ export type ColecaoLista = 'cartoes' | 'areas' | 'habitos';
 export const lerPerfil = () => obter<Perfil>('config', 'perfil');
 
 export const listarItens = (colecao: ColecaoLista) =>
-  listar<Item>(colecao)
+  listar<Item & { oculto?: boolean }>(colecao)
+    .filter((r) => !r.dados.oculto)
     .sort((a, b) => a.dados.ordem - b.dados.ordem)
     .map((r) => ({ id: r.id, nome: r.dados.nome }));
 
 /** Deixa a coleção igual à lista dada, gravando só o que mudou. */
 export async function salvarItens(colecao: ColecaoLista, itens: { id: string; nome: string }[]) {
-  const antes = new Map(listar<Item>(colecao).map((r) => [r.id, r.dados]));
+  // Os escondidos nas Finanças não aparecem na lista, então não podem ser apagados por ela.
+  const antes = new Map(listar<Item & { oculto?: boolean }>(colecao).filter((r) => !r.dados.oculto).map((r) => [r.id, r.dados]));
   const gravacoes = itens.map((item, ordem) => {
     const atual = antes.get(item.id);
     antes.delete(item.id);
     return atual?.nome === item.nome && atual.ordem === ordem
       ? undefined
-      : salvar(colecao, item.id, { nome: item.nome, ordem });
+      : salvar(colecao, item.id, { ...atual, nome: item.nome, ordem });
   });
   await Promise.all([...gravacoes, ...[...antes.keys()].map((id) => apagar(colecao, id))]);
 }

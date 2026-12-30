@@ -1,0 +1,359 @@
+// Livros: o modelo, as contas e a leitura do arquivo exportado do Skoob (CSV no formato do Goodreads).
+
+export const SITUACOES_LIVRO = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lidos', relendo: 'Relendo', abandonado: 'Abandonados', nenhum: 'Sem marcar' } as const;
+export type SituacaoLivro = keyof typeof SITUACOES_LIVRO;
+
+export const FORMATOS = ['Físico', 'Kindle', 'E-book', 'PDF', 'Online', 'Audiobook', 'Emprestado'] as const;
+export const HUMORES = ['😍', '😄', '🙂', '😐', '🤯', '😢', '😡', '😴'] as const;
+
+/** Um "onde estou" no meio da leitura; a resenha é outra coisa. */
+export interface Atualizacao {
+  id: string;
+  /** 'AAAA-MM-DD' */
+  data: string;
+  pagina?: number;
+  porcento: number;
+  humor?: string;
+  texto?: string;
+}
+
+export const ORIGENS = ['Comprei', 'Ganhei de presente', 'Achei'] as const;
+
+export interface Livro {
+  titulo: string;
+  autor?: string;
+  isbn?: string;
+  /** Endereço da internet ou imagem enviada (data:). */
+  capa?: string;
+  editora?: string;
+  ano?: string;
+  paginas?: number;
+  paginaAtual?: number;
+  /** 'AAAA-MM-DD' em que parou na página atual. */
+  paradoEm?: string;
+  atualizacoes?: Atualizacao[];
+  /** Preenchido quando a pessoa anotou onde parou em % (e não em página). */
+  porcento?: number;
+  /** Para quem está emprestado (id de uma pessoa; vazio enquanto não escolheu) e desde quando. */
+  emprestimo?: { para: string; desde?: string };
+  generos?: string[];
+  /** Quer comprar; está na meta de leitura. */
+  desejado?: boolean;
+  meta?: string;
+  /** Como o livro chegou: ver ORIGENS. Se foi presente, de quem (id de uma pessoa). */
+  origem?: string;
+  presenteDe?: string;
+  /** Lugar na ordem arrumada à mão. */
+  ordem?: number;
+  /** Etiquetas criadas pela própria pessoa. */
+  tags?: string[];
+  /** Como tem ou leu: ver FORMATOS. */
+  formatos?: string[];
+  /** Prateleira da estante de casa e o lugar nela. */
+  estante?: string;
+  posicao?: number;
+  situacao: SituacaoLivro;
+  /** Uma por vez que terminou: 'AAAA-MM-DD' ou '' sem data. */
+  lidas: string[];
+  nota?: number;
+  resenha?: string;
+  /** 'AAAA-MM-DD' em que a resenha foi escrita. */
+  resenhaEm?: string;
+  inicioEm?: string;
+  sinopse?: string;
+  favorito?: boolean;
+  /** Tem o livro em casa. */
+  tenho?: boolean;
+  criada: string;
+  mexida: number;
+}
+
+/** Linhas e campos de um CSV, com aspas, quebras de linha dentro do campo e "," ou ";". */
+export function lerCsv(texto: string): string[][] {
+  const limpo = texto.replace(/^\uFEFF/, '');
+  const cabeca = limpo.slice(0, limpo.indexOf('\n') + 1 || limpo.length);
+  const separador = cabeca.split(';').length > cabeca.split(',').length ? ';' : ',';
+  const linhas: string[][] = [];
+  let linha: string[] = [];
+  let campo = '';
+  let aspas = false;
+  for (let i = 0; i < limpo.length; i++) {
+    const c = limpo[i];
+    if (aspas) {
+      if (c !== '"') campo += c;
+      else if (limpo[i + 1] === '"') { campo += '"'; i++; }
+      else aspas = false;
+    } else if (c === '"') aspas = true;
+    else if (c === separador) { linha.push(campo); campo = ''; }
+    else if (c === '\n') { linha.push(campo); linhas.push(linha); linha = []; campo = ''; }
+    else if (c !== '\r') campo += c;
+  }
+  if (campo || linha.length) linhas.push([...linha, campo]);
+  return linhas.filter((l) => l.some((v) => v.trim()));
+}
+
+const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+const COLUNAS = {
+  titulo: ['title', 'titulo'],
+  autor: ['author', 'autor'],
+  isbn: ['isbn13', 'isbn'],
+  nota: ['my rating', 'nota', 'avaliacao', 'minha nota'],
+  editora: ['publisher', 'editora'],
+  paginas: ['number of pages', 'paginas'],
+  ano: ['original publication year', 'year published', 'ano'],
+  lidoEm: ['date read', 'data de leitura', 'lido em'],
+  entrou: ['date added', 'adicionado em'],
+  estante: ['exclusive shelf', 'status', 'situacao', 'estante'],
+  estantes: ['bookshelves', 'estantes'],
+  resenha: ['my review', 'resenha', 'minha resenha'],
+};
+
+function situacaoDe(estante: string, outras: string, temData: boolean): SituacaoLivro {
+  const e = simples(estante || (/abandon/.test(outras) ? 'abandonado' : /desejad/.test(outras) ? 'quero' : ''));
+  if (/abandon|did-not-finish|dnf/.test(e)) return 'abandonado';
+  if (/relendo|re-?reading/.test(e)) return 'relendo';
+  if (/current|^lendo|reading$/.test(e)) return 'lendo';
+  if (/to-read|quero|vou ler|desejado/.test(e)) return 'quero';
+  if (/^read$|^lido/.test(e)) return 'lido';
+  return temData ? 'lido' : 'nenhum';
+}
+
+/** 'AAAA/MM/DD' ou 'DD/MM/AAAA' → 'AAAA-MM-DD'. */
+function dataDe(t: string): string {
+  const iso = /(\d{4})[/-](\d{1,2})[/-](\d{1,2})/.exec(t);
+  const br = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t);
+  const [ano, mes, dia] = iso ? [iso[1], iso[2], iso[3]] : br ? [br[3], br[2], br[1]] : [];
+  return ano ? `${ano}-${mes!.padStart(2, '0')}-${dia!.padStart(2, '0')}` : '';
+}
+
+export function livrosDoCsv(texto: string, hoje: string): Livro[] {
+  const [cabeca, ...linhas] = lerCsv(texto);
+  const nomes = (cabeca ?? []).map(simples);
+  const onde = (campo: keyof typeof COLUNAS) => COLUNAS[campo].map((n) => nomes.indexOf(n)).filter((i) => i >= 0);
+  if (!onde('titulo').length) throw new Error('Não achei a coluna de título. O arquivo precisa ser o CSV exportado.');
+
+  return linhas.flatMap((l) => {
+    // A primeira coluna preenchida entre as possíveis.
+    const ler = (campo: keyof typeof COLUNAS) => onde(campo).map((i) => (l[i] ?? '').trim()).find(Boolean) ?? '';
+    // A extensão deixa alguns sinais como "\u0026" escritos no texto.
+    const titulo = ler('titulo').replace(/\\u([0-9a-f]{4})/gi, (_, c) => String.fromCharCode(parseInt(c, 16)));
+    if (!titulo) return [];
+    const lidoEm = dataDe(ler('lidoEm'));
+    const outras = simples(ler('estantes'));
+    const situacao = situacaoDe(ler('estante'), outras, Boolean(lidoEm));
+    const isbn = onde('isbn').map((i) => (l[i] ?? '').replace(/[^0-9Xx]/g, '')).find((n) => n.length === 10 || n.length === 13);
+    let resenha = ler('resenha').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
+    let nota = Number(ler('nota').replace(',', '.'));
+    // A meia estrela vem escrita no lugar da resenha.
+    const meia = /Nota original no Skoob:\s*([\d,.]+)\s*\/\s*5\.?/i.exec(resenha);
+    if (meia) {
+      nota = Number(meia[1]!.replace(',', '.'));
+      resenha = resenha.replace(meia[0], '').trim();
+    }
+    // Livro não lido vem com 3 estrelas por padrão: não é uma nota de verdade.
+    if (situacao !== 'lido' && nota === 3) nota = 0;
+    const livro: Livro = {
+      titulo, situacao,
+      lidas: situacao === 'lido' ? [lidoEm] : [],
+      criada: dataDe(ler('entrou')) || hoje,
+      mexida: 0,
+      ...(ler('autor') && { autor: ler('autor') }),
+      ...(isbn && { isbn }),
+      ...(ler('editora') && { editora: ler('editora') }),
+      ...(ler('ano') && { ano: ler('ano') }),
+      ...(Number(ler('paginas')) > 0 && { paginas: Number(ler('paginas')) }),
+      ...(nota > 0 && { nota: Math.min(5, nota) }),
+      ...(resenha && { resenha }),
+      ...(/favorit/.test(outras) && { favorito: true }),
+      ...(/tenho/.test(outras) && { tenho: true }),
+      ...(/desejad/.test(outras) && { desejado: true }),
+    };
+    return [livro];
+  });
+}
+
+export const chaveDoLivro = (l: Pick<Livro, 'titulo' | 'autor'>) => `${simples(l.titulo)}|${simples(l.autor ?? '')}`;
+
+/** Junta o importado ao que já existe: nada escrito no app é trocado, só se completa o que falta. */
+export function juntarLivros(atuais: { id: string; dados: Livro }[], novos: Livro[]) {
+  const porIsbn = new Map(atuais.filter((a) => a.dados.isbn).map((a) => [a.dados.isbn!, a]));
+  const porNome = new Map(atuais.map((a) => [chaveDoLivro(a.dados), a]));
+  const criar: Livro[] = [];
+  const completar: { id: string; dados: Livro }[] = [];
+  for (const novo of novos) {
+    const doNome = porNome.get(chaveDoLivro(novo));
+    const achado = (novo.isbn ? porIsbn.get(novo.isbn) : undefined) ?? (doNome && (!novo.isbn || !doNome.dados.isbn) ? doNome : undefined);
+    if (!achado) {
+      criar.push(novo);
+      porNome.set(chaveDoLivro(novo), { id: '', dados: novo });
+      if (novo.isbn) porIsbn.set(novo.isbn, { id: '', dados: novo });
+      continue;
+    }
+    const junto = { ...novo, ...achado.dados, lidas: achado.dados.lidas.length ? achado.dados.lidas : novo.lidas };
+    if (achado.id && JSON.stringify(junto) !== JSON.stringify(achado.dados)) completar.push({ id: achado.id, dados: junto });
+  }
+  return { criar, completar };
+}
+
+/** A capa pelo ISBN, quando o livro não tem uma escolhida. */
+export const capaDoLivro = (l: Pick<Livro, 'capa' | 'isbn'>) => l.capa ?? (l.isbn ? `https://covers.openlibrary.org/b/isbn/${l.isbn}-M.jpg?default=false` : undefined);
+
+type Item = { dados: Livro };
+
+/** As contas de um ano: os livros (da maior nota para a menor), páginas, autores, meses e pontas. */
+export function recapDeLivros<T extends Item>(livros: T[], ano: string) {
+  const meses = Array<number>(12).fill(0);
+  const autores = new Map<string, number>();
+  const datados: { item: T; dia: string }[] = [];
+  let paginas = 0;
+  const doAno = livros.filter((m) => {
+    const datas = m.dados.lidas.filter((d) => d.startsWith(ano));
+    if (!datas.length) return false;
+    for (const d of datas) {
+      if (d.length >= 7) meses[Number(d.slice(5, 7)) - 1]!++;
+      if (d.length >= 10) datados.push({ item: m, dia: d });
+    }
+    paginas += datas.length * (m.dados.paginas ?? 0);
+    const autor = m.dados.autor?.split(',')[0]?.trim();
+    if (autor) autores.set(autor, (autores.get(autor) ?? 0) + 1);
+    return true;
+  }).sort((a, b) => (b.dados.nota ?? 0) - (a.dados.nota ?? 0) || Number(Boolean(b.dados.favorito)) - Number(Boolean(a.dados.favorito)));
+  datados.sort((a, b) => a.dia.localeCompare(b.dia));
+  return {
+    doAno, meses, paginas,
+    autores: [...autores].sort((a, b) => b[1] - a[1]),
+    primeiro: datados[0],
+    ultimo: datados.at(-1),
+  };
+}
+
+/** O que aparece na tela Hoje: o que está sendo lido e foi mexido por último; sem nenhum, o último terminado. */
+export function ultimaLeitura<T extends Item>(livros: T[]): T | undefined {
+  const lendo = livros.filter((m) => estaLendo(m.dados)).sort((a, b) => b.dados.mexida - a.dados.mexida);
+  const fim = (l: Livro) => [...l.lidas].sort().at(-1) ?? '';
+  return lendo[0] ?? livros.filter((m) => fim(m.dados)).sort((a, b) => fim(b.dados).localeCompare(fim(a.dados)))[0];
+}
+
+/** Quanto do livro já foi, de 0 a 100. */
+export function porcentoDe(l: Livro): number {
+  if (l.situacao === 'lido') return 100;
+  if (l.porcento !== undefined) return l.porcento;
+  if (l.paginas && l.paginaAtual) return Math.min(100, Math.round((l.paginaAtual / l.paginas) * 100));
+  return l.atualizacoes?.[0]?.porcento ?? 0;
+}
+
+/** Guarda as atualizações (mais nova primeiro) e põe o livro onde a mais nova diz. */
+export function comAtualizacoes(l: Livro, lista: Atualizacao[]): Partial<Livro> {
+  // No mesmo dia vale a que foi postada por último, que está antes na lista.
+  const atualizacoes = [...lista].sort((a, b) => b.data.localeCompare(a.data));
+  const ultima = atualizacoes[0];
+  if (!ultima) return { atualizacoes };
+  const pagina = ultima.pagina ?? (l.paginas ? Math.round((ultima.porcento / 100) * l.paginas) : undefined);
+  // Anotada em %, continua em %.
+  return { atualizacoes, paginaAtual: pagina, porcento: ultima.pagina === undefined ? ultima.porcento : undefined, paradoEm: ultima.data };
+}
+
+/** Os livros de uma prateleira, na ordem dela. Sem `id`: os da estante que ainda não têm lugar. */
+export function naPrateleira<T extends Item & { id: string }>(livros: T[], prateleiras: string[], id?: string): T[] {
+  return livros
+    .filter((m) => m.dados.tenho && (id ? m.dados.estante === id : !prateleiras.includes(m.dados.estante ?? '')))
+    .sort((a, b) => (a.dados.posicao ?? 1e9) - (b.dados.posicao ?? 1e9) || a.dados.titulo.localeCompare(b.dados.titulo, 'pt-BR'));
+}
+
+/** A nova ordem de uma prateleira ao soltar `movido` em cima de `alvo` (sem alvo: no fim). */
+export function moverNaEstante(ids: string[], movido: string, alvo?: string): string[] {
+  const de = ids.indexOf(movido);
+  const para = alvo ? ids.indexOf(alvo) : -1;
+  const nova = ids.filter((x) => x !== movido);
+  // Vindo de antes, entra depois do alvo; senão, antes.
+  nova.splice(para < 0 ? nova.length : de >= 0 && de < para ? nova.indexOf(alvo!) + 1 : nova.indexOf(alvo!), 0, movido);
+  return nova;
+}
+
+export const estaLendo = (l: Pick<Livro, 'situacao'>) => l.situacao === 'lendo' || l.situacao === 'relendo';
+export const foiRelido = (l: Pick<Livro, 'situacao' | 'lidas'>) => l.situacao === 'relendo' || l.lidas.length > 1;
+
+/** O dia em que começou: o anotado ou, nos livros de antes, o da primeira atualização. */
+export const comecouEm = (l: Pick<Livro, 'inicioEm' | 'atualizacoes'>): string | undefined =>
+  l.inicioEm ?? l.atualizacoes?.map((a) => a.data).sort()[0];
+
+/** O que muda ao escolher uma situação. */
+export function mudarSituacaoLivro(l: Livro, situacao: SituacaoLivro, hoje: string): Partial<Livro> {
+  // Reler começa do zero, sem perder a leitura que já aconteceu.
+  if (situacao === 'relendo') return l.situacao === 'relendo' ? {} : { situacao, inicioEm: hoje, lidas: l.lidas.length ? l.lidas : [''], paginaAtual: undefined, porcento: 0 };
+  // Terminar uma releitura soma uma vez; marcar como lido pela primeira vez anota o dia.
+  if (situacao === 'lido' && (l.situacao === 'relendo' || !l.lidas.length)) return { situacao, lidas: [...l.lidas, hoje] };
+  // Começar a ler anota o dia, sem passar por cima do que já estiver anotado.
+  if (situacao === 'lendo' && l.situacao !== 'lendo' && !comecouEm(l)) return { situacao, inicioEm: hoje };
+  return { situacao };
+}
+
+/** Troca uma tag por outra (ou tira), sem deixar repetida. */
+export const trocarTag = (tags: string[], de: string, para?: string) => [...new Set(tags.flatMap((t) => (t !== de ? [t] : para ? [para] : [])))];
+
+/** A lista curta de gêneros. Formato (quadrinho, e-book…) não é gênero. */
+export const GENEROS_LIVRO = ['Romance', 'LGBT', 'Suspense', 'Fantasia', 'Terror', 'Drama', 'Poesia', 'Ficção científica', 'Clássicos', 'Não ficção', 'Infantil'] as const;
+
+const PISTAS: [RegExp, (typeof GENEROS_LIVRO)[number]][] = [
+  [/romance/, 'Romance'], [/lgbt|gay|lesbi/, 'LGBT'], [/misterio|suspense|thriller|polici|crime/, 'Suspense'], [/fantasia/, 'Fantasia'],
+  [/terror|horror/, 'Terror'], [/drama/, 'Drama'], [/poesia/, 'Poesia'], [/ficcao cientifica/, 'Ficção científica'], [/classico/, 'Clássicos'],
+  [/nao ficcao|biografia|memorias|historia$|filosofia|politica|ciencias|autoajuda|desenvolvimento pessoal/, 'Não ficção'], [/infantil|crianca/, 'Infantil'],
+];
+
+/** Traduz os nomes soltos da loja para a lista curta; o que não se encaixa fica de fora. */
+export function generosSimples(nomes: string[]): string[] {
+  const limpos = nomes.map(simples);
+  return [...new Set(limpos.flatMap((n) => PISTAS.filter(([p]) => p.test(n)).map(([, g]) => g)))];
+}
+
+/** Em dezembro já se planeja o ano que vem. */
+export const anoDaMeta = (hoje: string) => (hoje.slice(5, 7) === '12' ? String(Number(hoje.slice(0, 4)) + 1) : hoje.slice(0, 4));
+
+/** O que a pessoa pode ajustar no ano; a quantidade de livros é a da lista. */
+export interface Meta {
+  paginas?: number;
+}
+
+/**
+ * O máximo de páginas lidas num mesmo dia do ano: em cada livro, a diferença entre a menor e a maior
+ * atualização daquele dia (uma atualização só não conta), somando os livros.
+ */
+export function maiorDia<T extends Item>(livros: T[], ano: string) {
+  const dias = new Map<string, number>();
+  for (const { dados } of livros) {
+    const faixas = new Map<string, [number, number]>();
+    for (const u of dados.atualizacoes ?? []) {
+      if (!u.data.startsWith(ano)) continue;
+      const pagina = u.pagina ?? Math.round((u.porcento / 100) * (dados.paginas ?? 0));
+      const [menor, maior] = faixas.get(u.data) ?? [pagina, pagina];
+      faixas.set(u.data, [Math.min(menor, pagina), Math.max(maior, pagina)]);
+    }
+    for (const [dia, [menor, maior]] of faixas) dias.set(dia, (dias.get(dia) ?? 0) + maior - menor);
+  }
+  return Math.max(0, ...dias.values());
+}
+
+export function andamentoDaMeta<T extends Item>(todos: T[], ano: string, meta: Meta) {
+  const lista = todos.filter((m) => m.dados.meta === ano);
+  const lidos = todos.filter((m) => m.dados.lidas.some((d) => d.startsWith(ano)));
+  const vezes = (l: Livro) => l.lidas.filter((d) => d.startsWith(ano)).length;
+  // Quem está no meio de um livro da meta já conta as páginas que passou.
+  const andando = lista.filter((m) => estaLendo(m.dados) && !vezes(m.dados)).reduce((n, m) => n + (m.dados.paginaAtual ?? 0), 0);
+  const paginasLidas = lidos.reduce((n, m) => n + vezes(m.dados) * (m.dados.paginas ?? 0), andando);
+  const alvoLivros = lista.length;
+  const alvoPaginas = meta.paginas || lista.reduce((n, m) => n + (m.dados.paginas ?? 0), 0);
+  const meses = new Set(lidos.flatMap((m) => m.dados.lidas.filter((d) => d.startsWith(ano) && d.length >= 7).map((d) => d.slice(5, 7)))).size;
+  return {
+    lista, lidos, paginasLidas, alvoLivros, alvoPaginas, meses,
+    maiorDia: maiorDia(todos, ano),
+    releituras: lidos.filter((m) => m.dados.lidas.length > 1).length,
+    cincoEstrelas: lidos.filter((m) => m.dados.nota === 5).length,
+    resenhas: lidos.filter((m) => m.dados.resenha).length,
+    faltamLivros: Math.max(0, alvoLivros - lidos.length),
+    faltamPaginas: Math.max(0, alvoPaginas - paginasLidas),
+    semPaginas: lista.filter((m) => !m.dados.paginas).length,
+    calhamacos: lidos.filter((m) => (m.dados.paginas ?? 0) >= 500).length,
+    generos: new Set(lidos.flatMap((m) => m.dados.generos ?? [])).size,
+  };
+}

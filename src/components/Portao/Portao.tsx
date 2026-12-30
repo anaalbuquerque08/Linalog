@@ -1,4 +1,5 @@
 import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { desconectarGoogle } from '../../data/google';
 import { abrirArmazem, aoEscrever, fecharArmazem, listar, localDaSincronizacao, salvar } from '../../data/armazem';
 import { lerPerfil } from '../../data/modelos';
 import { ContextoSessao } from '../../data/sessao';
@@ -149,6 +150,7 @@ export function Portao({ children }: { children: ReactNode }) {
 
   const sair = async () => {
     const supabase = await obterSupabase();
+    desconectarGoogle();
     await supabase.auth.signOut({ scope: 'local' });
   };
 

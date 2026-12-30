@@ -2,7 +2,7 @@
   width: 100%;
   max-width: var(--largura-conteudo);
   margin: 0 auto;
-  padding: var(--espaco-5) var(--espaco-4) calc(var(--altura-barra) + var(--espaco-6) + env(safe-area-inset-bottom));
+  padding: var(--espaco-5) var(--espaco-4) calc(var(--altura-barra) + 2.75rem + var(--espaco-6) + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 52rem) {

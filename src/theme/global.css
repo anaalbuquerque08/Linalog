@@ -34,6 +34,11 @@ body::before {
   filter: blur(var(--desfoque-fundo));
 }
 
+/* Cor sólida escolhida pela pessoa. */
+:root[style*='--fundo-solido'] body::before {
+  background: var(--fundo-solido);
+}
+
 body::after {
   inset: 0;
   z-index: -1;
@@ -83,3 +88,23 @@ h2 {
 #raiz {
   display: flow-root;
 }
+
+/* Cada tela entra em cascata, de baixo para cima. */
+.tela > *:not(dialog),
+.pagina > header,
+.pagina__grade > *:not(.secao-midia) {
+  animation: tela-entra 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.tela > *:nth-child(2), .pagina__grade > *:nth-child(2) { animation-delay: 60ms; }
+.tela > *:nth-child(3), .pagina__grade > *:nth-child(3) { animation-delay: 120ms; }
+.tela > *:nth-child(4), .pagina__grade > *:nth-child(4) { animation-delay: 180ms; }
+.tela > *:nth-child(5), .pagina__grade > *:nth-child(5) { animation-delay: 240ms; }
+.tela > *:nth-child(n + 6), .pagina__grade > *:nth-child(n + 6) { animation-delay: 300ms; }
+
+.jogos > .tela, .series > .tela { display: flex; flex-direction: column; gap: inherit; min-width: 0; }
+
+@keyframes tela-entra { from { opacity: 0; transform: translateY(1.25rem); } }
+
+/* Todo botão afunda um pouco ao toque. */
+:where(button:not(:disabled)):active { scale: 0.97; }

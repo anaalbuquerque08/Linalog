@@ -1,0 +1,128 @@
+// Entende as linhas de uma fatura do Banco do Brasil (Ourocard).
+import { lerComSinal } from './financasModelo.ts';
+
+export interface ItemDaFatura {
+  /** AAAA-MM-DD da compra */
+  data: string;
+  /** Como o banco escreveu; serve para lembrar o que a pessoa escolheu da outra vez. */
+  origem: string;
+  /** Sem a marca de parcela. */
+  nome: string;
+  valor: number;
+  parcela?: { numero: number; de: number };
+  /** Compra devolvida na mesma fatura: se anula. */
+  estornada?: boolean;
+}
+
+export interface FaturaLida {
+  /** AAAA-MM-DD */
+  vence?: string;
+  fechada?: string;
+  /** Dia em que fecha a próxima. */
+  proximoFechamento?: number;
+  total?: number;
+  itens: ItemDaFatura[];
+}
+
+const iso = (br: string) => br.split('/').reverse().join('-');
+// Palavras que sozinhas não dizem qual é a loja, e siglas de maquininha.
+const COMUNS = new Set(['loja', 'lojas', 'super', 'supermercado', 'mercado', 'posto', 'drogaria', 'farmacia', 'restaurante', 'padaria', 'google', 'mp', 'ebn', 'dl', 'pag', 'pg']);
+const MAQUININHA = /^(mp|ebn|dl|pag|pg)\s*\*/i;
+
+/**
+ * O que identifica a loja entre uma fatura e outra: a primeira palavra que diz algo,
+ * sem parcela, cidade ou número de terminal.
+ */
+export function chaveDaLoja(origem: string): string {
+  const palavras = origem
+    .replace(/\b(parc|antec)\s*\d+\/\d+-?/gi, ' ')
+    .replace(MAQUININHA, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((p, i, todas) => p && !/^\d{4,}$/.test(p) && p !== todas[i - 1]);
+  const fim = palavras.findIndex((p) => !COMUNS.has(p) && p.length >= 4);
+  return palavras.slice(0, fim < 0 ? 2 : fim + 1).join(' ');
+}
+
+// data · descrição · país (às vezes não vem) · valor
+const LINHA = /^(\d{2})\/(\d{2})\s+(.+?)(?:\s+[A-Z]{2})?\s+R\$\s*(-?[\d.]+,\d{2})$/;
+
+export function lerFaturaBB(linhas: string[]): FaturaLida {
+  const achar = (re: RegExp) => linhas.map((l) => re.exec(l)).find(Boolean)?.[1];
+  const fechada = achar(/Fatura fechada em\s+(\d{2}\/\d{2}\/\d{4})/);
+  const depois = linhas.findIndex((l) => /^Vencimento\b/.test(l));
+  const vence = depois < 0 ? undefined : linhas.slice(depois).map((l) => /(\d{2}\/\d{2}\/\d{4})/.exec(l)?.[1]).find(Boolean);
+  const proximo = achar(/Fechamento da pr[óo]xima fatura\s+(\d{2})\/\d{2}\/\d{4}/);
+  const total = achar(/Total da Fatura\s+R\$\s*([\d.]+,\d{2})/);
+  const base = iso(fechada ?? vence ?? '01/01/2000');
+
+  const itens: ItemDaFatura[] = [];
+  const estornos: { loja: string; valor: number }[] = [];
+  for (const linha of linhas) {
+    const m = LINHA.exec(linha.trim());
+    if (!m) continue;
+    const [, dia, mes, texto, bruto] = m;
+    const origem = texto.replace(/\s+/g, ' ').trim();
+    const valor = lerComSinal(bruto);
+    if (/^(PGTO|PAGAMENTO)/i.test(origem)) continue;
+    if (valor < 0) {
+      estornos.push({ loja: chaveDaLoja(origem), valor: -valor });
+      continue;
+    }
+    // Compra de um mês depois do fechamento é do ano anterior.
+    const ano = Number(base.slice(0, 4)) - (mes > base.slice(5, 7) ? 1 : 0);
+    const p = /\bPARC\s*(\d{2})\/(\d{2})/.exec(origem);
+    itens.push({
+      data: `${ano}-${mes}-${dia}`,
+      origem,
+      nome: origem.replace(/\bPARC\s*\d{2}\/\d{2}/, '').replace(/\s+/g, ' ').trim(),
+      valor,
+      parcela: p ? { numero: Number(p[1]), de: Number(p[2]) } : undefined,
+    });
+  }
+  for (const e of estornos) {
+    const par = itens.find((i) => !i.estornada && i.valor === e.valor && chaveDaLoja(i.origem) === e.loja);
+    if (par) par.estornada = true;
+  }
+
+  return { vence: vence && iso(vence), fechada: fechada && iso(fechada), proximoFechamento: proximo ? Number(proximo) : undefined, total: total ? lerComSinal(total) : undefined, itens };
+}
+
+/** A área que costuma combinar com o nome da loja. */
+export function palpiteDeArea(origem: string): string | undefined {
+  const pistas: [RegExp, string][] = [
+    [/99\*|uber|posto|combust|\bestac/i, 'transporte'], [/atakad|atacad|supermerc|mercadinho|hortifr/i, 'mercado'],
+    [/odonto|farma|drogaria|drogasil|ultrapopular|clinica/i, 'saude'], [/google|anthropic|netflix|spotify|amazon prime/i, 'assinaturas'],
+    [/renner|riachuelo|youcom|mercadolivre|shein|shopee|tiktok|lojas/i, 'compras'],
+    [/restaur|lanch|pizza|burger|ifood|subway|acai|empada|brigadeiro|padaria|cafeteria|sorvete/i, 'comida'],
+  ];
+  return pistas.find(([re]) => re.test(origem))?.[1];
+}
+
+/** A área cadastrada que corresponde ao palpite, pelo código ou pelo começo do nome. */
+export function areaDaLoja(origem: string, areas: { id: string; dados: { nome: string } }[]): string | undefined {
+  const palpite = palpiteDeArea(origem);
+  if (!palpite) return;
+  const nomes = palpite === 'comida' ? ['comida', 'alimenta'] : [palpite.slice(0, 6)];
+  const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return areas.find((a) => a.id === palpite || nomes.some((n) => simples(a.dados.nome).startsWith(n)))?.id;
+}
+
+/** O nome do extrato sem os códigos da maquininha. */
+export function nomeBonito(origem: string): string {
+  if (/uber/i.test(origem)) return 'Uber';
+  if (/\bestac/i.test(origem)) return 'Estacionamento';
+  const limpo = origem
+    .replace(MAQUININHA, '')
+    .replace(/^\d+\s*-\s*/, '')
+    .replace(/\s+-\s+[A-Z]{2,4}$/, '')
+    .trim();
+  // Só mexe nas maiúsculas quando o nome veio todo gritado.
+  return limpo === limpo.toUpperCase() ? limpo.toLowerCase().replace(/(^|\s)\p{L}/gu, (l) => l.toUpperCase()) : limpo || origem;
+}
+
+/** Em que mês a compra no crédito é cobrada, pelo dia em que o cartão fecha e vence. */
+export function mesDaCobranca(data: string, fecha: number, vence: number): string {
+  const d = new Date(Number(data.slice(0, 4)), Number(data.slice(5, 7)) - 1 + (Number(data.slice(8)) > fecha ? 1 : 0) + (vence <= fecha ? 1 : 0), 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}

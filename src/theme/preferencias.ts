@@ -6,6 +6,17 @@ export const FONTES = {
   quicksand: { rotulo: 'Quicksand', familia: "'Quicksand Variable'" },
   lora: { rotulo: 'Lora', familia: "'Lora Variable'" },
   inter: { rotulo: 'Inter', familia: "'Inter Variable'" },
+  fraunces: { rotulo: 'Fraunces', familia: "'Fraunces Variable'" },
+  cormorant: { rotulo: 'Cormorant', familia: "'Cormorant Garamond Variable'" },
+  raleway: { rotulo: 'Raleway', familia: "'Raleway Variable'" },
+  josefin: { rotulo: 'Josefin', familia: "'Josefin Sans Variable'" },
+  outfit: { rotulo: 'Outfit', familia: "'Outfit Variable'" },
+  exo: { rotulo: 'Exo', familia: "'Exo 2 Variable'" },
+  playfair: { rotulo: 'Playfair', familia: "'Playfair Display Variable'" },
+  merriweather: { rotulo: 'Merriweather', familia: "'Merriweather Variable'" },
+  montserrat: { rotulo: 'Montserrat', familia: "'Montserrat Variable'" },
+  dancing: { rotulo: 'Dancing', familia: "'Dancing Script Variable'" },
+  cinzel: { rotulo: 'Cinzel', familia: "'Cinzel Variable'" },
 } as const;
 
 export const DENSIDADES = {
@@ -27,6 +38,12 @@ export const FUNDOS = {
   floresta: 'Floresta',
   grafite: 'Grafite',
   liso: 'Liso',
+  estrelado: 'Estrelado',
+  boreal: 'Boreal',
+  crepusculo: 'Pôr do sol',
+  cafe: 'Café',
+  praia: 'Praia',
+  sakura: 'Sakura',
 } as const;
 
 /** Combinações prontas de vidro; depois dá para ajustar cada controle. */
@@ -82,11 +99,37 @@ export interface Preferencias {
   companheiro: keyof typeof COMPANHEIROS;
   nomeCompanheiro: string;
   iconesColoridos: boolean;
+  /** Cor de todos os ícones e, por seção, de um só; vazio = a do tema. */
+  corIcones: string;
+  coresIcones: Partial<Record<IdSecao, string>>;
+  /** Cor do fundo dos cartões; vazio = a do tema. */
+  corCartao: string;
+  /** Fundo de uma cor só, no lugar do degradê e da imagem; vazio = desligado. */
+  corFundo: string;
+  /** Tamanho da letra: 1 é o normal. */
+  escalaLetra: number;
+  /** Imagens ('banner', 'mural') que mostram o desenho do tema pronto. */
+  artes: string[];
+  /** Arte de uma série, filme ou jogo no fundo, no banner e no mural; vazio = nenhuma. */
+  temaArte: string;
+  /** Qual tema pronto está em uso (nome ou endereço da arte), para salvar os ajustes nele. */
+  temaAtual: string;
+  /** Outra arte só para o mural; vazio = a mesma do tema. */
+  muralArte: string;
+  /** Imagens escolhidas para o fundo e o banner do tema; vazio = a arte dele. */
+  fundoArte: string;
+  bannerArte: string;
+  /** Foto de perfil só deste tema (vale com 'foto' em artes); vazio = a foto da pessoa. */
+  fotoArte: string;
   /** px */
   raio: number;
   densidade: keyof typeof DENSIDADES;
   fonte: keyof typeof FONTES;
   icones: Partial<Record<IdSecao, NomeIcone>>;
+  /** Conjunto de ícones do tema (ver estilos.ts), por cima dos escolhidos; vazio = os da pessoa. */
+  estiloIcones: string;
+  /** Nome que a pessoa deu a cada seção; vazio = o original. */
+  nomes: Partial<Record<IdSecao, string>>;
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
@@ -110,8 +153,22 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   companheiro: 'gato',
   nomeCompanheiro: '',
   iconesColoridos: false,
+  corIcones: '',
+  coresIcones: {},
+  corCartao: '',
+  corFundo: '',
+  escalaLetra: 1,
+  artes: [],
+  temaArte: '',
+  temaAtual: '',
+  muralArte: '',
+  fundoArte: '',
+  bannerArte: '',
+  fotoArte: '',
   raio: 14,
   densidade: 'confortavel',
   fonte: 'inter',
   icones: {},
+  estiloIcones: '',
+  nomes: {},
 };

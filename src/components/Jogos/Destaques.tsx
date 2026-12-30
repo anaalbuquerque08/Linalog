@@ -8,7 +8,7 @@ export function Destaques({ titulo, itens, abrir }: { titulo: string; itens: Ite
   return (
     <section className="jogos__secao">
       <h2>{titulo}</h2>
-      <Carrossel total={itens.length} porVez={3}>
+      <Carrossel total={itens.length} porVez={3} className="destaques__fila">
         {itens.map((i) => (
           <li key={i.id}>
             <button type="button" className="destaque" onClick={() => abrir(i.id)}>

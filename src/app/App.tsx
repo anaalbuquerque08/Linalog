@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { ErroTela } from '../components/ErroTela/ErroTela';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Portao } from '../components/Portao/Portao';
 import { Painel } from '../components/Painel/Painel';
@@ -16,12 +17,14 @@ export function App() {
             <Navegacao />
             <Painel>
               <Suspense fallback={<p className="app__carregando">Carregando…</p>}>
+                <ErroTela>
                 <Routes>
                   {SECOES.map((secao) => (
                     <Route key={secao.id} path={secao.caminho} element={<secao.Tela secao={secao} />} />
                   ))}
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
+                </ErroTela>
               </Suspense>
             </Painel>
           </BrowserRouter>

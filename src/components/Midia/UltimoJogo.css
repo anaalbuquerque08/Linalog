@@ -73,3 +73,21 @@
 .ultimo-jogo__selo svg {
   color: var(--cor-destaque-texto);
 }
+
+a.ultimo-jogo { color: inherit; text-decoration: none; }
+
+/* O livro usa o mesmo texto e a mesma barra; só a arte muda: a capa inteira, em pé, sobre ela mesma desfocada. */
+.ultima-leitura__arte { position: relative; isolation: isolate; display: grid; flex: none; place-items: center; width: 100%; aspect-ratio: 460 / 215; overflow: hidden; color: var(--cor-destaque-texto); }
+.ultima-leitura__arte::before { content: ''; position: absolute; inset: -2rem; z-index: -1; background: var(--capa, none) center / cover; filter: blur(22px) brightness(0.65); }
+.ultima-leitura__arte img { position: absolute; top: var(--espaco-3); left: 50%; translate: -50% 0; height: calc(100% - 2 * var(--espaco-3)); aspect-ratio: 2 / 3; object-fit: cover; border-radius: 0.2rem 0.4rem 0.4rem 0.2rem; box-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.7); }
+
+/* Destaque: o mesmo cartão; a troca do que aparece só existe no modo de edição. */
+.ultimo-jogo > a > img { display: block; width: 100%; aspect-ratio: 460 / 215; object-fit: cover; }
+.ultimo-jogo h2 a { color: inherit; text-decoration: none; }
+.destaque__escolha { position: absolute; z-index: 1; right: var(--espaco-3); bottom: var(--espaco-3); left: var(--espaco-3); display: flex; flex-direction: column; gap: var(--espaco-2); padding: var(--espaco-2); border: 1px solid var(--cor-contorno); border-radius: var(--raio-g); background: color-mix(in srgb, var(--cor-superficie) 92%, transparent); box-shadow: var(--sombra); backdrop-filter: blur(12px); }
+.destaque__tipos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espaco-1); }
+:root .destaque__tipos button { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; min-height: 0; padding: 0.45rem 0; border: 0; border-radius: var(--raio-p); background: none; color: var(--cor-texto-suave); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+:root .destaque__tipos button[aria-pressed='true'] { background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+:root .destaque__escolha select { width: 100%; min-height: 0; padding: 0.35rem 0.5rem; border: 1px solid var(--cor-contorno); border-radius: var(--raio-p); background: var(--cor-cartao); color: inherit; font: inherit; font-size: var(--texto-p); }
+/* Sobra espaço para os botões de arrastar e esconder. */
+.destaque--editando { min-height: 15rem; }

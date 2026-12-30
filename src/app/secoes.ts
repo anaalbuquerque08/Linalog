@@ -1,4 +1,6 @@
 import { lazy, type ComponentType } from 'react';
+import { ESTILOS_DE_TEMA, type EstiloDeTema } from '../theme/estilos';
+import type { Preferencias } from '../theme/preferencias';
 import type { NomeIcone } from '../components/Icone/catalogo';
 import { useTema } from '../theme/ContextoTema';
 
@@ -31,5 +33,14 @@ export const SECOES: Secao[] = [
 ];
 
 export function useIconeSecao(secao: Secao): NomeIcone {
-  return useTema().preferencias.icones[secao.id] ?? secao.icone;
+  return iconeDaSecao(useTema().preferencias, secao);
+}
+
+export function useNomeSecao(secao: Secao): string {
+  return useTema().preferencias.nomes[secao.id]?.trim() || secao.rotulo;
+}
+
+/** O conjunto do tema vale por cima dos ícones escolhidos, que continuam guardados. */
+export function iconeDaSecao(p: Pick<Preferencias, 'icones' | 'estiloIcones'>, secao: Secao): NomeIcone {
+  return ESTILOS_DE_TEMA[p.estiloIcones as EstiloDeTema]?.icones[secao.id] ?? p.icones[secao.id] ?? secao.icone;
 }

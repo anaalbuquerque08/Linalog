@@ -1,0 +1,42 @@
+.avisos {
+  position: fixed;
+  inset: var(--espaco-4) var(--espaco-4) auto auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  width: min(22rem, calc(100vw - 2 * var(--espaco-4)));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(18px);
+  animation: aviso-chega 0.25s ease-out;
+}
+
+.aviso p { flex: 1; min-width: 0; margin: 0; align-self: center; font-size: var(--texto-p); overflow-wrap: anywhere; }
+.aviso__icone, .aviso button { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; }
+.aviso__icone { background: var(--cor-destaque-suave); color: var(--cor-destaque-texto); }
+.aviso button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.aviso button:hover { background: var(--cor-destaque-suave); }
+
+@keyframes aviso-chega {
+  from { opacity: 0; transform: translateY(-0.75rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso { animation: none; }
+}

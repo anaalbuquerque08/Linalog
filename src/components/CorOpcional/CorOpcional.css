@@ -1,6 +1,9 @@
 .cor-opcional {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--espaco-3);
 }
+
+/* A bolinha fica sempre no mesmo lugar, antes do botão. */
+.cor-opcional .campo { flex: 1; }

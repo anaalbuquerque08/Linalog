@@ -182,6 +182,16 @@
   box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.6);
 }
 
+.achados__semcapa {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 7.5rem;
+  aspect-ratio: 231 / 87;
+  border-radius: 0.55rem;
+  background: var(--cor-destaque-suave);
+}
+
 .achados span {
   display: flex;
   flex: 1;
@@ -325,8 +335,17 @@
 }
 
 .destaque strong {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: var(--texto-g);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
+
+/* Três lado a lado só quando cabem; em tela estreita, menos cartões e o resto se arrasta. */
+.carrossel.destaques__fila > li { flex-basis: min(85%, max(16rem, calc((100% - 2 * var(--espaco-4)) / 3))); }
 
 .destaque span span {
   color: var(--cor-texto-suave);
@@ -654,6 +673,7 @@ button.jogo:hover .jogo__capa {
 
 .jogo__selo--favorito { color: #ff8fa3; }
 .jogo__selo--trofeu { color: #ffd66b; }
+.jogo__selo--familia { width: 1.25rem; height: 1.25rem; background: rgb(0 0 0 / 0.45); color: #fff; }
 
 .ficha__arte--pequena {
   aspect-ratio: 460 / 90;
@@ -725,6 +745,16 @@ button.jogo:hover .jogo__capa {
   list-style: none;
 }
 
+/* Quatro números: em pares ou todos na mesma linha, sem sobrar um sozinho. */
+.resumo:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
+
+@media (min-width: 64rem) {
+  .resumo:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, 1fr); }
+}
+
+.capa__montagem .jogo__selos { display: none; }
+.capa__montagem .jogo__capa { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+
 .resumo li {
   display: grid;
   padding: var(--espaco-4) var(--espaco-3);
@@ -752,7 +782,7 @@ button.jogo:hover .jogo__capa {
 .resumo strong {
   display: block;
   color: var(--cor-texto);
-  font-size: 2.4rem;
+  font-size: 1.5rem;
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -1080,20 +1110,6 @@ button.jogo:hover .jogo__capa {
 .editor__tema { border: 1px solid var(--cor-contorno); }
 .editor__cores [aria-pressed='true'] { outline: 2px solid var(--cor-destaque); outline-offset: 2px; }
 
-/* A última bolinha, em arco-íris, abre o seletor de cores. */
-.ficha__dados .editor__outra {
-  position: relative;
-  overflow: hidden;
-  background: conic-gradient(#e66, #ec6, #6c8, #6ae, #a7e, #e66);
-}
-
-.jogos .editor .editor__outra input[type='color'] {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  opacity: 0;
-  cursor: pointer;
-}
 
 .editor__padrao {
   align-self: flex-end;
@@ -1195,6 +1211,8 @@ button.jogo:hover .jogo__capa {
 }
 
 .montagem {
+  /* Sem isto a coluna cresce com as capas, e a inclinação joga as fileiras para fora. */
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   align-content: center;
   height: 15rem;
@@ -1510,3 +1528,76 @@ button.jogo:hover .jogo__capa {
 .ficha__imagens figure:last-child { flex: 0 1 25.5rem; min-width: min(14rem, 100%); }
 .ficha__banner { align-self: stretch; aspect-ratio: 1920 / 620; border-radius: var(--raio-p); background: var(--cor-destaque-suave); }
 .ficha__banner > img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; mask-image: none; }
+
+.dobra { display: inline-flex; align-items: center; gap: var(--espaco-2); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dobra svg { transition: transform 0.2s; }
+.dobra[aria-expanded='false'] svg { transform: rotate(-90deg); }
+.carrossel.continuos > li { flex: 0 0 5.5rem; }
+.continuos button { display: flex; flex-direction: column; gap: 0.3rem; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; user-select: none; }
+.continuos .jogo__capa { width: 100%; aspect-ratio: 2 / 3; border-radius: var(--raio-p); overflow: hidden; }
+.continuos button > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
+
+.ficha__tipo { display: flex; align-self: center; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, currentColor 8%, transparent); }
+.ficha__tipo button { padding: 0.3rem 0.8rem; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; }
+.ficha__tipo button[aria-pressed='true'] { background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
+
+.jogo-item { position: relative; }
+.jogo-item__tirar { position: absolute; top: 0.3rem; left: 0.3rem; z-index: 1; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.55); color: #fff; cursor: pointer; }
+.jogo-item__tirar:hover { background: rgb(180 40 40 / 0.9); }
+.biblioteca__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
+
+/* A janela sobe e assenta, enquanto o fundo escurece. */
+@media (prefers-reduced-motion: no-preference) {
+  .janela[open] { animation: janela-entra 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .janela[open]::backdrop { animation: janela-fundo 0.4s ease backwards; }
+  .janela[open] .janela__dentro > * { animation: janela-conteudo 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards; }
+}
+@keyframes janela-entra { from { opacity: 0; transform: translateY(3rem) scale(0.94); } }
+@keyframes janela-fundo { from { opacity: 0; } }
+@keyframes janela-conteudo { from { opacity: 0; transform: translateY(1.25rem); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .janela.janela--saindo[open] { animation: janela-sai 0.28s cubic-bezier(0.4, 0, 1, 1) forwards; }
+  .janela.janela--saindo[open]::backdrop { animation: janela-fundo 0.28s ease reverse forwards; }
+}
+@keyframes janela-sai { to { opacity: 0; transform: translateY(2rem) scale(0.95); } }
+
+/* Janela do jogo no mesmo desenho da de séries; cor, transparência e cantos seguem o lápis. */
+.janela:has(.jogo-ficha) header { height: 0; }
+.janela:has(.jogo-ficha) header h2 { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+.janela:has(.jogo-ficha) header button { position: absolute; z-index: 2; top: 1.5rem; right: 1.5rem; border: 0; background: rgb(0 0 0 / 0.55); color: #fff; }
+.janela:has(.jogo-ficha)::backdrop { backdrop-filter: blur(6px); }
+.janela.janela:has(.jogo-ficha) .janela__dentro { gap: 0; padding: 0 0 var(--espaco-5); }
+.jogo-ficha { container: ficha / inline-size; }
+.jogo-ficha > *:not(.jogo-capa) { margin-inline: var(--espaco-5); }
+.jogo-capa.serie__capa { background: linear-gradient(135deg, color-mix(in srgb, var(--cor-destaque) 55%, #15171a), #15171a); }
+.jogo-capa.serie__capa::after { background: linear-gradient(transparent 20%, rgb(0 0 0 / 0.8)); }
+.jogo-capa.jogo-capa--pequena, .jogo-capa.jogo-capa--sem { min-height: 11rem; }
+.jogo-capa > .ficha__arte { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; mask-image: none; }
+.jogo-capa__poster { overflow: hidden; }
+.jogo-capa__poster > * { width: 100%; height: 100%; object-fit: cover; }
+.jogo-capa button { cursor: pointer; }
+.jogo-capa .jogo-capa__editar[aria-pressed='true'] { color: #222; }
+.jogo-ficha__colunas { display: grid; gap: var(--espaco-4); align-items: stretch; }
+/* As duas colunas começam e terminam juntas; a resenha ocupa o que sobrar. */
+.jogo-ficha__coluna > .ficha__bloco { flex: 1; }
+.jogo-ficha__coluna .ficha__bloco textarea { flex: 1; min-height: 7rem; resize: none; }
+.jogo-ficha .ficha__mais { border: 1px solid var(--cor-contorno); border-radius: var(--raio-g); background: rgb(255 255 255 / 0.18); }
+:root[data-tema='escuro'] .jogo-ficha .ficha__mais { background: rgb(255 255 255 / 0.06); }
+.jogo-ficha .ficha__mais summary { padding: var(--espaco-3) var(--espaco-4); text-align: center; }
+.jogo-ficha .ficha__mais > .ficha__dados { padding: 0 var(--espaco-4) var(--espaco-4); }
+.jogo-ficha__coluna { display: flex; flex-direction: column; gap: var(--espaco-4); min-width: 0; }
+@container ficha (min-width: 40rem) { .jogo-ficha__colunas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 26rem) { .jogo-capa__poster { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .janela[open] .janela__dentro > .jogo-ficha { animation: none; }
+  .janela[open] .jogo-capa > .ficha__arte { animation: serie-foto 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .janela[open] .jogo-capa > :not(.ficha__arte) { animation: janela-conteudo 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
+  .janela[open] .jogo-ficha > :not(.jogo-capa):not(.jogo-ficha__colunas) { animation: janela-conteudo 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards; }
+  .janela[open] .jogo-ficha__coluna { animation: janela-conteudo 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.26s backwards; }
+  .janela[open] .jogo-ficha__coluna + .jogo-ficha__coluna { animation-delay: 0.34s; }
+}
+/* O mesmo zoom da foto da série, caso a tela de Séries ainda não tenha sido aberta. */
+@keyframes serie-foto { from { opacity: 0; scale: 1.14; } }
+/* O coração já está ao lado do nome. */
+.jogo-capa .jogo__selos { display: none; }

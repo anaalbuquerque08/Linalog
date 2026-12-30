@@ -1,0 +1,32 @@
+.arrumar { display: flex; flex-direction: column; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
+.arrumar li { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-2); border: 1px solid var(--cor-contorno); border-radius: var(--raio-g); background: var(--cor-cartao); }
+.arrumar img, .arrumar li > i { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: var(--raio-p); background: var(--cor-destaque-suave); object-fit: cover; }
+.arrumar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arrumar button { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.arrumar button:hover { background: var(--cor-destaque-suave); }
+.arrumar .arrumar__alca { cursor: grab; touch-action: none; }
+.arrumar--ocultas li { opacity: 0.7; }
+
+/* Os quadros no modo de organizar: o quadro inteiro é a alça. */
+.arrumar-quadros { margin: 0; }
+.arrumar-quadro { list-style: none; user-select: none; }
+.arrumar-quadro--levado { outline: 3px solid var(--cor-destaque); transform: scale(1.04); z-index: 1; }
+.arrumar-quadro .arrumar-quadro__pega { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: grab; touch-action: none; }
+.arrumar-quadro .capa__texto { pointer-events: none; }
+.arrumar-quadro__acoes { position: absolute; top: var(--espaco-2); right: var(--espaco-2); display: flex; gap: var(--espaco-2); }
+.arrumar-quadro__acoes button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.6); color: #fff; cursor: pointer; }
+
+/* "Novo gênero" no meio; o ícone de ordem no canto direito, em cima dos quadros. */
+.generos-acoes { display: grid; grid-template-columns: 2.5rem 1fr 2.5rem; align-items: center; }
+.generos-acoes button { grid-row: 1; grid-column: 2; justify-self: center; display: inline-flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); border: 1px solid var(--cor-contorno); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.generos-acoes .generos-acoes__ordem { grid-column: 3; justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0; }
+.generos-acoes button:hover, .generos-acoes button[aria-pressed='true'] { background: var(--cor-destaque-suave); }
+
+.escolher-capa__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espaco-2); }
+.escolher-capa__acoes .escolher-capa__enviar { flex-direction: row; display: inline-flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); border: 1px solid var(--cor-contorno); border-radius: 999px; font-size: 0.85rem; cursor: pointer; }
+.escolher-capa__enviar input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.escolher-capa__enviar:focus-within { outline: 2px solid var(--cor-destaque); }
+.escolher-capa { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--espaco-3); margin: 0; padding: 0; list-style: none; }
+.escolher-capa button { display: block; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; border: 0; border-radius: var(--raio-p); background: var(--cor-destaque-suave); cursor: pointer; }
+.escolher-capa img { width: 100%; height: 100%; object-fit: cover; }
+.escolher-capa small { display: block; margin-top: var(--espaco-1, 0.25rem); text-align: center; overflow: hidden; font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }

@@ -44,7 +44,38 @@ export const spotifyControla = () => ler()?.escopo?.includes('user-modify-playba
 export const spotifyTemRelatorio = () => ler()?.escopo?.includes('user-top-read') ?? false;
 export const spotifyTemPlaylists = () => ler()?.escopo?.includes('user-library-read') ?? false;
 export const spotifyPodeSalvar = () => ler()?.escopo?.includes('playlist-modify-private') ?? false;
-export const desconectarSpotify = () => localStorage.removeItem(CHAVE);
+export const desconectarSpotify = () => {
+  localStorage.removeItem(CHAVE);
+  localStorage.removeItem(GUARDADO);
+  localStorage.removeItem('linalog:spotify:tocando');
+};
+
+/** Playlists, curtidas e destaques mudam pouco: ficam no aparelho, para não sumirem quando o Spotify bloqueia. */
+const GUARDADO = 'linalog:spotify:guardado';
+const GUARDAVEL = /^(me$|me\/(playlists|tracks|top)\b)/;
+const VALIDADE_MS = 10 * 60_000;
+
+const guardados = (): Record<string, { em: number; dados: any }> => {
+  try {
+    return JSON.parse(localStorage.getItem(GUARDADO) ?? '{}');
+  } catch {
+    return {};
+  }
+};
+
+function guardar(tudo: Record<string, { em: number; dados: any }>) {
+  try {
+    localStorage.setItem(GUARDADO, JSON.stringify(tudo));
+  } catch {
+    // Sem espaço no aparelho: segue sem guardar.
+  }
+}
+
+/** Depois de curtir ou adicionar, a próxima consulta busca de novo. */
+/** Páginas de músicas já abertas, enquanto o app estiver aberto. */
+const paginas = new Map<string, { em: number; dados: any }>();
+
+const envelhecer = () => (paginas.clear(), guardar(Object.fromEntries(Object.entries(guardados()).map(([k, v]) => [k, { ...v, em: 0 }]))));
 
 const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -88,14 +119,62 @@ export async function concluirConexao(): Promise<void> {
   if (codigo) await pedirTokens({ grant_type: 'authorization_code', code: codigo, redirect_uri: redirecionamento(), code_verifier: salvo.verificador });
 }
 
-async function chamar(caminho: string, metodo = 'GET', corpo?: unknown) {
-  let tokens = ler();
-  if (!tokens) return null;
-  if (Date.now() >= tokens.expira) tokens = await pedirTokens({ grant_type: 'refresh_token', refresh_token: tokens.renovacao }, tokens);
-  return fetch(`https://api.spotify.com/v1/${caminho}`, {
-    method: metodo, headers: { Authorization: `Bearer ${tokens.acesso}` }, body: corpo ? JSON.stringify(corpo) : undefined,
-  });
+let renovando: Promise<Tokens> | undefined;
+
+/** Tokens em dia. Pedidos simultâneos esperam a mesma renovação, porque o token antigo só vale uma vez. */
+async function emDia(): Promise<Tokens | null> {
+  const tokens = ler();
+  if (!tokens || Date.now() < tokens.expira) return tokens;
+  renovando ??= pedirTokens({ grant_type: 'refresh_token', refresh_token: tokens.renovacao }, tokens).finally(() => (renovando = undefined));
+  return renovando;
 }
+
+/** Até quando o Spotify pediu para esperar. Fica guardado para o F5 não recomeçar a insistir. */
+const PAUSA = 'linalog:spotify:pausa';
+
+const dormir = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+const faltaDaPausa = () => Math.ceil((Number(localStorage.getItem(PAUSA)) - Date.now()) / 1000);
+
+/** Um pedido de cada vez, com um respiro: uma rajada é o que faz o Spotify bloquear. */
+let fila: Promise<unknown> = Promise.resolve();
+function naVez() {
+  const minha = fila;
+  fila = fila.then(() => dormir(200));
+  return minha;
+}
+
+async function chamar(caminho: string, metodo = 'GET', corpo?: unknown): Promise<Response | null> {
+  const tokens = await emDia();
+  if (!tokens) return null;
+  // Espera curta o app aguenta sozinho; nos botões, menos, para nada acontecer muito depois do toque.
+  const limite = metodo === 'GET' ? 30 : 10;
+  for (let tentativa = 0; ; tentativa++) {
+    await naVez();
+    // Durante a espera nem pergunta: insistir só aumenta o castigo.
+    const falta = faltaDaPausa();
+    if (falta > 0) {
+      if (falta > limite || tentativa >= 2) return new Response(null, { status: 429, headers: { 'Retry-After': String(falta) } });
+      await dormir(falta * 1000 + 500);
+      continue;
+    }
+    const resposta = await fetch(`https://api.spotify.com/v1/${caminho}`, {
+      method: metodo, headers: { Authorization: `Bearer ${tokens.acesso}` }, body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+    if (resposta.status !== 429) return resposta;
+    // Sem o tempo na resposta, espera um minuto.
+    const segundos = Number(resposta.headers.get('Retry-After')) || 60;
+    localStorage.setItem(PAUSA, String(Date.now() + segundos * 1000));
+  }
+}
+
+/** "40 segundos", "3 minutos", "2 horas". */
+const espera = (s: number) => (s < 90 ? `${s} segundos` : s < 5400 ? `${Math.ceil(s / 60)} minutos` : `${Math.ceil(s / 3600)} horas`);
+
+/** Quanto falta da espera que o Spotify pediu; vazio se não há. */
+export const esperaDoSpotify = () => {
+  const falta = Math.ceil((Number(localStorage.getItem(PAUSA)) - Date.now()) / 1000);
+  return falta > 0 ? espera(falta) : '';
+};
 
 export type Comando = 'play' | 'pause' | 'next' | 'previous';
 
@@ -107,11 +186,27 @@ export async function comandar(comando: Comando): Promise<void> {
   throw new Error('Não consegui enviar o comando ao Spotify.');
 }
 
+/** Texto do aviso com o que o Spotify respondeu, para dar para saber o que houve. */
+async function motivo(resposta: Response | null, texto: string): Promise<string> {
+  if (!resposta) return `${texto} O Spotify não está conectado.`;
+  if (resposta.status === 429) return `${texto} O Spotify pediu um tempo: tente de novo em ${espera(Number(resposta.headers.get('Retry-After')) || 60)}.`;
+  const dito = await resposta.json().then((d) => d?.error?.message as string | undefined, () => undefined);
+  return `${texto} (${resposta.status}${dito ? `: ${dito}` : ''})`;
+}
+
 async function consultar(caminho: string) {
+  const guardavel = GUARDAVEL.test(caminho);
+  const antes = guardavel ? guardados()[caminho] : undefined;
+  if (antes && Date.now() - antes.em < VALIDADE_MS) return antes.dados;
   const resposta = await chamar(caminho);
-  if (!resposta || resposta.status === 204) return null;
-  if (!resposta.ok) throw new Error(`Spotify respondeu ${resposta.status}`);
-  return resposta.json();
+  if (!resposta || resposta.status === 204) return antes?.dados ?? null;
+  if (!resposta.ok) {
+    if (antes) return antes.dados;
+    throw new Error(await motivo(resposta, 'O Spotify recusou.'));
+  }
+  const dados = await resposta.json();
+  if (guardavel) guardar({ ...guardados(), [caminho]: { em: Date.now(), dados } });
+  return dados;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -243,14 +338,20 @@ export async function minhasPlaylists(): Promise<Playlist[]> {
 
 /** 50 músicas por vez. O Spotify só entrega as de playlists suas ou em que você colabora. */
 export async function faixasDaPlaylist(id: string, de = 0): Promise<{ faixas: Tocavel[]; mais: boolean }> {
-  const resposta = await chamar(`playlists/${encodeURIComponent(id)}/items?limit=50&offset=${de}`);
+  const caminho = `playlists/${encodeURIComponent(id)}/items?limit=50&offset=${de}`;
+  const antes = paginas.get(caminho);
+  if (antes && Date.now() - antes.em < VALIDADE_MS) return antes.dados;
+  const resposta = await chamar(caminho);
   if (!resposta?.ok) {
+    if (antes) return antes.dados;
     throw new Error(resposta?.status === 403 || resposta?.status === 404
       ? 'O Spotify não mostra as músicas desta playlist, mas dá para tocar.'
       : 'Não consegui abrir a playlist agora.');
   }
   const d = await resposta.json();
-  return { faixas: (d.items ?? []).map((i: any) => i.item ?? i.track).filter((m: any) => m?.uri).map(paraTocavel), mais: Boolean(d.next) };
+  const dados = { faixas: (d.items ?? []).map((i: any) => i.item ?? i.track).filter((m: any) => m?.uri).map(paraTocavel), mais: Boolean(d.next) };
+  paginas.set(caminho, { em: Date.now(), dados });
+  return dados;
 }
 
 /** 50 músicas curtidas por vez, das mais novas para as mais antigas. */
@@ -271,12 +372,14 @@ export async function estaoCurtidas(uris: string[]): Promise<boolean[]> {
 
 export async function curtir(uri: string, sim: boolean): Promise<void> {
   const resposta = await chamar(`me/library?${new URLSearchParams({ uris: uri })}`, sim ? 'PUT' : 'DELETE');
-  if (!resposta?.ok) throw new Error('Não consegui mudar as curtidas agora.');
+  if (!resposta?.ok) throw new Error(await motivo(resposta, 'Não consegui mudar as curtidas.'));
+  envelhecer();
 }
 
 export async function adicionarNaPlaylist(id: string, uri: string): Promise<void> {
   const resposta = await chamar(`playlists/${encodeURIComponent(id)}/items`, 'POST', { uris: [uri] });
-  if (!resposta?.ok) throw new Error(resposta?.status === 403 ? 'O Spotify não deixou mexer nesta playlist.' : 'Não consegui adicionar agora.');
+  if (!resposta?.ok) throw new Error(await motivo(resposta, 'Não consegui adicionar a música.'));
+  envelhecer();
 }
 
 export async function procurar(termo: string): Promise<{ musicas: Tocavel[]; albuns: Tocavel[]; playlists: Tocavel[] }> {

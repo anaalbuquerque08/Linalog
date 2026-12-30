@@ -1,7 +1,7 @@
 import { Bookmark, CalendarCheck, CalendarClock, CalendarDays, CalendarOff, Check, ChevronDown, Circle, CheckCheck, Heart, Pause, Play, RotateCcw, Trash2, Trophy, UsersRound } from 'lucide-react';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { apagar, listar, obter, salvar } from '../../data/armazem';
-import { acompanharEpisodios, apagarVez, atualizarSerie, dataDaVez, datarVez, CATEGORIAS_EXTRAS, categoriasDe, lugaresDe,  exibidosDe, marcadosEm, redatar, marcarEpisodios, mudarSituacao, ondeVer, recencia, rever, SITUACOES_SERIE, vezesRevista, vistosDe, type Serie, type Temporada } from '../../data/seriesModelo';
+import { acompanharEpisodios, apagarVez, atualizarSerie, dataDaVez, datarVez, CATEGORIAS_EXTRAS, categoriasDe, lugaresDe,  exibidosDe, marcadosEm, redatar, marcarEpisodios, mudarSituacao, ondeVer, recencia, rever, SITUACOES_SERIE, vezesRevista, viASerieToda, vistosDe, type Serie, type Temporada } from '../../data/seriesModelo';
 import { detalhesDaSerie, episodiosDaTemporada, episodiosGuardados, imagemTmdb, type Detalhes, type Episodio } from '../../data/tmdb';
 import { lerEstilo, variaveisDaJanela } from '../Jogos/estiloJanela';
 import { Janela } from '../Jogos/Janela';
@@ -62,6 +62,32 @@ export function EscolheAno({ valor, semData, aoEscolher }: { valor?: string; sem
   );
 }
 
+/** Um toque para a série inteira, com quem estava junto. */
+function SerieToda({ id, serie }: { id: string; serie: Serie }) {
+  const [aberta, setAberta] = useState(false);
+  const [quem, setQuem] = useState<string[]>([]);
+  const [data, setData] = useState('');
+  const [escolhendo, setEscolhendo] = useState(false);
+  return (
+    <>
+      <button type="button" className="serie__reassistindo" aria-expanded={aberta} onClick={() => setAberta(!aberta)}><CheckCheck size={16} aria-hidden /> Vi a série toda</button>
+      {aberta && (
+        <div className="filme__corrigir">
+          <span>Com quem? (pode deixar em branco)</span>
+          <ComQuem marcadas={quem} mudar={setQuem} />
+          <button type="button" className="quando__pronto" aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)}>Data: {dia(data)}</button>
+          {escolhendo && <EscolheData valor={data} aoEscolher={setData} aoFechar={() => setEscolhendo(false)} />}
+          <button type="button" className="quando__pronto" onClick={() => {
+            if (!confirm(`Marcar todas as temporadas de ${serie.nome} como vistas${quem.length ? ', com quem você escolheu' : ''}${data ? `, em ${dia(data)}` : ''}?`)) return;
+            mudar(id, (s) => viASerieToda(s, quem, data));
+            setAberta(false);
+          }}>Marcar a série toda</button>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Cada vez que a pessoa assistiu vira um botão com a data; toca nele para mudar. */
 function DatasDasVezes({ id, serie, temporada, numeros, aoFechar }: { id: string; serie: Serie; temporada: number; numeros: number[]; aoFechar: () => void }) {
   const [escolhida, setVez] = useState(0);
@@ -69,6 +95,12 @@ function DatasDasVezes({ id, serie, temporada, numeros, aoFechar }: { id: string
   const vez = Math.min(escolhida, total - 1);
   const datasDe = (v: number) => [...new Set(numeros.map((n) => dataDaVez(serie, temporada, n, v)).filter((d) => d !== undefined))];
   const datas = datasDe(vez);
+  /** Põe a data escolhida aqui em tudo o que já foi visto: na temporada ou na série inteira. */
+  const repetir = (serieToda: boolean) => {
+    if (!confirm(`Colocar ${dia(datas[0]!)} em todos os episódios vistos ${serieToda ? 'da série' : 'desta temporada'}? As datas que já existem serão trocadas.`)) return;
+    mudar(id, (s) => Object.entries(s.vistos).filter(([t]) => serieToda || Number(t) === temporada)
+      .reduce((nova, [t, numerosDaTemporada]) => datarVez(nova, Number(t), numerosDaTemporada, vez, datas[0]!), s));
+  };
 
   return (
     <>
@@ -83,6 +115,13 @@ function DatasDasVezes({ id, serie, temporada, numeros, aoFechar }: { id: string
           );
         })}
       </div>
+      {datas.length === 1 && datas[0] && (
+        <div className="vezes__tudo">
+          <span>Assistiu tudo em {dia(datas[0])}?</span>
+          {Object.values(serie.vistos).flat().length > (serie.vistos[temporada]?.length ?? 0) && <button type="button" onClick={() => repetir(true)}>Na série toda</button>}
+          {(serie.vistos[temporada]?.length ?? 0) > numeros.length && <button type="button" onClick={() => repetir(false)}>Na temporada toda</button>}
+        </div>
+      )}
       <EscolheData key={vez} valor={datas.length === 1 ? datas[0]! : ''} aoEscolher={(d) => mudar(id, (s) => datarVez(s, temporada, numeros, vez, d))} aoFechar={aoFechar} />
       {vez > 0 && (
         <button type="button" className="vezes__apagar" onClick={() => {
@@ -302,6 +341,8 @@ export function FichaSerie({ id, serie, aoFechar }: { id: string; serie: Serie; 
             );
           })}
         </div>
+
+        {exibidos > 0 && <SerieToda id={id} serie={serie} />}
 
         {vistos > 0 && (
           <button type="button" className="serie__reassistindo" aria-pressed={Boolean(serie.reassistindo)}

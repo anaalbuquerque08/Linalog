@@ -180,6 +180,22 @@ export function acompanharEpisodios(serie: Serie, temporada: number, numeros: nu
   return { ...serie, comEps };
 }
 
+/**
+ * A série inteira de uma vez: marca tudo o que já foi ao ar e põe, na primeira vez, quem estava junto e a data.
+ * Sem gente ou sem data, o que já estava anotado continua.
+ */
+export function viASerieToda(serie: Serie, ids: string[], data: string): Serie {
+  let nova = serie;
+  for (const t of serie.temporadas) {
+    if (t.exibidos) nova = marcarEpisodios(nova, t.numero, Array.from({ length: t.exibidos }, (_, n) => n + 1), true, data);
+  }
+  for (const [t, numeros] of Object.entries(nova.vistos)) {
+    if (data) nova = datarVez(nova, Number(t), numeros, 0, data);
+    if (ids.length) nova = acompanharEpisodios(nova, Number(t), numeros, ids, 0);
+  }
+  return nova;
+}
+
 /** Corrige o dia em que um episódio foi visto; vazio deixa sem data. */
 export function datarEpisodio(serie: Serie, temporada: number, numero: number, data: string): Serie {
   const datas = { ...serie.datas };

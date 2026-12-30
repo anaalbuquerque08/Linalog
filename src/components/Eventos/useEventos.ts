@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ajustarEventos, type Ajustes } from '../../data/agendaAjustes';
 import { eventosDasFinancas } from '../../data/agendaFinancas';
+import { obter } from '../../data/armazem';
 import { useVersaoDados } from '../../data/useDados';
 import { algumaContaEmDia, eventosEntre, eventosGuardados, type Evento } from '../../data/google';
 
@@ -31,7 +33,8 @@ export function useEventos(de: Date, ate: Date) {
 
   // As datas das finanças entram junto, com ou sem o Google.
   useVersaoDados();
-  const juntos = [...eventos, ...eventosDasFinancas(new Date(inicio), new Date(fim))].sort((a, b) => a.dias[0].localeCompare(b.dias[0]) || a.inicio.localeCompare(b.inicio));
+  const ajustes = obter<Ajustes>('config', 'agendaAjustes') ?? {};
+  const juntos = ajustarEventos([...eventos, ...eventosDasFinancas(new Date(inicio), new Date(fim))], ajustes).sort((a, b) => a.dias[0].localeCompare(b.dias[0]) || a.inicio.localeCompare(b.inicio));
 
   return { eventos: juntos, erro, buscando, atualizar: () => void carregar(true) };
 }

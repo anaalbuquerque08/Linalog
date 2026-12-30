@@ -1,4 +1,6 @@
 import { useNomeSecao } from '../../app/secoes';
+import { obter, salvar } from '../../data/armazem';
+import type { Ajustes } from '../../data/agendaAjustes';
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Secao } from '../../app/secoes';
@@ -40,6 +42,9 @@ function Mes({ aoLiberar, aoOutra, aoSairOutra, aoSair }: { aoLiberar: () => voi
   const visiveis = eventos.filter((e) => { const c = categoriaDe(e, categorias); return espaco === 'pessoal' && filtro ? c.id === filtro : visivel(e); });
   const doDia = (d: string) => visiveis.filter((e) => e.dias.includes(d));
   const escolhido = dataLocal(dia);
+  const ajustes = obter<Ajustes>('config', 'agendaAjustes') ?? {};
+  const excluidos = Object.values(ajustes).filter((a) => a.escondido).length;
+  const restaurar = () => void salvar('config', 'agendaAjustes', Object.fromEntries(Object.entries(ajustes).map(([k, a]) => [k, { ...a, escondido: undefined }])));
   const nome = dia.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
   return (
@@ -77,7 +82,7 @@ function Mes({ aoLiberar, aoOutra, aoSairOutra, aoSair }: { aoLiberar: () => voi
       </div>
 
       <Cartao titulo={dia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}>
-        {doDia(escolhido).length > 0 ? <Eventos itens={doDia(escolhido)} /> : <p className="agenda__nota">Nada marcado neste dia.</p>}
+        {doDia(escolhido).length > 0 ? <Eventos editavel itens={doDia(escolhido)} /> : <p className="agenda__nota">Nada marcado neste dia.</p>}
       </Cartao>
       {balao}
     </div>
@@ -86,6 +91,7 @@ function Mes({ aoLiberar, aoOutra, aoSairOutra, aoSair }: { aoLiberar: () => voi
         ? <Botao onClick={() => setNovo(true)} disabled={!googleEmDia()}><Plus size={16} aria-hidden /> Novo compromisso</Botao>
         : <Botao onClick={aoLiberar}>Liberar para adicionar</Botao>}
       {espaco === 'pessoal' && <Legenda />}
+      {excluidos > 0 && <Botao variante="suave" onClick={restaurar}>Trazer de volta os excluídos ({excluidos})</Botao>}
       <Cartao titulo="Outra conta">
         {outra ? (
           <>

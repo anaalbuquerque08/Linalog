@@ -27,3 +27,7 @@
 
 .balao { position: fixed; z-index: 20; width: min(18rem, calc(100vw - 2rem)); padding: var(--espaco-2); border: 1px solid var(--cor-contorno); border-radius: var(--raio-g); background: var(--cor-cartao); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5); backdrop-filter: blur(18px); max-height: 45vh; overflow: hidden; pointer-events: none; }
 .eventos strong .marca { display: inline; vertical-align: -0.15em; }
+
+.eventos__acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin-top: var(--espaco-2); }
+.eventos__acoes button { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.1rem; padding: 0 var(--espaco-3); border: 1px solid var(--cor-contorno); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: var(--texto-p); cursor: pointer; }
+.eventos .novo-evento { margin-top: var(--espaco-2); }

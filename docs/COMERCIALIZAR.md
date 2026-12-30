@@ -162,3 +162,4 @@ A permissão de ler e criar na agenda é considerada sensível pelo Google ([reg
 - Pesquisa: o que começa com o digitado vem primeiro, ignora acento, aceita uma letra errada e mostra antes o que já é seu.
 - Livros: lista dos lidos sem número de páginas, com preenchimento ali mesmo.
 - Séries: a data de um episódio pode valer para a temporada ou a série toda.
+- Agenda: editar nome, data e categoria e excluir compromissos dentro do app.

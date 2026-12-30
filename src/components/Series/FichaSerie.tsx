@@ -1,7 +1,7 @@
-import { Bookmark, CalendarCheck, CalendarClock, CalendarDays, CalendarOff, Check, ChevronDown, Circle, CheckCheck, Heart, Pause, Play, RotateCcw, Trash2, Trophy, Undo2, UsersRound } from 'lucide-react';
+import { Bookmark, CalendarCheck, CalendarClock, CalendarDays, CalendarOff, Check, ChevronDown, Circle, CheckCheck, Heart, Pause, Play, RotateCcw, Trash2, Trophy, UsersRound } from 'lucide-react';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { apagar, listar, obter, salvar } from '../../data/armazem';
-import { acompanharEpisodios, atualizarSerie, CATEGORIAS_EXTRAS, categoriasDe, lugaresDe, datarEpisodio, datarEpisodios, desfazerRevisao, exibidosDe, marcadosEm, redatar, marcarEpisodios, mudarSituacao, ondeVer, recencia, rever, SITUACOES_SERIE, vezesRevista, vistosDe, type Serie, type Temporada } from '../../data/seriesModelo';
+import { acompanharEpisodios, apagarVez, atualizarSerie, dataDaVez, datarVez, CATEGORIAS_EXTRAS, categoriasDe, lugaresDe,  exibidosDe, marcadosEm, redatar, marcarEpisodios, mudarSituacao, ondeVer, recencia, rever, SITUACOES_SERIE, vezesRevista, vistosDe, type Serie, type Temporada } from '../../data/seriesModelo';
 import { detalhesDaSerie, episodiosDaTemporada, episodiosGuardados, imagemTmdb, type Detalhes, type Episodio } from '../../data/tmdb';
 import { lerEstilo, variaveisDaJanela } from '../Jogos/estiloJanela';
 import { Janela } from '../Jogos/Janela';
@@ -56,6 +56,39 @@ export function EscolheAno({ valor, semData, aoEscolher }: { valor?: string; sem
   );
 }
 
+/** Cada vez que a pessoa assistiu vira um botão com a data; toca nele para mudar. */
+function DatasDasVezes({ id, serie, temporada, numeros, aoFechar }: { id: string; serie: Serie; temporada: number; numeros: number[]; aoFechar: () => void }) {
+  const [escolhida, setVez] = useState(0);
+  const total = 1 + Math.max(0, ...numeros.map((n) => serie.revisoes?.[`${temporada}:${n}`]?.length ?? 0));
+  const vez = Math.min(escolhida, total - 1);
+  const datasDe = (v: number) => [...new Set(numeros.map((n) => dataDaVez(serie, temporada, n, v)).filter((d) => d !== undefined))];
+  const datas = datasDe(vez);
+
+  return (
+    <>
+      <div className="vezes" role="group" aria-label="Qual das vezes">
+        {Array.from({ length: total }, (_, v) => {
+          const d = datasDe(v);
+          return (
+            <button key={v} type="button" aria-pressed={v === vez} onClick={() => setVez(v)}>
+              <small>{v + 1}ª vez</small>
+              <strong>{d.length > 1 ? 'várias datas' : dia(d[0] ?? '')}</strong>
+            </button>
+          );
+        })}
+      </div>
+      <EscolheData key={vez} valor={datas.length === 1 ? datas[0]! : ''} aoEscolher={(d) => mudar(id, (s) => datarVez(s, temporada, numeros, vez, d))} aoFechar={aoFechar} />
+      {vez > 0 && (
+        <button type="button" className="vezes__apagar" onClick={() => {
+          if (!confirm(`Apagar a ${vez + 1}ª vez${numeros.length > 1 ? ' desta temporada' : ' deste episódio'}?`)) return;
+          mudar(id, (s) => apagarVez(s, temporada, numeros, vez));
+          setVez(vez - 1);
+        }}><Trash2 size={14} aria-hidden /> Apagar a {vez + 1}ª vez</button>
+      )}
+    </>
+  );
+}
+
 function Episodios({ id, serie, temporada, quando, setQuando, temporadas }: { id: string; serie: Serie; temporada: Temporada; quando: string; setQuando: (q: string) => void; temporadas: ReactNode }) {
   const [episodios, setEpisodios] = useState<Episodio[] | undefined>(() => episodiosGuardados(Number(id), temporada.numero)?.episodios);
   const [erro, setErro] = useState('');
@@ -72,7 +105,6 @@ function Episodios({ id, serie, temporada, quando, setQuando, temporadas }: { id
   const deHoje = marcadosEm(serie, hoje);
   // O primeiro que já saiu e ainda não foi visto ganha destaque.
   const seguinte = episodios?.find((e) => e.data && e.data <= hoje && !vistos.includes(e.numero))?.numero;
-  const comReprise = vistos.filter((n) => serie.revisoes?.[`${t}:${n}`]?.length);
   // A ponte antiga não manda foto nem duração de nenhum episódio.
   const pontevelha = Boolean(episodios?.some((e) => e.data && e.data <= hoje)) && !episodios!.some((e) => e.imagem || e.minutos);
 
@@ -108,16 +140,11 @@ function Episodios({ id, serie, temporada, quando, setQuando, temporadas }: { id
         {!completa && <button type="button" disabled={temporada.exibidos === 0} onClick={() => mudar(id, (s) => marcarEpisodios(s, t, noAr, true, data))}><Check size={15} aria-hidden /> Vi todos</button>}
         {vistos.length > 0 && <button type="button" onClick={() => mudar(id, (s) => rever(s, t, vistos, data))}><RotateCcw size={15} aria-hidden /> Revi a temporada</button>}
         {vistos.length > 0 && <button type="button" aria-expanded={anos === 'temporada'} onClick={() => setAnos(anos === 'temporada' ? '' : 'temporada')}><CalendarDays size={15} aria-hidden /> Data da temporada</button>}
-        {comReprise.length > 0 && <button type="button" onClick={() => {
-          if (!confirm(`Tirar a última reprise de ${comReprise.length} ${comReprise.length === 1 ? 'episódio' : 'episódios'} desta temporada?`)) return;
-          mudar(id, (s) => comReprise.reduce((serie, n) => desfazerRevisao(serie, t, n), s));
-        }}><Undo2 size={15} aria-hidden /> Desfazer reprise</button>}
       </div>
       {anos === 'temporada' && (
         <div className="filme__corrigir">
-          <span>Visto em, para os {vistos.length} episódios vistos desta temporada</span>
-          <EscolheData valor={vistos.every((n) => serie.datas?.[`${t}:${n}`] === serie.datas?.[`${t}:${vistos[0]}`]) ? serie.datas?.[`${t}:${vistos[0]}`] ?? '' : ''}
-            aoEscolher={(d) => mudar(id, (s) => datarEpisodios(s, t, vistos, d))} aoFechar={() => setAnos('')} />
+          <span>Datas da temporada ({vistos.length} {vistos.length === 1 ? 'episódio visto' : 'episódios vistos'})</span>
+          <DatasDasVezes id={id} serie={serie} temporada={t} numeros={vistos} aoFechar={() => setAnos('')} />
         </div>
       )}
       {deHoje > 0 && (
@@ -137,7 +164,6 @@ function Episodios({ id, serie, temporada, quando, setQuando, temporadas }: { id
           const visto = vistos.includes(e.numero);
           const futuro = !e.data || e.data > hoje;
           const revisoes = serie.revisoes?.[`${t}:${e.numero}`] ?? [];
-          const primeira = serie.datas?.[`${t}:${e.numero}`];
           const proximo = e.numero === seguinte;
           const vezesCom = serie.comEps?.[`${t}:${e.numero}`];
           const aberto = visto && junto?.numero === e.numero ? Math.min(junto.vez, revisoes.length) : undefined;
@@ -195,20 +221,7 @@ function Episodios({ id, serie, temporada, quando, setQuando, temporadas }: { id
               )}
               {visto && corrigindo === e.numero && (
                 <div className="filme__corrigir">
-                  <span>Visto em <b>{dia(primeira ?? '')}</b></span>
-                  <EscolheData valor={primeira ?? ''} aoEscolher={(d) => mudar(id, (s) => datarEpisodio(s, t, e.numero, d))} aoFechar={() => setCorrigindo(undefined)} />
-                  {vistos.length > 1 && (
-                    <button type="button" className="quando__pronto" onClick={() => {
-                      if (!confirm(`Colocar "${dia(primeira ?? '')}" nos ${vistos.length} episódios vistos desta temporada?`)) return;
-                      mudar(id, (s) => datarEpisodios(s, t, vistos, primeira ?? ''));
-                    }}>Usar na temporada toda</button>
-                  )}
-                  {revisoes.length > 0 && (
-                    <span>
-                      Revi: {revisoes.map(dia).join(', ')}
-                      <button type="button" className="quando__pronto" onClick={() => mudar(id, (s) => desfazerRevisao(s, t, e.numero))}>desfazer a última</button>
-                    </span>
-                  )}
+                  <DatasDasVezes id={id} serie={serie} temporada={t} numeros={[e.numero]} aoFechar={() => setCorrigindo(undefined)} />
                 </div>
               )}
             </li>

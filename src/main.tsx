@@ -22,7 +22,7 @@ import './theme/global.css';
 import './theme/floresta.css';
 import './theme/fundos.css';
 import { App } from './app/App';
-import { ligarToque } from './app/toque';
+import { ligarToque, religarImagens } from './app/toque';
 import { concluirConexao } from './data/spotify';
 import { receberRetornoSteam } from './data/steam';
 
@@ -37,6 +37,7 @@ const desenhar = () =>
 
 receberRetornoSteam();
 ligarToque();
+religarImagens();
 
 // Se a página está voltando do Spotify, termina a conexão antes de desenhar.
 concluirConexao().catch(console.error).finally(desenhar);

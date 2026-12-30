@@ -37,7 +37,8 @@ export default defineConfig({
           options: {
             cacheName: 'imagens-tmdb',
             // Com CORS a resposta não é "opaca", que ocuparia muito mais espaço no aparelho.
-            fetchOptions: { mode: 'cors', credentials: 'omit' },
+            // 'reload' ignora uma cópia antiga no cache do Safari, guardada sem CORS, que quebrava algumas imagens.
+            fetchOptions: { mode: 'cors', credentials: 'omit', cache: 'reload' },
             cacheableResponse: { statuses: [200] },
             expiration: { maxEntries: 600, maxAgeSeconds: 30 * 24 * 3600, purgeOnQuotaError: true },
           },

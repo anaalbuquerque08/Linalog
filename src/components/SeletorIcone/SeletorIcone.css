@@ -2,6 +2,16 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--toque-minimo), 1fr));
   gap: var(--espaco-2);
+  max-height: 22rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.seletor-icone__grupo {
+  grid-column: 1 / -1;
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
 }
 
 .seletor-icone__item {
@@ -25,4 +35,25 @@
 
 .seletor-icone__imagem {
   border: 1px dashed var(--cor-destaque);
+}
+
+.seletor-icone__meu {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.seletor-icone__meu input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--toque-minimo);
+}
+
+.seletor-icone__meu button {
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-destaque);
+  border-radius: var(--raio-p);
+  background: transparent;
+  cursor: pointer;
 }

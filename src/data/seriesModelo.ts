@@ -192,6 +192,40 @@ export function datarEpisodio(serie: Serie, temporada: number, numero: number, d
 export const datarEpisodios = (serie: Serie, temporada: number, numeros: number[], data: string): Serie =>
   numeros.reduce((s, n) => datarEpisodio(s, temporada, n, data), serie);
 
+/** A data de uma das vezes (0 é a primeira); `undefined` quando o episódio não teve essa vez. */
+export function dataDaVez(serie: Serie, temporada: number, numero: number, vez: number): string | undefined {
+  const chave = `${temporada}:${numero}`;
+  if (vez === 0) return serie.vistos[temporada]?.includes(numero) ? serie.datas?.[chave] ?? '' : undefined;
+  return serie.revisoes?.[chave]?.[vez - 1];
+}
+
+/** Muda a data de uma das vezes, só nos episódios que tiveram essa vez. */
+export function datarVez(serie: Serie, temporada: number, numeros: number[], vez: number, data: string): Serie {
+  if (vez === 0) return datarEpisodios(serie, temporada, numeros, data);
+  const revisoes = { ...serie.revisoes };
+  for (const n of numeros) {
+    const chave = `${temporada}:${n}`;
+    if (revisoes[chave]?.[vez - 1] !== undefined) revisoes[chave] = revisoes[chave].map((d, i) => (i === vez - 1 ? data : d));
+  }
+  return { ...serie, revisoes };
+}
+
+/** Apaga uma reprise (a 1ª vez só sai desmarcando o episódio), com quem estava nela. */
+export function apagarVez(serie: Serie, temporada: number, numeros: number[], vez: number): Serie {
+  if (vez === 0) return serie;
+  const revisoes = { ...serie.revisoes };
+  const comEps = { ...serie.comEps };
+  for (const n of numeros) {
+    const chave = `${temporada}:${n}`;
+    if (revisoes[chave]?.[vez - 1] === undefined) continue;
+    const resto = revisoes[chave].filter((_, i) => i !== vez - 1);
+    if (resto.length) revisoes[chave] = resto;
+    else delete revisoes[chave];
+    if (comEps[chave]) comEps[chave] = comEps[chave].filter((_, i) => i !== vez);
+  }
+  return { ...serie, revisoes, comEps };
+}
+
 /** Quantas marcações (vistos e reprises) estão com este dia. */
 export const marcadosEm = (s: Serie, dia: string) => [...Object.values(s.datas ?? {}), ...Object.values(s.revisoes ?? {}).flat()].filter((d) => d === dia).length;
 

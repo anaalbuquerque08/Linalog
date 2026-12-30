@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { faltamDe, atualizarSerie, categoriasDe, recapDoAno, marcadosEm, redatar, datarEpisodio, rever, desfazerRevisao, revistosDe, vezesRevista, anosVistos, novidadesDe, marcarEpisodios, mudarSituacao, recencia, curiosidadesDoAno, lugaresDe, logosPorServico, type Serie } from '../src/data/seriesModelo.ts';
+import { faltamDe, atualizarSerie, categoriasDe, recapDoAno, marcadosEm, redatar, datarEpisodio, rever, desfazerRevisao, revistosDe, vezesRevista, dataDaVez, datarVez, apagarVez, anosVistos, novidadesDe, marcarEpisodios, mudarSituacao, recencia, curiosidadesDoAno, lugaresDe, logosPorServico, type Serie } from '../src/data/seriesModelo.ts';
 
 const ambiente: Record<string, string> = { SUPABASE_URL: 'https://projeto.test', TMDB_TOKEN: 'token-de-teste' };
 Object.assign(globalThis, { Deno: { serve: () => {}, env: { get: (n: string) => ambiente[n] } } });
@@ -106,4 +106,16 @@ test('o mesmo serviço em planos e revendas vira um só', () => {
   const plataformas = ['Netflix', 'Netflix Standard with Ads', 'HBO Max', 'HBO Max Amazon Channel', 'Disney Plus', 'Amazon Prime Video with Ads', 'Paramount+ Amazon Channel'];
   assert.deepEqual(lugaresDe({ ...serie(), plataformas }), ['Netflix', 'HBO Max', 'Disney+', 'Prime Video', 'Paramount+']);
   assert.equal(logosPorServico({ 'HBO Max Amazon Channel': '/b.png', 'HBO Max': '/a.png' })['HBO Max'], '/a.png');
+});
+
+test('cada vez assistida tem a própria data, que dá para mudar e apagar', () => {
+  let s = marcarEpisodios(serie(), 1, [1, 2], true, '2024-01-01');
+  s = rever(rever(s, 1, [1, 2], ''), 1, [1], '2025');
+  s = datarVez(s, 1, [1, 2], 1, '2024-06');
+  assert.equal(dataDaVez(s, 1, 2, 1), '2024-06');
+  assert.equal(dataDaVez(s, 1, 2, 2), undefined);
+  s = apagarVez(s, 1, [1, 2], 1);
+  assert.equal(dataDaVez(s, 1, 1, 1), '2025');
+  assert.equal(dataDaVez(s, 1, 2, 1), undefined);
+  assert.equal(dataDaVez(s, 1, 1, 0), '2024-01-01');
 });

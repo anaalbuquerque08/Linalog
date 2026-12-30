@@ -26,6 +26,17 @@ export function tocarClique(): void {
   onda.stop(agora + 0.07);
 }
 
+/** Uma imagem do TMDB que falhou ganha mais uma chance, num endereço que não está em cache nenhum. */
+export function religarImagens(): void {
+  addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.tentou || !img.src.startsWith('https://image.tmdb.org/')) return;
+    img.dataset.tentou = 'sim';
+    img.removeAttribute('srcset');
+    img.src = `${img.src.split('?')[0]}?de-novo`;
+  }, true);
+}
+
 export function ligarToque(): void {
   // Nada de levantar um link ou uma imagem com o dedo e arrastar para fora.
   addEventListener('dragstart', (e) => e.preventDefault());

@@ -355,3 +355,9 @@
 .serie .serie__lixo:hover { border-color: #d9506b; color: #d9506b; }
 /* O banner vai quase até a borda, para o X ficar inteiro dentro dele. */
 .janela.janela:has(.serie) .serie__capa { margin-inline: -1.25rem; }
+
+.vezes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+:root .vezes button { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-width: 6.5rem; padding: 0.4rem 0.75rem; border: 1px solid var(--cor-contorno); border-radius: var(--raio-p); background: none; color: inherit; font: inherit; font-size: var(--texto-p); text-align: left; cursor: pointer; }
+.vezes button small { color: var(--cor-texto-suave); font-size: 0.7rem; }
+:root .vezes button[aria-pressed='true'] { border-color: var(--cor-destaque); background: var(--cor-destaque-suave); }
+:root .vezes__apagar { display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start; padding: 0.3rem 0; border: 0; background: none; color: var(--cor-texto-suave); font: inherit; font-size: var(--texto-p); cursor: pointer; }

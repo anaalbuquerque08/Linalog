@@ -40,20 +40,45 @@
 .seletor-icone__meu {
   grid-column: 1 / -1;
   display: flex;
+  align-items: center;
   gap: var(--espaco-2);
+  padding: 0 0.3rem 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 99px;
+  background: var(--cor-campo);
 }
 
-.seletor-icone__meu input {
+:root .seletor-icone__meu input {
   flex: 1;
   min-width: 0;
   min-height: var(--toque-minimo);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--texto-p);
+  outline: none;
 }
 
-.seletor-icone__meu button {
-  min-height: var(--toque-minimo);
-  padding: 0 var(--espaco-3);
-  border: 1px solid var(--cor-destaque);
-  border-radius: var(--raio-p);
-  background: transparent;
+.seletor-icone__meu:focus-within {
+  border-color: var(--cor-destaque);
+}
+
+:root .seletor-icone__meu button {
+  flex: none;
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-4);
+  border: 0;
+  border-radius: 99px;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font: inherit;
+  font-size: var(--texto-p);
+  font-weight: 700;
   cursor: pointer;
+}
+
+:root .seletor-icone__meu button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

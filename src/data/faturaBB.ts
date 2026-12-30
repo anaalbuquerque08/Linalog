@@ -92,6 +92,7 @@ export function lerFaturaBB(linhas: string[]): FaturaLida {
 export function palpiteDeArea(origem: string): string | undefined {
   // Do mais específico para o mais geral: a primeira que bate vale.
   const pistas: [RegExp, string][] = [
+    [/\biof\b/, 'juros'], [/consorcio|\bdisal\b/, 'transporte'], [/rede ?mix/, 'mercado'],
     [/99\*|uber|posto|combust|\bestac|\bmetro\b|onibus/, 'transporte'], [/atakad|atacad|supermerc|mercadinho|hortifr|\bmercado\b(?! ?(livre|pago))/, 'mercado'],
     [/odonto|farma|drogaria|drogasil|ultrapopular|clinica|medic|dentista|academia|smart ?fit|wellhub/, 'saude'],
     [/google|anthropic|claude|chat ?gpt|netflix|spotify|amazon ?prime|prime ?video|disney|hbo|\bmax\b|paramount|globoplay|icloud|youtube|assinatura/, 'assinaturas'],
@@ -100,8 +101,8 @@ export function palpiteDeArea(origem: string): string | undefined {
     [/renner|riachuelo|youcom|\bc&a\b|\bzara\b|hering|marisa|shein|roupa|vestido|blusa|calca|\btenis\b|sapato|arezzo|centauro|\bnike\b|adidas/, 'roupas'],
     [/petshop|pet ?shop|petz|cobasi|veterin|\bracao\b/, 'pet'], [/latam|airbnb|booking|\bhotel\b|pousada|decolar|passagem/, 'viagem'],
     [/\bcurso\b|faculdade|udemy|alura|escola|livraria|papelaria/, 'estudo'], [/cinema|cinemark|ingresso|steam|playstation|xbox|nintendo|\bshow\b|teatro/, 'lazer'],
-    [/aluguel|condominio|energia|\bluz\b|\benel\b|saneamento|internet|leroy|tok ?stok|moveis/, 'casa'],
-    [/restaur|lanch|pizza|burger|ifood|subway|acai|empada|brigadeiro|padaria|cafeteria|sorvete/, 'comida'],
+    [/aluguel|condominio|energia|\bluz\b|\benel\b|saneamento|embasa|conta de agua|internet|leroy|tok ?stok|moveis/, 'casa'],
+    [/restaur|lanch|pizza|burger|ifood|subway|acai|empada|brigadeiro|padaria|cafeteria|sorvete|\bagua\b|\bsuco\b|refri|bebida|cerveja|chopp|vinho/, 'comida'],
     [/mercado ?livre|shopee|tiktok|amazon|aliexpress|temu|lojas/, 'compras'],
   ];
   const limpa = simplificar(origem);

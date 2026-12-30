@@ -1,4 +1,4 @@
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus, Smile } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { comprimirImagem, paraDataUrl } from '../../data/comprimirImagem';
 import { Icone } from '../Icone/Icone';
@@ -39,11 +39,12 @@ export function SeletorIcone({ valor, aoEscolher }: { valor: NomeIcone; aoEscolh
   return (
     <div className="seletor-icone">
       <div className="seletor-icone__meu">
+        <Smile size={18} aria-hidden />
         <input
           value={emoji}
           onChange={(e) => setEmoji(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); usarEmoji(); } }}
-          placeholder="Meu ícone: digite um emoji"
+          placeholder="Ou digite um emoji"
           aria-label="Meu ícone: digite um emoji"
         />
         <button type="button" onClick={usarEmoji} disabled={!emoji.trim()}>Usar</button>

@@ -28,7 +28,7 @@ function sigla(texto: string, fundo: string, cor = '#ffffff') {
   return ({ className, size = 22 }: Props & { strokeWidth?: number; style?: CSSProperties }) =>
     createElement('svg', { className, width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true },
       createElement('rect', { width: 24, height: 24, rx: 6, fill: fundo }),
-      createElement('text', { x: 12, y: 12.5, fill: cor, textAnchor: 'middle', dominantBaseline: 'central', fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: texto.length > 2 ? 8 : texto.length > 1 ? 11 : 14 }, texto));
+      createElement('text', { x: 12, y: 12.5, fill: cor, textAnchor: 'middle', dominantBaseline: 'central', fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: texto.length > 2 ? Math.min(11, 34 / texto.length) : texto.length > 1 ? 11 : 14 }, texto));
 }
 
 type Desenho = [string, Record<string, string | number>];
@@ -56,6 +56,8 @@ const disney = colorido('0 0 24 24', '#0b1a5c', [
 ]);
 
 export const MARCAS = {
+  renner: sigla('renner', '#d5001c'), youcom: sigla('youcom', '#111111'), riachuelo: sigla('R', '#111111'),
+  redemix: sigla('mix', '#e30613', '#ffffff'), atacadao: sigla('AT', '#00703c', '#ff8a00'),
   paramount: marca(siParamountplus), max: marca(siMax), appletv: marca(siAppletv, '#111111'), youtubemusic: marca(siYoutubemusic),
   deezer: marca(siDeezer), twitch: marca(siTwitch), primevideo: sigla('prime', '#1399ff'), disney,
   globoplay: sigla('glo', '#fa2e46'), gemini: marca(siGooglegemini), chatgpt: sigla('AI', '#10a37f'), googledrive: marca(siGoogledrive, '#ffffff', '#1a73e8'),
@@ -84,6 +86,7 @@ export const MARCAS = {
 
 /** Como cada marca costuma aparecer no extrato ou no que a pessoa digita, já sem acentos. */
 export const PISTAS_DE_MARCA: [RegExp, keyof typeof MARCAS][] = [
+  [/subway/, 'ifood'], [/renner/, 'renner'], [/you ?com|yukon/, 'youcom'], [/riachuelo/, 'riachuelo'], [/rede ?mix/, 'redemix'], [/ata[ck]ad[ao]o/, 'atacadao'],
   // Os nomes compridos antes dos curtos que estão dentro deles.
   [/youtube ?music/, 'youtubemusic'], [/prime ?video|amazon ?prime/, 'primevideo'], [/google ?drive|google ?one/, 'googledrive'], [/google ?play/, 'googleplay'],
   [/gemini/, 'gemini'], [/apple ?tv/, 'appletv'], [/icloud/, 'icloud'], [/kindle/, 'kindle'], [/amazon|amzn/, 'amazon'],

@@ -12,11 +12,11 @@ import { cartoes, dinheiro, fatura, gastos, nomesDasAreas, recorrentes, salvarCa
 import { fixosPagos, lancamentosDoMes, somar, totaisPor, type Fatura } from '../../data/financasModelo';
 import { CampoData } from '../CampoData/CampoData';
 import { Cartao } from '../Cartao/Cartao';
-import { Icone } from '../Icone/Icone';
 import { todasPessoas } from '../Pessoas/Pessoas';
 import { Cartoes } from './Cadastros';
 import { CampoValor } from './CampoValor';
 import { Selos } from './Selos';
+import { IconeGasto } from './IconeGasto';
 import { Plastico } from './Plastico';
 
 interface Props {
@@ -161,7 +161,7 @@ export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar 
               return (
                 <li key={`${l.id}-${l.numero}`}>
                   <button type="button" onClick={() => editar(l.id)}>
-                    <span className="gastos__icone"><Icone nome={l.icone ?? area?.icone ?? 'cartao'} cor={area?.cor} /></span>
+                    <IconeGasto nome={l.icone ?? area?.icone ?? 'cartao'} cor={area?.cor} />
                     <span className="gastos__texto"><strong>{l.descricao || area?.nome || 'Gasto'}</strong><small>{[new Date(`${l.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }), l.de > 1 && `parcela ${l.numero} de ${l.de}`, l.pessoa && pessoas.get(l.pessoa)].filter(Boolean).join(' · ')}</small><Selos l={l} /></span>
                     <b>{dinheiro(l.noMes)}</b>
                     <Pencil size={14} className="gastos__lapis" aria-hidden />

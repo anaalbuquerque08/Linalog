@@ -92,3 +92,12 @@ test('o nome do gasto sugere a área', async () => {
   assert.equal(palpiteDeArea('MERCADOLIVRE*XYZ'), 'compras');
   assert.equal(palpiteDeArea('Mercado do bairro'), 'mercado');
 });
+
+test('o nome do extrato leva à área certa', async () => {
+  const { palpiteDeArea } = await import('../src/data/faturaBB.ts');
+  assert.equal(palpiteDeArea('DISAL ADMINISTRADORA DE CONSORCIOS'), 'transporte');
+  assert.equal(palpiteDeArea('REDE MIX PITUBA'), 'mercado');
+  assert.equal(palpiteDeArea('ATACADAO 123'), 'mercado');
+  assert.equal(palpiteDeArea('agua mineral'), 'comida');
+  assert.equal(palpiteDeArea('conta de agua embasa'), 'casa');
+});

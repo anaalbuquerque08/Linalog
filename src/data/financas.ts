@@ -1,4 +1,4 @@
-import { iconeGenerico, marcaDe, type NomeIcone } from '../components/Icone/catalogo';
+import { iconeGenerico, marcaDe, sugerirIcone, type NomeIcone } from '../components/Icone/catalogo';
 // Leitura e gravação das finanças. O que vem de fábrica aparece sem ser gravado; só o que mudar é guardado.
 import { apagar, listar, obter, salvar } from './armazem';
 import { AREAS_PADRAO, escreverDolar, escreverValor, juntar, type Area, type CartaoBanco, type Entrada, type Fatura, type Gasto, type Loja, type Recorrente, type Reserva } from './financasModelo';
@@ -33,6 +33,8 @@ export interface Ajustes {
   marcas?: boolean;
   /** As áreas novas já foram criadas e os gastos sem área, separados. */
   organizado?: boolean;
+  /** Qual versão das regras de reconhecimento já passou pelo que estava salvo. */
+  reconhecido?: number;
   limpeza?: boolean;
   repassesAcertados?: boolean;
   extratoCarregado?: string;
@@ -83,6 +85,25 @@ export function organizarAreas() {
     if (area && area !== g.area) void salvarGasto(id, { ...g, area });
   }
   void ajustar({ organizado: true });
+}
+
+const REGRAS = 2;
+/**
+ * Passa as regras novas pelo que já estava salvo, uma vez: ícone e área do que o nome deixa claro
+ * são trocados, mesmo que já houvesse outros. Foto enviada pela pessoa fica.
+ */
+export function reconhecerGastos() {
+  if ((ajustes().reconhecido ?? 0) >= REGRAS || !gastos().length) return;
+  const lista = areas();
+  const rever = <T extends { icone?: NomeIcone; area?: string }>(colecao: string, id: string, d: T, nome: string, comArea = true) => {
+    const icone = d.icone?.startsWith('data:') ? d.icone : (sugerirIcone(nome) ?? d.icone);
+    const area = comArea ? (areaDaLoja(nome, lista) ?? d.area) : d.area;
+    if (icone !== d.icone || area !== d.area) void salvar(colecao, id, { ...d, icone, area });
+  };
+  for (const { id, dados: g } of gastos()) rever('gastos', id, g, `${g.descricao ?? ''} ${g.origem ?? ''}`);
+  for (const { id, dados: l } of listar<Loja>('lojas')) rever('lojas', id, l, `${l.nome ?? ''} ${id}`);
+  for (const { id, dados: r } of recorrentes()) if (!r.imagem) rever('recorrentes', id, r, r.nome, r.tipo !== 'entrada');
+  void ajustar({ reconhecido: REGRAS });
 }
 
 /** Limpeza pedida uma vez, listada no arquivo local. A foto do que sai vira a do salário em dólar. */

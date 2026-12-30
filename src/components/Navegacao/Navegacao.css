@@ -123,7 +123,6 @@
 
 :root[data-icones='coloridos'] .navegacao__item .icone {
   color: var(--tom);
-  fill: color-mix(in srgb, var(--tom) 28%, transparent);
   transition: transform 0.2s;
 }
 

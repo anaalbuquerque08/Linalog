@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { cartoes, dinheiro, gastos, nomesDasAreas, nomesDosCartoes, recorrentes } from '../../data/financas';
 import { EMPRESAS, FORMAS, fixosPagos, lancamentosDoMes, somar } from '../../data/financasModelo';
 import { Cartao } from '../Cartao/Cartao';
-import { Icone } from '../Icone/Icone';
+import { IconeGasto } from './IconeGasto';
 import { todasPessoas } from '../Pessoas/Pessoas';
 import { Banco } from './Bancos';
 import { Conta, PorDia } from './Conta';
@@ -94,7 +94,7 @@ export function Saidas({ mes, anotar, irMes, editar, editarCartoes }: Props) {
                 const area = areas.get(l.area ?? '');
                 return (
                   <button type="button" onClick={() => editar(l.id)}>
-                    <span className="gastos__icone"><Icone nome={l.icone ?? area?.icone ?? 'carteira'} cor={area?.cor} /></span>
+                    <IconeGasto nome={l.icone ?? area?.icone ?? 'carteira'} cor={area?.cor} />
                     <span className="gastos__texto">
                       <strong>{l.descricao || area?.nome || 'Gasto'}</strong>
                       <small>{[FORMAS[l.forma], nomes.get(l.cartao ?? '')?.nome, area?.nome, l.de > 1 && `${l.numero}/${l.de}`, l.pessoa && pessoas.get(l.pessoa)].filter(Boolean).join(' · ')}</small>

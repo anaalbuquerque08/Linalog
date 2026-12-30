@@ -342,3 +342,7 @@
 :root .fin__procura input { flex: 1; min-width: 0; min-height: var(--toque-minimo); border: 0; background: none; color: inherit; font: inherit; }
 :root .gastos li.reembolso > button:first-child { flex: 1; width: auto; }
 :root .gastos li.reembolso > .reembolso__recebi { display: block; flex: none; width: auto; padding: 0 var(--espaco-3); }
+
+.gastos__icone--bola { width: 2rem; height: 2rem; border-radius: 50%; color: #fff; }
+.gastos__icone.gastos__icone--bola .icone { width: 1.15rem; height: 1.15rem; color: #fff !important; }
+.gastos__icone--bola b { font-size: 1.1rem; line-height: 1; }

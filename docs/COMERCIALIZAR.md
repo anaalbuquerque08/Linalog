@@ -151,3 +151,5 @@ A permissão de ler e criar na agenda é considerada sensível pelo Google ([reg
 - Livros: escolher vários de uma vez e mandar para uma estante ou para o Kindle (desenho do aparelho com as capas); quem já tem lugar não aparece na escolha. Três abas (Minha estante, Meu Kindle e Não tenho mais), com listas para "Não tenho mais" e "Li de outra pessoa", que não contam na estante.
 - Livros: trazer a biblioteca do Kindle pelo catálogo CSV do Calibre.
 - Livros: livro emprestado aparece apagado, dizendo com quem está; a lombada pega a cor da capa.
+- Livros: trazer as capas direto da pasta da biblioteca do Calibre.
+- Livros: selo na capa de quem só existe no Kindle.

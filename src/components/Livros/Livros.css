@@ -637,3 +637,6 @@ span.resenha__capa { cursor: default; }
 .estante .estante__abas button[aria-selected='true'] { border-bottom: 2px solid var(--cor-destaque); }
 
 .estante .estante__abas { display: grid; grid-template-columns: repeat(3, 1fr); }
+
+/* Só existe no Kindle */
+.livro__kindle { position: absolute; left: 0.2rem; bottom: 0.2rem; z-index: 1; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: rgb(20 20 22 / 0.85); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }

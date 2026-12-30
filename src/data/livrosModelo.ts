@@ -440,6 +440,20 @@ export function livrosDoKindle(texto: string, hoje: string): Livro[] {
   });
 }
 
+/** O título escrito no "metadata.opf" que o Calibre guarda junto de cada capa. */
+export function tituloDoOpf(opf: string): string | undefined {
+  const sinais: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  return /<dc:title[^>]*>([^<]+)<\/dc:title>/.exec(opf)?.[1]!
+    .replace(/&(#x?[0-9a-f]+|\w+);/gi, (tudo, s: string) => (s[0] === '#' ? String.fromCodePoint(Number(`0${s.slice(1)}`.replace(/^0(?!x)/i, ''))) : sinais[s] ?? tudo))
+    .trim();
+}
+
+/** Qual livro do app recebe a capa de um título do Calibre. A escolhida à mão para um livro de papel fica. */
+export function quemRecebeCapa(atuais: { id: string; dados: Livro }[], titulo: string) {
+  const chave = semSubtitulo(titulo);
+  return atuais.find(({ dados }) => semSubtitulo(dados.titulo) === chave && (!dados.capa || (!dados.tenho && !dados.capa.startsWith('data:'))));
+}
+
 /** Marca como "no Kindle" o que já está na estante e separa o que é novo. */
 export function juntarKindle(atuais: { id: string; dados: Livro }[], novos: Livro[]) {
   const porTitulo = new Map(atuais.map((a) => [semSubtitulo(a.dados.titulo), a]));

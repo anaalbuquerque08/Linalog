@@ -164,3 +164,11 @@ test('mandar para o Kindle não tira o livro da estante', () => {
   const m = { ...l, ...irPara(l, 'kindle') };
   assert.deepEqual([m.tenho, m.estante, m.formatos], [true, 'a', ['Kindle']]);
 });
+
+test('capas do Calibre: título do opf e quem recebe', async () => {
+  const { tituloDoOpf, quemRecebeCapa } = await import('../src/data/livrosModelo.ts');
+  assert.equal(tituloDoOpf('<dc:title>Um &amp; Outro &#233;</dc:title>'), 'Um & Outro é');
+  const l = (id: string, dados: object) => ({ id, dados: { titulo: 'Livro Inventado', situacao: 'nenhum' as const, lidas: [], criada: '', mexida: 0, ...dados } });
+  assert.equal(quemRecebeCapa([l('1', { capa: 'https://x/y.jpg' })], 'livro inventado')?.id, '1');
+  assert.equal(quemRecebeCapa([l('2', { capa: 'https://x/y.jpg', tenho: true })], 'Livro Inventado'), undefined);
+});

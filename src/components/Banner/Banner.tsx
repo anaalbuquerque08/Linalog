@@ -1,4 +1,5 @@
 import { Check, Pencil } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTema } from '../../theme/ContextoTema';
 import { Companheiro } from '../Companheiro/Companheiro';
 import { ImagemEditavel } from '../ImagemEditavel/ImagemEditavel';
@@ -8,6 +9,18 @@ const periodoDe = (hora: number) => (hora >= 5 && hora < 12 ? 'manha' : hora >= 
 
 // Pinheiros em posições fixas: [x %, altura]
 const PINHEIROS = [[52, 46], [56, 66], [60, 52], [78, 58], [83, 78], [88, 54], [93, 68], [97, 48]];
+
+const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+/** Só o relógio se redesenha, e só quando o minuto muda. */
+function Relogio() {
+  const [texto, setTexto] = useState(horaAgora);
+  useEffect(() => {
+    const intervalo = setInterval(() => setTexto(horaAgora()), 1000);
+    return () => clearInterval(intervalo);
+  }, []);
+  return <time>{texto}</time>;
+}
 
 interface Props {
   titulo: string;
@@ -49,7 +62,7 @@ export function Banner({ titulo, subtitulo, inicial, hora, editando, aoEditar }:
         </button>
         <div className="banner__texto">
           <h1>{titulo}</h1>
-          <p>{subtitulo}</p>
+          <p>{subtitulo} · <Relogio /></p>
         </div>
         {p.companheiro !== 'nenhum' && (
           <div className="banner__pet" title={p.nomeCompanheiro || undefined}>

@@ -19,3 +19,11 @@
   font-size: var(--texto-p);
   text-align: center;
 }
+
+.entrar__marca { margin-bottom: var(--espaco-5); text-align: center; }
+.entrar__marca h1 { margin: 0; font-family: 'Cormorant Garamond Variable', serif; font-size: 3.25rem; font-weight: 600; letter-spacing: 0.04em; line-height: 1; }
+.entrar__marca p { margin: var(--espaco-2) 0 0; color: var(--cor-texto-suave); font-size: var(--texto-m); }
+.entrar .cartao { padding: var(--espaco-5); box-shadow: var(--sombra); }
+.entrar__ou { display: flex; align-items: center; gap: var(--espaco-3); margin: 0; }
+.entrar__ou::before, .entrar__ou::after { content: ''; flex: 1; height: 1px; background: var(--cor-borda); }
+:root .entrar__trocar { align-self: center; padding: var(--espaco-2); border: 0; background: none; color: var(--cor-texto-suave); font: inherit; font-size: var(--texto-p); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -133,22 +133,23 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
-  visual: 'floresta',
+  visual: 'vidro',
   tituloApp: 'Linalog',
   mensagem: '',
-  corBarra: '#3f5a34',
+  corBarra: '#3a3632',
   corTexto: '',
   corTextoLateral: '',
   corTextoBanner: '',
   cartoesOrdem: [],
   cartoesOcultos: [],
   tema: 'auto',
-  corDestaque: '#c4704f',
+  // De fábrica é neutro; as cores ficam para os temas que a pessoa escolher.
+  corDestaque: '#6d645b',
   ...ESTILOS.vidro.valores,
   opacidadeVeu: 0.2,
   desfoqueFundo: 0,
   moldura: 10,
-  fundo: 'aurora',
+  fundo: 'grafite',
   cantinho: true,
   companheiro: 'gato',
   nomeCompanheiro: '',

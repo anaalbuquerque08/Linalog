@@ -1,6 +1,6 @@
 :root {
-  --cor-destaque: #c4704f;
-  --cor-sobre-destaque: #2b1d16;
+  --cor-destaque: #6d645b;
+  --cor-sobre-destaque: #ffffff;
 }
 
 :root[data-tema='claro'] {

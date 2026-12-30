@@ -12,9 +12,13 @@
   color: #fff;
 }
 
-.banner--manha { background: linear-gradient(#a9c4cf, #ece3cf); --serra: #46604a; --meio: #6d8668; --longe: #93a89a; --astro: #f6e7b8; }
-.banner--tarde { background: linear-gradient(#c49a96, #ecd3b0); --serra: #47503c; --meio: #74735a; --longe: #9d8d80; --astro: #f4d9a0; }
-.banner--noite { background: linear-gradient(#1c2740, #46506b); --serra: #16251f; --meio: #243630; --longe: #39485a; --astro: #e9e6d4; }
+/* De fábrica, a paisagem é neutra; o verde fica só no visual Floresta. */
+.banner--manha { background: linear-gradient(#c3c4c8, #ece7e0); --serra: #6a645e; --meio: #8d8680; --longe: #aca6a0; --astro: #f5ecd9; }
+.banner--tarde { background: linear-gradient(#b0a29c, #e2d5c6); --serra: #564e49; --meio: #766c66; --longe: #968a83; --astro: #f2e2c4; }
+.banner--noite { background: linear-gradient(#1f1e22, #47454b); --serra: #1b1a1c; --meio: #29282c; --longe: #3b393f; --astro: #e8e4da; }
+:root[data-visual='floresta'] .banner--manha { background: linear-gradient(#a9c4cf, #ece3cf); --serra: #46604a; --meio: #6d8668; --longe: #93a89a; --astro: #f6e7b8; }
+:root[data-visual='floresta'] .banner--tarde { background: linear-gradient(#c49a96, #ecd3b0); --serra: #47503c; --meio: #74735a; --longe: #9d8d80; --astro: #f4d9a0; }
+:root[data-visual='floresta'] .banner--noite { background: linear-gradient(#1c2740, #46506b); --serra: #16251f; --meio: #243630; --longe: #39485a; --astro: #e9e6d4; }
 
 .banner__imagem,
 .banner__paisagem {

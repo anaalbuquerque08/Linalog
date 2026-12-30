@@ -55,7 +55,11 @@ export default function Entrar() {
 
   return (
     <main className="entrar">
-      <Cartao titulo={criando ? 'Criar conta' : 'Entrar no Linalog'}>
+      <header className="entrar__marca">
+        <h1>Linalog</h1>
+        <p>Seu planner e diário, do seu jeito.</p>
+      </header>
+      <Cartao titulo={criando ? 'Criar conta' : 'Entrar'}>
         <form className="entrar__formulario" onSubmit={enviar}>
           {temGoogle && (
             <>
@@ -68,9 +72,9 @@ export default function Entrar() {
             value={senha} onChange={(e) => setSenha(e.target.value)} />
           <Aviso texto={aviso} />
           <Botao type="submit" disabled={enviando}>{criando ? 'Criar conta' : 'Entrar'}</Botao>
-          <Botao variante="suave" onClick={() => { setCriando(!criando); setAviso(''); }}>
+          <button type="button" className="entrar__trocar" onClick={() => { setCriando(!criando); setAviso(''); }}>
             {criando ? 'Já tenho conta' : 'Criar uma conta'}
-          </Botao>
+          </button>
         </form>
       </Cartao>
     </main>

@@ -93,3 +93,11 @@ test('baixa mais de uma página', async () => {
   await sincronizar(b.local, remoto);
   assert.equal(b.dados.size, 1234);
 });
+
+test('exclusão nunca manda dados nulos, que o banco recusa', async () => {
+  const { remoto, linhas } = servidor();
+  const a = aparelho();
+  a.editar('1', null, 1, true);
+  await sincronizar(a.local, remoto);
+  assert.deepEqual(linhas.get('1')?.dados, {});
+});

@@ -83,6 +83,17 @@
   display: grid;
 }
 
+/* Tablet em pé: todas as seções na barra de baixo, sem o "Mais". */
+@media (min-width: 37.5rem) and (max-width: 51.99rem) {
+  .navegacao { display: flex; flex-wrap: wrap; }
+  /* A troca de espaço fica numa linha só dela, como no celular. */
+  .navegacao .troca-espaco { flex: 1 0 100%; }
+  .navegacao__item { flex: 1 1 0; min-width: 0; font-size: 0.68rem; }
+  .navegacao__item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .navegacao__mais, .navegacao__veu { display: none; }
+  .navegacao__extras, .navegacao__extras--aberto { display: contents; }
+}
+
 /* Computador: barra lateral com todas as seções. */
 @media (min-width: 52rem) {
   .navegacao {

@@ -39,7 +39,8 @@ export async function sincronizar(local: Local, remoto: Remoto): Promise<void> {
   const pendentes = local.todos().filter((r) => r.pendente);
   for (let i = 0; i < pendentes.length; i += LOTE) {
     const lote = pendentes.slice(i, i + LOTE);
-    await remoto.enviar(lote.map(({ pendente: _, ...r }) => r));
+    // Exclusão não tem conteúdo, mas a coluna do banco não aceita nulo.
+    await remoto.enviar(lote.map(({ pendente: _, ...r }) => ({ ...r, dados: r.dados ?? {} })));
     // Só deixa de ser pendente o que não mudou enquanto era enviado.
     await local.gravar(
       lote

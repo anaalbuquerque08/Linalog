@@ -108,3 +108,6 @@ h2 {
 
 /* Todo botão afunda um pouco ao toque. */
 :where(button:not(:disabled)):active { scale: 0.97; }
+
+/* Só rolagem: sem zoom de pinça nem de toque duplo. O tamanho da letra se ajusta em Personalizar. */
+html, body { touch-action: pan-x pan-y; }

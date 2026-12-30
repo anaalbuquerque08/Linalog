@@ -27,6 +27,8 @@ export function tocarClique(): void {
 }
 
 export function ligarToque(): void {
+  // Como num aplicativo, sem zoom de pinça (o Safari ignora o que vem no viewport).
+  addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   const parado = matchMedia('(prefers-reduced-motion: reduce)');
   addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;

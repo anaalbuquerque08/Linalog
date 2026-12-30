@@ -3,8 +3,8 @@
   position: fixed;
   inset: auto var(--espaco-3) calc(var(--espaco-3) + env(safe-area-inset-bottom));
   z-index: 10;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  display: flex;
+  flex-direction: column;
   padding: var(--espaco-1);
 }
 
@@ -21,8 +21,15 @@
   box-shadow: var(--sombra);
 }
 
-.navegacao__mais {
-  grid-column: 5;
+/* A fileira de seções: arrasta para o lado quando não cabe. */
+.navegacao__trilho {
+  position: relative;
+  display: flex;
+  justify-content: safe center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
 }
 
 .navegacao__marca {
@@ -56,42 +63,10 @@
   color: var(--cor-destaque-texto);
 }
 
-.navegacao__veu {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background: rgb(0 0 0 / 0.35);
-}
-
-.navegacao__extras {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + var(--espaco-2));
-  left: 0;
-  display: none;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--espaco-2);
-  padding: var(--espaco-3);
-  border: 1px solid var(--cor-contorno);
-  border-radius: var(--raio-g);
-  background: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
-  backdrop-filter: var(--vidro);
-  box-shadow: var(--sombra);
-}
-
-.navegacao__extras--aberto {
-  display: grid;
-}
-
-/* Tablet em pé: todas as seções na barra de baixo, sem o "Mais". */
-@media (min-width: 37.5rem) and (max-width: 51.99rem) {
-  .navegacao { display: flex; flex-wrap: wrap; }
-  /* A troca de espaço fica numa linha só dela, como no celular. */
-  .navegacao .troca-espaco { flex: 1 0 100%; }
-  .navegacao__item { flex: 1 1 0; min-width: 0; font-size: 0.68rem; }
-  .navegacao__item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .navegacao__mais, .navegacao__veu { display: none; }
-  .navegacao__extras, .navegacao__extras--aberto { display: contents; }
+/* Só o ícone; o nome aparece na seção aberta. */
+@media (max-width: 51.99rem) {
+  .navegacao__item { flex: 0 0 auto; flex-direction: row; gap: var(--espaco-2); min-width: 3.4rem; padding: 0 var(--espaco-3); scroll-snap-align: center; }
+  .navegacao__item:not(.active) span { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Computador: barra lateral com todas as seções. */
@@ -128,21 +103,8 @@
     font-weight: 500;
   }
 
-  .navegacao__mais,
-  .navegacao__veu {
-    display: none;
-  }
-
-  .navegacao__extras {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    gap: var(--espaco-1);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    backdrop-filter: none;
-    box-shadow: none;
+  .navegacao__trilho {
+    display: contents;
   }
 }
 

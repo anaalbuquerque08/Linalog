@@ -111,3 +111,15 @@ h2 {
 
 /* Só rolagem: sem zoom de pinça nem de toque duplo. O tamanho da letra se ajusta em Personalizar. */
 html, body { touch-action: pan-x pan-y; }
+
+/* A tela não balança ao ser puxada, e o que está por trás de uma janela não rola junto. */
+html, body { overflow-x: clip; overscroll-behavior: none; }
+html:has(dialog:modal) { overflow: hidden; }
+dialog { overflow-x: hidden; overscroll-behavior: contain; }
+
+/* No toque: segurar o dedo não seleciona, não levanta nem abre o menu do Safari. */
+@media (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  a, img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+  input, textarea, [contenteditable='true'] { -webkit-user-select: text; user-select: text; }
+}

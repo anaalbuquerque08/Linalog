@@ -1,5 +1,4 @@
-import { Ellipsis } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { SECOES, useNomeSecao, type Secao } from '../../app/secoes';
 import { useEspaco, useEspacos } from '../../data/espaco';
@@ -22,9 +21,9 @@ function Item({ secao }: { secao: Secao }) {
   );
 }
 
-/** Barra inferior no celular (com "Mais") e barra lateral no computador. */
+/** Barra inferior que se arrasta (celular e tablet em pé) e barra lateral no computador. */
 export function Navegacao() {
-  const [aberto, setAberto] = useState(false);
+  const trilho = useRef<HTMLDivElement>(null);
   const { preferencias } = useTema();
   const { pathname } = useLocation();
   useVersaoDados();
@@ -37,43 +36,24 @@ export function Navegacao() {
     ? SECOES.filter((s) => s.fixa || !acompanhar || acompanhar.includes(s.id))
     : SECOES.filter((s) => doEspaco.includes(s.id));
   const irPara = useNavigate();
-  const principais = visiveis.slice(0, 4);
-  const extras = visiveis.slice(4);
-  const emExtra = extras.some((s) => s.caminho === pathname);
-
-  useEffect(() => setAberto(false), [pathname]);
+  // A seção aberta fica sempre à vista na barra.
+  useEffect(() => {
+    const barra = trilho.current;
+    const ativo = barra?.querySelector<HTMLElement>('.active');
+    if (barra && ativo) barra.scrollTo({ left: ativo.offsetLeft - (barra.clientWidth - ativo.offsetWidth) / 2, behavior: 'smooth' });
+  }, [pathname, espaco]);
 
   // Ao trocar de espaço, sai de uma seção que não existe nele.
   useEffect(() => {
     if (espaco !== 'pessoal' && !visiveis.some((s) => s.caminho === pathname)) irPara('/');
   }, [espaco, visiveis, pathname, irPara]);
 
-  useEffect(() => {
-    if (!aberto) return;
-    const fechar = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false);
-    window.addEventListener('keydown', fechar);
-    return () => window.removeEventListener('keydown', fechar);
-  }, [aberto]);
-
   return (
     <nav className="navegacao" aria-label="Seções">
       <strong className="navegacao__marca">{preferencias.tituloApp || 'Linalog'}</strong>
       <TrocaEspaco />
-      {principais.map((s) => (
-        <Item key={s.id} secao={s} />
-      ))}
-      {extras.length > 0 && <button
-        type="button"
-        className={`navegacao__item navegacao__mais ${emExtra ? 'active' : ''}`}
-        aria-expanded={aberto}
-        onClick={() => setAberto(!aberto)}
-      >
-        <Ellipsis size={22} aria-hidden />
-        <span>Mais</span>
-      </button>}
-      {aberto && <div className="navegacao__veu" onClick={() => setAberto(false)} />}
-      <div className={`navegacao__extras ${aberto ? 'navegacao__extras--aberto' : ''}`}>
-        {extras.map((s) => (
+      <div className="navegacao__trilho" ref={trilho}>
+        {visiveis.map((s) => (
           <Item key={s.id} secao={s} />
         ))}
       </div>

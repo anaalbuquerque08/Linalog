@@ -27,8 +27,13 @@ export function tocarClique(): void {
 }
 
 export function ligarToque(): void {
-  // Como num aplicativo, sem zoom de pinça (o Safari ignora o que vem no viewport).
-  addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  // Nada de levantar um link ou uma imagem com o dedo e arrastar para fora.
+  addEventListener('dragstart', (e) => e.preventDefault());
+  // Como num aplicativo, sem zoom de pinça. O Safari ignora o viewport, então é preciso barrar o gesto
+  // em cada etapa e também o arrasto com dois dedos.
+  for (const gesto of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(gesto, (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => e.touches.length > 1 && e.preventDefault(), { passive: false });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
   const parado = matchMedia('(prefers-reduced-motion: reduce)');
   addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;

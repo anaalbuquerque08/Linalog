@@ -153,3 +153,11 @@ A permissão de ler e criar na agenda é considerada sensível pelo Google ([reg
 - Livros: livro emprestado aparece apagado, dizendo com quem está; a lombada pega a cor da capa.
 - Livros: trazer as capas direto da pasta da biblioteca do Calibre.
 - Livros: selo na capa de quem só existe no Kindle.
+- Livros: datas de leitura com o dia, só o mês ou só o ano.
+- Livros: resenha com título.
+- Livros: ver por autor e juntar os parecidos (autor ou gênero) em cada estante.
+- Livros: os botões de importar do Kindle e do Calibre saíram da tela depois do primeiro uso; para vender, voltar com a importação em Ajustes.
+- Livros: data digitada (dia, mês ou ano) e atualizar a leitura sem gerar postagem.
+- Filmes: situação "Assistindo" para o que parou no meio.
+- Pesquisa: o que começa com o digitado vem primeiro, ignora acento, aceita uma letra errada e mostra antes o que já é seu.
+- Livros: lista dos lidos sem número de páginas, com preenchimento ali mesmo.

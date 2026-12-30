@@ -1,10 +1,10 @@
 import { Check, Search, Tv } from 'lucide-react';
+import { buscar } from '../../data/busca';
 import { useState, type ReactNode } from 'react';
 import { imagemTmdb } from '../../data/tmdb';
 import { lerEstilo, variaveisDaJanela } from '../Jogos/estiloJanela';
 import { Janela } from '../Jogos/Janela';
 
-const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Grade de pôsteres para pôr ou tirar várias séries de uma vez. */
 export function Escolher<T extends { nome: string; capa?: string }>({ titulo, itens, tem, alternar, aoFechar, marca = <Check size={18} aria-hidden /> }: {
@@ -17,7 +17,8 @@ export function Escolher<T extends { nome: string; capa?: string }>({ titulo, it
   marca?: ReactNode;
 }) {
   const [busca, setBusca] = useState('');
-  const achadas = [...itens].sort((a, b) => a.dados.nome.localeCompare(b.dados.nome, 'pt-BR')).filter((m) => simples(m.dados.nome).includes(simples(busca)));
+  const ordenadas = [...itens].sort((a, b) => a.dados.nome.localeCompare(b.dados.nome, 'pt-BR'));
+  const achadas = buscar(ordenadas, busca, (m) => [m.dados.nome]);
   const escolhidas = itens.filter((m) => tem(m.dados)).length;
   return (
     <Janela titulo={titulo} aoFechar={aoFechar} estilo={variaveisDaJanela(lerEstilo())}>

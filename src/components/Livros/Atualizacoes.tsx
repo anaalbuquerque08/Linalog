@@ -38,6 +38,18 @@ export function Atualizacoes({ livro, mudar }: { livro: Livro; mudar: (m: Partia
     setRascunho(vazio());
   };
 
+  /** Anota onde está sem data e sem virar postagem. */
+  const soGuardar = () => {
+    const n = Math.max(0, Number(rascunho.numero) || 0);
+    mudar({
+      paginaAtual: porPagina ? Math.min(n, livro.paginas!) : livro.paginas ? Math.round((Math.min(n, 100) / 100) * livro.paginas) : undefined,
+      porcento: porPagina ? undefined : Math.min(100, Math.round(n)),
+      paradoEm: undefined,
+      ...(['quero', 'nenhum', 'abandonado'].includes(livro.situacao) && { situacao: 'lendo' as const }),
+    });
+    setRascunho(vazio());
+  };
+
   const trocar = (porcento: boolean) => {
     setEmPorcento(porcento);
     setRascunho({ ...rascunho, numero: '' });
@@ -70,6 +82,7 @@ export function Atualizacoes({ livro, mudar }: { livro: Livro; mudar: (m: Partia
           <input type="date" aria-label="Data" value={rascunho.data} onChange={(e) => setRascunho({ ...rascunho, data: e.target.value })} />
           {livro.paginas && <button type="button" className="compor__link" onClick={() => trocar(porPagina)}>{porPagina ? 'Anotar em %' : 'Anotar em página'}</button>}
           {rascunho.id && <button type="button" className="compor__link" onClick={() => setRascunho(vazio())}>Cancelar</button>}
+          {!rascunho.id && <button type="button" className="compor__link" disabled={rascunho.numero === ''} title="Atualiza o quanto você leu, sem data e sem postagem" onClick={soGuardar}>Só guardar, sem postar</button>}
           <button type="submit" className="compor__postar">{rascunho.id ? 'Salvar' : 'Postar'}</button>
         </div>
       </form>

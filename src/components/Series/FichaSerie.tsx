@@ -51,6 +51,12 @@ export function EscolheAno({ valor, semData, aoEscolher }: { valor?: string; sem
   return (
     <div className="eps__anos" role="group" aria-label="Escolher o ano">
       {ANOS.map((a) => <button key={a} type="button" aria-pressed={valor === a} onClick={() => aoEscolher(a)}>{a}</button>)}
+      <label className="eps__anos-outro">Outro ano
+        <input type="text" inputMode="numeric" maxLength={4} placeholder="Ex.: 2012" defaultValue={valor && !ANOS.includes(valor) ? valor : ''} onChange={(e) => {
+          const ano = Number(e.target.value);
+          if (ano >= 1900 && ano <= new Date().getFullYear()) aoEscolher(e.target.value);
+        }} />
+      </label>
       {semData && <button type="button" className="eps__anos-sem" onClick={() => aoEscolher('')}>Deixar sem data</button>}
     </div>
   );

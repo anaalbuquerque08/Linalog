@@ -1,9 +1,10 @@
 import { ArrowUpRight, BookMarked, BookOpen, Check, ChevronLeft, Clock, Dices, Heart, Library, PenLine, Plus, Search, Target, X, Tablet } from 'lucide-react';
+import { buscar, combina } from '../../data/busca';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
 import { listar, salvar } from '../../data/armazem';
 import { buscarLivros, mesmoLivro, type Achado } from '../../data/livrosBusca';
-import { anoDaMeta, porcentoDe, type Livro } from '../../data/livrosModelo';
+import { anoDaMeta, paginasLidas, porcentoDe, type Livro } from '../../data/livrosModelo';
 import { useVersaoDados } from '../../data/useDados';
 import { Capa } from '../Capa/Capa';
 import { Carrossel } from '../Carrossel/Carrossel';
@@ -57,6 +58,10 @@ function Busca({ meus, abrir }: { meus: Guardado[]; abrir: (id: string) => void 
   }, [termo]);
 
   const meuIgual = (a: Achado) => meus.find((m) => mesmoLivro(a, m.dados));
+  // Os seus aparecem na hora, antes dos da internet.
+  const seus = termo.length >= 2 ? buscar(meus, termo, (m) => [m.dados.titulo, m.dados.autor]).slice(0, 5) : [];
+  const deFora = achados?.filter((a) => !seus.includes(meuIgual(a)!))
+    .sort((a, b) => combina(termo, b.titulo, b.autor) - combina(termo, a.titulo, a.autor));
   const criar = (achado: Achado) => {
     const id = crypto.randomUUID();
     void salvar('livros', id, { ...achado, situacao: 'quero', lidas: [], criada: hoje(), mexida: Date.now() } satisfies Livro);
@@ -76,7 +81,16 @@ function Busca({ meus, abrir }: { meus: Guardado[]; abrir: (id: string) => void 
           {aviso && <p className="pesquisa__aviso" role="status">{aviso}</p>}
           {!achados && !aviso && <div className="pesquisa__espera" role="status" aria-label="Procurando…"><i /><i /><i /></div>}
           <ul className="achados">
-            {achados?.map((a, n) => {
+            {seus.map(({ id, dados }) => (
+              <li key={id}>
+                <button type="button" onClick={() => { setBusca(''); abrir(id); }} aria-label={`Abrir ${dados.titulo}`}>
+                  <CapaLivro livro={dados} />
+                  <span><strong>{dados.titulo}</strong><small><Check size={12} aria-hidden /> {dados.autor}</small></span>
+                  <b aria-hidden>Abrir</b>
+                </button>
+              </li>
+            ))}
+            {deFora?.map((a, n) => {
               const meu = meuIgual(a);
               return (
                 <li key={n}>
@@ -180,7 +194,7 @@ export function Livros({ voltar }: { voltar: () => void }) {
   const favoritos = nela('favoritos');
   const lidosEm = (a: string) => meus.filter((m) => m.dados.lidas.some((d) => d.startsWith(a))).sort((x, y) => terminou(y.dados).localeCompare(terminou(x.dados)));
   const anos = [...new Set(meus.flatMap((m) => m.dados.lidas.map((d) => d.slice(0, 4))).filter(Boolean))].sort().reverse();
-  const paginas = meus.reduce((n, m) => n + m.dados.lidas.length * (m.dados.paginas ?? 0), 0);
+  const paginas = meus.reduce((n, m) => n + paginasLidas(m.dados), 0);
   const escolhido = meus.find((m) => m.id === aberto);
 
   const contador = (n: number, um: string, varios: string, l: string) => (
@@ -207,6 +221,7 @@ export function Livros({ voltar }: { voltar: () => void }) {
                   {contador(paginas, 'página lida', 'páginas lidas', 'lido')}
                 </ul>
               )}
+              {nela('sempaginas').length > 0 && <button type="button" className="jogos__link" onClick={() => ir('sempaginas')}>{quantos(nela('sempaginas').length)} que você leu sem número de páginas</button>}
               {lendo.length > 0 && (
                 <section className="jogos__secao">
                   <h2>Lendo agora</h2>

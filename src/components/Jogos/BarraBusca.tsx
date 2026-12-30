@@ -1,4 +1,5 @@
 import { Check, Gamepad2, Plus, Search, X } from 'lucide-react';
+import { combina } from '../../data/busca';
 import { useEffect, useState } from 'react';
 import { obter, salvar } from '../../data/armazem';
 import { appidDe, type Item, type Marca } from '../../data/jogosModelo';
@@ -8,7 +9,6 @@ import { enderecoDaCapa } from './CapaJogo';
 const PROCURANDO = 'Procurando…';
 
 /** Para comparar nomes sem ligar para maiúsculas nem acentos. */
-const simples = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 interface Props {
   /** Jogos que a pessoa já tem, para abrir em vez de adicionar de novo. */
@@ -27,7 +27,7 @@ export function BarraBusca({ itens, lista, abrir, aMao }: Props) {
   const termo = busca.trim();
   // O que já é dela e a Steam não trouxe, como os jogos adicionados à mão.
   const meus = termo.length < 2 ? [] : itens
-    .filter((i) => !i.oculto && simples(i.nome).includes(simples(termo)) && !achados.some((j) => j.appid === i.appid))
+    .filter((i) => !i.oculto && combina(termo, i.nome) > 0 && !achados.some((j) => j.appid === i.appid))
     .slice(0, 4);
 
   // Espera a pessoa parar de digitar antes de perguntar à Steam.

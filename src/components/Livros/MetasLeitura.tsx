@@ -1,4 +1,5 @@
 import { Award, BookOpen, CalendarDays, Check, Crown, FileText, Flag, Flame, Footprints, Gauge, Hourglass, Layers, Library, Lock, Medal, Mountain, PenLine, RotateCcw, Plus, Route, Search, Shapes, Sparkles, Sprout, Star, Target, Timer, Trophy, X, Zap } from 'lucide-react';
+import { combina } from '../../data/busca';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { obter, salvar } from '../../data/armazem';
 import { andamentoDaMeta, anoDaMeta, type Livro, type Meta } from '../../data/livrosModelo';
@@ -10,7 +11,6 @@ import { Confete } from '../Jogos/Sorteio';
 type Guardado = { id: string; dados: Livro };
 
 const lerMetas = () => obter<{ anos: Record<string, Meta> }>('config', 'metasLeitura')?.anos ?? {};
-const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const numero = (n: number) => n.toLocaleString('pt-BR');
 
 function marcar(id: string, ano: string | undefined) {
@@ -103,7 +103,7 @@ export function MetasLeitura({ livros, abrir }: { livros: Guardado[]; abrir: (id
   ] as const;
 
   const paraColocar = livros.filter((m) => !m.dados.lidas.length || m.dados.meta === ano)
-    .filter((m) => simples(`${m.dados.titulo} ${m.dados.autor ?? ''}`).includes(simples(busca)))
+    .filter((m) => combina(busca, m.dados.titulo, m.dados.autor) > 0)
     .sort((x, y) => Number(y.dados.meta === ano) - Number(x.dados.meta === ano) || Number(y.dados.situacao === 'quero') - Number(x.dados.situacao === 'quero') || x.dados.titulo.localeCompare(y.dados.titulo, 'pt-BR'));
 
   return (

@@ -63,6 +63,7 @@ export interface Livro {
   lidas: string[];
   nota?: number;
   resenha?: string;
+  resenhaTitulo?: string;
   /** 'AAAA-MM-DD' em que a resenha foi escrita. */
   resenhaEm?: string;
   inicioEm?: string;
@@ -440,13 +441,72 @@ export function livrosDoKindle(texto: string, hoje: string): Livro[] {
   });
 }
 
-/** O título escrito no "metadata.opf" que o Calibre guarda junto de cada capa. */
-export function tituloDoOpf(opf: string): string | undefined {
+/**
+ * A data digitada: "12/03/2024", "03/2024" ou só "2024". Vazio apaga; o que não for data volta undefined.
+ */
+export function lerDataDigitada(texto: string, hoje: string): string | undefined {
+  const t = texto.trim();
+  if (!t) return '';
+  const m = /^(?:(?:(\d{1,2})[/.-])?(\d{1,2})[/.-])?(\d{4})$/.exec(t) ?? /^(\d{2})(\d{2})(\d{4})$/.exec(t);
+  if (!m) return undefined;
+  const [, dia, mes, ano] = m;
+  const data = [ano, mes?.padStart(2, '0'), dia?.padStart(2, '0')].filter(Boolean).join('-');
+  if (Number(ano) < 1900 || data > hoje.slice(0, data.length)) return undefined;
+  if (mes && (Number(mes) < 1 || Number(mes) > 12)) return undefined;
+  if (dia && (Number(dia) < 1 || Number(dia) > new Date(Number(ano), Number(mes), 0).getDate())) return undefined;
+  return data;
+}
+
+/** Cada leitura terminada vale o livro inteiro; a que está no meio (ou parou) vale até onde foi. */
+export function paginasLidas(l: Livro): number {
+  const noMeio = ['lendo', 'relendo', 'abandonado'].includes(l.situacao)
+    ? l.paginaAtual ?? Math.round(((l.porcento ?? 0) / 100) * (l.paginas ?? 0))
+    : 0;
+  return l.lidas.length * (l.paginas ?? 0) + noMeio;
+}
+
+/** Põe lado a lado o que é parecido: por autor, ou por gênero e, dentro dele, por autor. Sem informação, no fim. */
+export function juntarParecidos<T extends Item>(livros: T[], por: 'autor' | 'genero'): T[] {
+  const chaves = ({ dados: l }: T) => [...(por === 'genero' ? [l.generos?.[0] ?? ''] : []), l.autor ?? '', l.titulo].map(simples);
+  return [...livros].sort((a, b) => {
+    const [x, y] = [chaves(a), chaves(b)];
+    for (const [n, v] of x.entries()) {
+      const d = Number(!v) - Number(!y[n]) || v.localeCompare(y[n]!, 'pt-BR');
+      if (d) return d;
+    }
+    return 0;
+  });
+}
+
+/** Troca "&amp;" e afins pelos sinais de verdade. */
+function semCodigos(t: string): string {
   const sinais: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-  return /<dc:title[^>]*>([^<]+)<\/dc:title>/.exec(opf)?.[1]!
+  return t
     .replace(/&(#x?[0-9a-f]+|\w+);/gi, (tudo, s: string) => (s[0] === '#' ? String.fromCodePoint(Number(`0${s.slice(1)}`.replace(/^0(?!x)/i, ''))) : sinais[s] ?? tudo))
     .trim();
 }
+
+/** O título escrito no "metadata.opf" que o Calibre guarda junto de cada capa. */
+export function tituloDoOpf(opf: string): string | undefined {
+  const titulo = /<dc:title[^>]*>([^<]+)<\/dc:title>/.exec(opf)?.[1];
+  return titulo && semCodigos(titulo);
+}
+
+/** As etiquetas que a pessoa pôs no Calibre viram gêneros, na frente dos que já havia; GL vem primeiro. */
+export function generosComCalibre(atuais: string[] | undefined, opf: string): string[] {
+  const etiquetas = [...opf.matchAll(/<dc:subject>([^<]+)<\/dc:subject>/g)].map((m) => semCodigos(m[1]!)).filter((t) => t !== 'Catálogo');
+  const ehGl = (t: string) => Number(/^gl\b/i.test(t));
+  return [...new Set([...etiquetas.sort((a, b) => ehGl(b) - ehGl(a)), ...(atuais ?? [])])];
+}
+
+/** O número de páginas guardado na coluna "#páginas" do Calibre. */
+export function paginasDoCalibre(opf: string): number | undefined {
+  const coluna = /name="calibre:user_metadata:#p[^"]*ginas" content="([^"]*)"/.exec(opf)?.[1];
+  const n = Number(coluna && /"#value#": (\d+)/.exec(semCodigos(coluna))?.[1]);
+  return n > 0 ? n : undefined;
+}
+
+export const acharPorTitulo = <T extends Item>(livros: T[], titulo: string) => livros.find((m) => semSubtitulo(m.dados.titulo) === semSubtitulo(titulo));
 
 /** Qual livro do app recebe a capa de um título do Calibre. A escolhida à mão para um livro de papel fica. */
 export function quemRecebeCapa(atuais: { id: string; dados: Livro }[], titulo: string) {

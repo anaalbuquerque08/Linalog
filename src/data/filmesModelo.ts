@@ -12,7 +12,8 @@ export interface Filme {
   temas?: string[];
   categorias?: string[];
   plataformas?: string[];
-  situacao: 'quero' | 'visto';
+  /** 'assistindo': parou no meio e pretende terminar. */
+  situacao: 'quero' | 'assistindo' | 'visto';
   /** Uma por vez que viu: 'AAAA-MM-DD', 'AAAA-MM', só o ano ou '' sem data. A primeira é ver; as outras, rever. */
   vistas: string[];
   /** Com quem viu, na mesma ordem de `vistas`: ids das pessoas. */

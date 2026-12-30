@@ -172,3 +172,39 @@ test('capas do Calibre: título do opf e quem recebe', async () => {
   assert.equal(quemRecebeCapa([l('1', { capa: 'https://x/y.jpg' })], 'livro inventado')?.id, '1');
   assert.equal(quemRecebeCapa([l('2', { capa: 'https://x/y.jpg', tenho: true })], 'Livro Inventado'), undefined);
 });
+
+test('juntar parecidos: por autor e por gênero, sem informação no fim', async () => {
+  const { juntarParecidos } = await import('../src/data/livrosModelo.ts');
+  const l = (titulo: string, autor?: string, genero?: string) => ({ dados: { titulo, ...(autor && { autor }), ...(genero && { generos: [genero] }), situacao: 'nenhum' as const, lidas: [], criada: '', mexida: 0 } });
+  const todos = [l('C'), l('B', 'Zeca', 'Drama'), l('A', 'Ana', 'Romance'), l('D', 'Zeca', 'Drama')];
+  assert.deepEqual(juntarParecidos(todos, 'autor').map((m) => m.dados.titulo), ['A', 'B', 'D', 'C']);
+  assert.deepEqual(juntarParecidos(todos, 'genero').map((m) => m.dados.titulo), ['B', 'D', 'A', 'C']);
+});
+
+test('etiquetas do Calibre viram gêneros, com GL na frente', async () => {
+  const { generosComCalibre } = await import('../src/data/livrosModelo.ts');
+  const opf = '<dc:subject>Romance</dc:subject><dc:subject>GL Novel</dc:subject><dc:subject>Catálogo</dc:subject>';
+  assert.deepEqual(generosComCalibre(['Ficção', 'Romance'], opf), ['GL Novel', 'Romance', 'Ficção']);
+});
+
+test('data digitada: dia, mês ou só o ano', async () => {
+  const { lerDataDigitada } = await import('../src/data/livrosModelo.ts');
+  const ler = (t: string) => lerDataDigitada(t, '2026-12-30');
+  assert.deepEqual(['12/03/2024', '3/2024', '2012', '12032024', ''].map(ler), ['2024-03-12', '2024-03', '2012', '2024-03-12', '']);
+  assert.deepEqual(['31/02/2024', '13/2024', '2030', 'ontem'].map(ler), [undefined, undefined, undefined, undefined]);
+});
+
+test('páginas lidas contam a leitura em andamento', async () => {
+  const { paginasLidas } = await import('../src/data/livrosModelo.ts');
+  const l = { titulo: 'x', criada: '', mexida: 0, paginas: 200 };
+  assert.equal(paginasLidas({ ...l, situacao: 'lendo', lidas: [], paginaAtual: 50 }), 50);
+  assert.equal(paginasLidas({ ...l, situacao: 'relendo', lidas: [''], porcento: 10 }), 220);
+  assert.equal(paginasLidas({ ...l, situacao: 'lido', lidas: [''], paginaAtual: 150 }), 200);
+});
+
+test('páginas vindas da coluna do Calibre', async () => {
+  const { paginasDoCalibre } = await import('../src/data/livrosModelo.ts');
+  const opf = '<meta name="calibre:user_metadata:#páginas" content="{&quot;datatype&quot;: &quot;int&quot;, &quot;#value#&quot;: 321}"/>';
+  assert.equal(paginasDoCalibre(opf), 321);
+  assert.equal(paginasDoCalibre('<dc:title>x</dc:title>'), undefined);
+});

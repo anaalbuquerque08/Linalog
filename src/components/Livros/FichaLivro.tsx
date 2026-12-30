@@ -1,9 +1,9 @@
 import { SeletorCor } from '../SeletorCor/SeletorCor';
-import { BookMarked, Gift, HandHelping, Heart, ImagePlus, RotateCcw, Search, Tablet, Target, Trash2, X } from 'lucide-react';
+import { BookMarked, Gift, HandHelping, Heart, ImagePlus, RotateCcw, Search, Tablet, Target, Trash2, X, CalendarDays } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { apagar, listar, obter, salvar } from '../../data/armazem';
 import { comprimirImagem, paraDataUrl } from '../../data/comprimirImagem';
-import { anoDaMeta, comecouEm, estaLendo, FORA, FORMATOS, irPara, lugarFora, GENEROS_LIVRO, mudarSituacaoLivro, ORIGENS, porcentoDe, type Livro, type SituacaoLivro } from '../../data/livrosModelo';
+import { anoDaMeta, comecouEm, estaLendo, FORA, FORMATOS, irPara, lerDataDigitada, lugarFora, GENEROS_LIVRO, mudarSituacaoLivro, ORIGENS, porcentoDe, type Livro, type SituacaoLivro } from '../../data/livrosModelo';
 import { lerEstilo, variaveisDaJanela } from '../Jogos/estiloJanela';
 import { Janela } from '../Jogos/Janela';
 import { ComQuem, type Pessoa } from '../Pessoas/Pessoas';
@@ -16,12 +16,42 @@ import { Tags } from './Tags';
 import { Generos } from '../Series/Generos';
 import { lerPrateleiras } from './Estante';
 import { NovoLivro } from './NovoLivro';
+import { dataDoFilme } from '../../data/filmesModelo';
+import { EscolheData } from '../Series/EscolheData';
 
 const hoje = () => new Date().toLocaleDateString('sv');
-const dia = (d: string) => d.split('-').reverse().join('/');
+/** O dia, o mês ou só o ano, como foi anotado. */
+const dia = dataDoFilme;
 const NOMES: Record<SituacaoLivro, string> = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Li', relendo: 'Relendo', abandonado: 'Abandonei', nenhum: 'Sem marcar' };
 /** A ficha mostra uma parte de cada vez, como a das séries. */
 const ABAS = [['leitura', 'Atualizações'], ['resenha', 'Resenha'], ['copia', 'Meu exemplar'], ['dados', 'Dados']] as const;
+
+/** Uma data de leitura: dá para digitar ou escolher, como nas séries. */
+function DataDeLeitura({ nome, valor, mudar, tirar }: { nome: string; valor: string; mudar: (d: string) => void; tirar?: () => void }) {
+  const [aberta, setAberta] = useState(false);
+  const [errada, setErrada] = useState(false);
+  const escrita = valor.split('-').reverse().join('/');
+  const gravar = (campo: HTMLInputElement) => {
+    if (campo.value === escrita) return setErrada(false);
+    const data = lerDataDigitada(campo.value, hoje());
+    setErrada(data === undefined);
+    if (data !== undefined) mudar(data);
+  };
+  return (
+    <div className={aberta ? 'livro__quando livro__quando--aberta' : 'livro__quando'}>
+      <span>{nome}</span>
+      <span className="livro__data">
+        {/* A chave recomeça o campo quando a data é escolhida nos botões. */}
+        <input key={valor} type="text" inputMode="numeric" maxLength={10} aria-label={nome} aria-invalid={errada} placeholder="dia/mês/ano" defaultValue={escrita}
+          onBlur={(e) => gravar(e.currentTarget)} onKeyDown={(e) => e.key === 'Enter' && gravar(e.currentTarget)} />
+        <button type="button" aria-label={`Escolher: ${nome}`} aria-expanded={aberta} onClick={() => setAberta(!aberta)}><CalendarDays size={16} aria-hidden /></button>
+        {tirar && <button type="button" aria-label="Tirar esta leitura" onClick={tirar}><X size={14} aria-hidden /></button>}
+      </span>
+      {errada && <small role="alert">Escreva como 12/03/2024, 03/2024 ou 2024.</small>}
+      {aberta && <EscolheData valor={valor} aoEscolher={(d) => { setErrada(false); mudar(d); }} aoFechar={() => setAberta(false)} />}
+    </div>
+  );
+}
 
 /** Um "tenho assim" grande, com o que aparece quando está ligado. */
 function Opcao({ icone, titulo, detalhe, ligada, trocar, children }: { icone: ReactNode; titulo: string; detalhe: string; ligada: boolean; trocar: () => void; children?: ReactNode }) {
@@ -113,12 +143,13 @@ export function FichaLivro({ id, livro, aoFechar }: { id: string; livro: Livro; 
 
           {aba === 'resenha' && (
             <div className="livro__parte">
+              <label>Título da resenha<input type="text" maxLength={120} value={livro.resenhaTitulo ?? ''} placeholder="Opcional" onChange={(e) => mudar({ resenhaTitulo: e.target.value || undefined })} /></label>
               <label>Minha resenha<textarea rows={9} value={livro.resenha ?? ''} placeholder="O que você achou do livro?" onChange={(e) => mudar({
                 resenha: e.target.value,
                 // A primeira letra da resenha já anota o dia; dá para trocar.
                 ...(!livro.resenha && e.target.value && !livro.resenhaEm && { resenhaEm: hoje() }),
               })} /></label>
-              <label>Escrita em<input type="date" value={livro.resenhaEm ?? ''} onChange={(e) => mudar({ resenhaEm: e.target.value || undefined })} /></label>
+              <DataDeLeitura nome="Escrita em" valor={livro.resenhaEm ?? ''} mudar={(d) => mudar({ resenhaEm: d || undefined })} />
             </div>
           )}
 
@@ -197,15 +228,11 @@ export function FichaLivro({ id, livro, aoFechar }: { id: string; livro: Livro; 
               <section className="livro__cartao">
                 <h4>Datas de leitura</h4>
                 <div className="livro__campos">
-                  <label>Comecei em<input type="date" value={comecouEm(livro) ?? ''} onChange={(e) => mudar({ inicioEm: e.target.value || undefined })} /></label>
-                  <label>Parei no dia<input type="date" value={livro.paradoEm ?? ''} onChange={(e) => mudar({ paradoEm: e.target.value || undefined })} /></label>
+                  <DataDeLeitura nome="Comecei em" valor={comecouEm(livro) ?? ''} mudar={(d) => mudar({ inicioEm: d || undefined })} />
+                  <DataDeLeitura nome="Parei em" valor={livro.paradoEm ?? ''} mudar={(d) => mudar({ paradoEm: d || undefined })} />
                   {livro.lidas.map((data, n) => (
-                    <label key={n}>{n === 0 ? 'Terminei em' : `Reli (${n}ª vez) em`}
-                      <span className="livro__data">
-                        <input type="date" value={data} onChange={(e) => mudar({ lidas: livro.lidas.map((d, i) => (i === n ? e.target.value : d)) })} />
-                        <button type="button" aria-label="Tirar esta leitura" onClick={() => mudar({ lidas: livro.lidas.filter((_, i) => i !== n) })}><X size={14} aria-hidden /></button>
-                      </span>
-                    </label>
+                    <DataDeLeitura key={n} nome={n === 0 ? 'Terminei em' : `Reli (${n}ª vez) em`} valor={data}
+                      mudar={(d) => mudar({ lidas: livro.lidas.map((x, i) => (i === n ? d : x)) })} tirar={() => mudar({ lidas: livro.lidas.filter((_, i) => i !== n) })} />
                   ))}
                 </div>
                 {livro.situacao === 'lido' && <button type="button" className="jogos__link" onClick={() => mudar({ lidas: [...livro.lidas, hoje()] })}>{livro.lidas.length ? 'Li de novo' : 'Anotar quando li'}</button>}

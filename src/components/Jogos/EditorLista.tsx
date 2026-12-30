@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { combina } from '../../data/busca';
 import { useState, type FormEvent } from 'react';
 import { salvar } from '../../data/armazem';
 import { aoDesmarcar, aoMarcar, type Item } from '../../data/jogosModelo';
@@ -28,7 +29,7 @@ export function EditorLista({ itens, lista, backlog, aoSalvar, aoFechar }: Props
   const sugestao = `Backlog ${new Date().getFullYear() + 1}`;
   const termo = busca.trim().toLocaleLowerCase('pt-BR');
   // No backlog só entram os que ainda não têm outra situação, para não apagar um “Finalizado”.
-  const achados = itens.filter((i) => (!backlog || !i.estado || i.estado === 'backlog') && i.nome.toLocaleLowerCase('pt-BR').includes(termo));
+  const achados = itens.filter((i) => (!backlog || !i.estado || i.estado === 'backlog') && combina(termo, i.nome) > 0);
 
   const alternar = (id: string) => setEscolhidos((atual) => {
     const novo = new Set(atual);

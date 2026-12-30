@@ -1,33 +1,14 @@
-// A Amazon não dá acesso à biblioteca do Kindle: a lista entra por arquivo ou colada aqui.
-import { FileUp } from 'lucide-react';
+// Traz do Calibre, uma vez só, as capas e as etiquetas; depois o botão some.
 import { useState, type ChangeEvent } from 'react';
-import { listar, salvar } from '../../data/armazem';
+import { listar, obter, salvar } from '../../data/armazem';
 import { comprimirImagem, paraDataUrl } from '../../data/comprimirImagem';
-import { juntarKindle, livrosDoKindle, quemRecebeCapa, tituloDoOpf, type Livro } from '../../data/livrosModelo';
+import { acharPorTitulo, generosComCalibre, paginasDoCalibre, quemRecebeCapa, tituloDoOpf, type Livro } from '../../data/livrosModelo';
 import { dataLocal } from '../../data/modelos';
 
 export function ImportarKindle() {
-  const [aberto, setAberto] = useState(false);
-  const [texto, setTexto] = useState('');
   const [aviso, setAviso] = useState('');
 
-  const importar = async (conteudo: string) => {
-    const lidos = livrosDoKindle(conteudo, dataLocal());
-    if (!lidos.length) return setAviso('Não achei nenhum livro. Cole um título por linha.');
-    const { criar, marcar } = juntarKindle(listar<Livro>('livros'), lidos);
-    for (const m of marcar) await salvar('livros', m.id, m.dados);
-    for (const l of criar) await salvar('livros', crypto.randomUUID(), { ...l, mexida: Date.now() });
-    setTexto('');
-    setAviso(`${criar.length} novos, ${marcar.length} que já estavam no app marcados como Kindle.`);
-  };
-
-  const arquivo = async (e: ChangeEvent<HTMLInputElement>) => {
-    const escolhido = e.target.files?.[0];
-    e.target.value = '';
-    if (escolhido) await importar(await escolhido.text()).catch(() => setAviso('Não consegui ler esse arquivo.'));
-  };
-
-  /** Cada livro do Calibre tem uma pasta com "cover.jpg" e "metadata.opf": as capas saem de lá. */
+  /** Cada livro do Calibre tem uma pasta com "cover.jpg" e "metadata.opf": as capas e as etiquetas saem de lá. */
   const capas = async (e: ChangeEvent<HTMLInputElement>) => {
     const pastas = new Map<string, { capa?: File; opf?: File }>();
     for (const f of e.target.files ?? []) {
@@ -39,38 +20,38 @@ export function ImportarKindle() {
     const completas = [...pastas.values()].filter((p) => p.capa && p.opf);
     if (!completas.length) return setAviso('Não achei capas aí. Escolha a pasta “Biblioteca do calibre”.');
     let postas = 0;
+    let marcados = 0;
     for (const [n, { capa, opf }] of completas.entries()) {
-      setAviso(`Guardando capas… ${n + 1} de ${completas.length}`);
-      const titulo = tituloDoOpf(await opf!.text());
-      const dono = titulo && quemRecebeCapa(listar<Livro>('livros'), titulo);
+      setAviso(`Lendo o Calibre… ${n + 1} de ${completas.length}`);
+      const texto = await opf!.text();
+      const titulo = tituloDoOpf(texto);
+      if (!titulo) continue;
+      const livros = listar<Livro>('livros');
+      const dono = acharPorTitulo(livros, titulo);
       if (!dono) continue;
-      try {
-        await salvar('livros', dono.id, { ...dono.dados, capa: await paraDataUrl(await comprimirImagem(capa!, 360)) });
-        postas++;
-      } catch { /* capa estragada: segue para a próxima */ }
+      const generos = generosComCalibre(dono.dados.generos, texto);
+      const mudanca: Partial<Livro> = {};
+      if (generos.join() !== (dono.dados.generos ?? []).join()) mudanca.generos = generos;
+      const paginas = !dono.dados.paginas && paginasDoCalibre(texto);
+      if (paginas) mudanca.paginas = paginas;
+      if (quemRecebeCapa(livros, titulo)?.id === dono.id) {
+        try {
+          mudanca.capa = await paraDataUrl(await comprimirImagem(capa!, 360));
+          postas++;
+        } catch { /* capa estragada: segue para a próxima */ }
+      }
+      if (mudanca.generos) marcados++;
+      if (Object.keys(mudanca).length) await salvar('livros', dono.id, { ...dono.dados, ...mudanca });
     }
-    setAviso(`Coloquei ${postas} ${postas === 1 ? 'capa' : 'capas'}.`);
+    await salvar('config', 'calibreTrazido', { quando: dataLocal() });
+    setAviso(`Coloquei ${postas} ${postas === 1 ? 'capa' : 'capas'} e etiquetas em ${marcados} ${marcados === 1 ? 'livro' : 'livros'}.`);
   };
 
+  const feito = Boolean(obter('config', 'calibreTrazido'));
+  if (feito && !aviso) return null;
   return (
     <div className="kindle">
-      <button type="button" className="kindle__botao" aria-expanded={aberto} onClick={() => setAberto(!aberto)}><FileUp size={16} aria-hidden /> Trazer do Kindle</button>
-      {aberto && (
-        <div className="kindle__caixa">
-          <p>A Amazon não deixa o app acessar o seu Kindle direto. Dá para trazer assim:</p>
-          <ul>
-            <li>cole os títulos aqui, um por linha (“Título - Autor”);</li>
-            <li>ou envie o arquivo <b>My Clippings.txt</b> do aparelho (só os livros que você grifou);</li>
-            <li>ou, se os livros estão no <b>Calibre</b>: selecione todos, clique na setinha de “Converter livros” › “Criar um catálogo”, escolha o formato CSV e envie o arquivo aqui.</li>
-          </ul>
-          <textarea value={texto} rows={6} placeholder={'Verity - Colleen Hoover\nA hora da estrela - Clarice Lispector'} aria-label="Lista de livros do Kindle" onChange={(e) => setTexto(e.target.value)} />
-          <div className="kindle__acoes">
-            <button type="button" className="kindle__botao" disabled={!texto.trim()} onClick={() => void importar(texto)}>Adicionar lista</button>
-            <label className="kindle__botao">Enviar arquivo<input type="file" accept=".txt,.csv,text/plain,text/csv" hidden onChange={(e) => void arquivo(e)} /></label>
-          </div>
-        </div>
-      )}
-      <label className="kindle__botao">Pegar capas da pasta do Calibre<input type="file" hidden {...{ webkitdirectory: '' }} onChange={(e) => void capas(e)} /></label>
+      {!feito && <label className="kindle__botao">Pegar capas, etiquetas e páginas do Calibre<input type="file" hidden {...{ webkitdirectory: '' }} onChange={(e) => void capas(e)} /></label>}
       {aviso && <p role="status">{aviso}</p>}
     </div>
   );

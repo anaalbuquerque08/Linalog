@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, HandHelping, Minus, Paintbrush, Pencil, Plus, Ruler, Trash2, X } from 'lucide-react';
+import { buscar } from '../../data/busca';
 import { useState, type FormEvent, type PointerEvent } from 'react';
 import { obter, salvar } from '../../data/armazem';
-import { capaDoLivro, FORA, irPara, lugarFora, moverNaEstante, naPrateleira, paraColocar, type Fora, type Livro } from '../../data/livrosModelo';
+import { capaDoLivro, FORA, irPara, juntarParecidos, lugarFora, moverNaEstante, naPrateleira, paraColocar, type Fora, type Livro } from '../../data/livrosModelo';
 import { lerEstilo, variaveisDaJanela } from '../Jogos/estiloJanela';
 import { Janela } from '../Jogos/Janela';
 import { CapaLivro } from './CapaLivro';
@@ -86,7 +87,12 @@ export function Estante({ livros, abrir, inicial = 'estante' }: { livros: Guarda
     ordem.forEach((id, posicao) => mudarLivro(id, { posicao, ...(id === livro && { estante: prateleira || undefined, tenho: true, fora: undefined }) }));
   };
 
-  const noKindle = livros.filter((m) => m.dados.formatos?.includes('Kindle') && !lugarFora(m.dados));
+  // No Kindle, o mesmo gênero (GL, suspense…) fica junto e, dentro dele, o mesmo autor.
+  const noKindle = juntarParecidos(livros.filter((m) => m.dados.formatos?.includes('Kindle') && !lugarFora(m.dados)), 'genero');
+  const juntar = (p: Prateleira, por: 'autor' | 'genero') => {
+    if (!confirm(`Juntar os livros de "${p.nome}" por ${por === 'autor' ? 'autor' : 'gênero'}? A ordem atual desta estante será trocada.`)) return;
+    juntarParecidos(naPrateleira(livros, ids, p.id), por).forEach((m, posicao) => mudarLivro(m.id, { posicao }));
+  };
   const lugaresFora = Object.keys(FORA) as Fora[];
   const abrirEscolha = (destino: string) => { setBusca(''); setEnchendo({ destino, marcados: [] }); };
   /** Manda os marcados para uma estante, para o Kindle ou para um lugar de FORA. */
@@ -183,7 +189,6 @@ export function Estante({ livros, abrir, inicial = 'estante' }: { livros: Guarda
   );
 
   const semLugar = naPrateleira(livros, ids);
-  const achar = busca.trim().toLowerCase();
 
   return (
     <section className={arrumando ? 'estante estante--arrumando' : 'estante'} data-movel={visual.movel} data-letra={visual.letra} data-tamanho={visual.tamanho}>
@@ -243,6 +248,8 @@ export function Estante({ livros, abrir, inicial = 'estante' }: { livros: Guarda
               <button type="button" aria-expanded={medindo === p.id} onClick={() => setMedindo(medindo === p.id ? undefined : p.id)}><Ruler size={14} aria-hidden /> Tamanho</button>
               {arrumando && (
                 <>
+                  <button type="button" onClick={() => juntar(p, 'autor')}>Juntar por autor</button>
+                  <button type="button" onClick={() => juntar(p, 'genero')}>Juntar por gênero</button>
                   {n > 0 && <button type="button" aria-label={`Subir ${p.nome}`} onClick={() => subir(n, -1)}><ArrowUp size={14} aria-hidden /></button>}
                   {n < prateleiras.length - 1 && <button type="button" aria-label={`Descer ${p.nome}`} onClick={() => subir(n, 1)}><ArrowDown size={14} aria-hidden /></button>}
                 </>
@@ -356,8 +363,7 @@ export function Estante({ livros, abrir, inicial = 'estante' }: { livros: Guarda
               )}
               {!faltam.length && <p className="jogos__nota">Todos os seus livros já têm lugar.</p>}
               <ul className="estante__escolher">
-                {faltam.filter((m) => `${m.dados.titulo} ${m.dados.autor ?? ''}`.toLowerCase().includes(achar))
-                  .sort((a, b) => a.dados.titulo.localeCompare(b.dados.titulo, 'pt-BR'))
+                {buscar([...faltam].sort((a, b) => a.dados.titulo.localeCompare(b.dados.titulo, 'pt-BR')), busca, (m) => [m.dados.titulo, m.dados.autor])
                   .map(({ id, dados }) => (
                     <li key={id}>
                       <button type="button" aria-pressed={marcados.includes(id)} title={dados.titulo} onClick={() => marcar(id)}>

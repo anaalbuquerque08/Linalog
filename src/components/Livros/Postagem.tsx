@@ -26,6 +26,7 @@ export function ResenhaLivro({ livro, abrir }: { livro: Livro; abrir: () => void
           </div>
         </div>
         <Estrelas nota={livro.nota} />
+        {livro.resenhaTitulo?.trim() && <h4 className="resenha__titulo">{livro.resenhaTitulo}</h4>}
         <blockquote className="leitura__fala"><p className={inteiro ? undefined : 'resenha__curta'}>{texto}</p></blockquote>
         {(texto.length > 240 || texto.split('\n').length > 3) && <button type="button" className="resenha__mais" onClick={() => setInteiro((v) => !v)}>{inteiro ? 'Ver menos' : 'Ler tudo'}</button>}
         {livro.resenhaEm && <time className="leitura__data" dateTime={livro.resenhaEm}>{emData(livro.resenhaEm)}</time>}

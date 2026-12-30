@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Circle, Film, Bookmark, CalendarCheck, CalendarOff, ChevronDown, CircleCheck, Heart, RotateCcw, Trash2, UsersRound, X } from 'lucide-react';
+import { CalendarDays, Check, Circle, Film, Bookmark, CalendarCheck, CalendarOff, ChevronDown, CircleCheck, Heart, RotateCcw, Trash2, UsersRound, X, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { apagar } from '../../data/armazem';
 import { dataDoFilme, marcarCompanhia, marcarVisto, revistoVezes, tirarVez, type Filme } from '../../data/filmesModelo';
@@ -62,7 +62,7 @@ export function FichaFilme({ id, filme, aoFechar }: { id: string; filme: Filme; 
           <div className="serie__titulo">
             <strong aria-hidden>{filme.nome}</strong>
             <small>{[filme.ano, duracao(filme.minutos)].filter(Boolean).join(' · ')}</small>
-            <small>{filme.situacao === 'quero' ? 'Quero ver' : vezes > 0 ? `Visto ${filme.vistas.length} vezes` : 'Visto'}</small>
+            <small>{filme.situacao === 'quero' ? 'Quero ver' : filme.situacao === 'assistindo' ? 'Assistindo' : vezes > 0 ? `Visto ${filme.vistas.length} vezes` : 'Visto'}</small>
           </div>
           <button type="button" className="serie__coracao" aria-pressed={Boolean(filme.favorito)} aria-label="Queridinho" title="Queridinho"
             onClick={() => mudarFilme(id, (f) => ({ ...f, favorito: !f.favorito }))}>
@@ -75,6 +75,9 @@ export function FichaFilme({ id, filme, aoFechar }: { id: string; filme: Filme; 
           <div className="serie__situacao filme__situacao" role="group" aria-label="Situação">
             <button type="button" aria-pressed={filme.situacao === 'quero'} disabled={filme.vistas.length > 0} onClick={() => mudarFilme(id, (f) => ({ ...f, situacao: 'quero' }))}>
               <Bookmark size={18} aria-hidden /> Quero ver
+            </button>
+            <button type="button" aria-pressed={filme.situacao === 'assistindo'} disabled={filme.vistas.length > 0} onClick={() => mudarFilme(id, (f) => ({ ...f, situacao: 'assistindo' }))}>
+              <Play size={18} aria-hidden /> Assistindo
             </button>
             <button type="button" aria-pressed={filme.situacao === 'visto'} onClick={() => !filme.vistas.length && marcar()}>
               <CircleCheck size={18} aria-hidden /> Vi

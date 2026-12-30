@@ -114,7 +114,7 @@ export function RecapLivros({ ano, livros, abrir }: { ano: string; livros: Guard
         <section className="recap__quadro recap__quadro--metade">
           <h3>Nas suas palavras</h3>
           <ul className="recap__palavras">
-            {resenhas.map((m) => <li key={m.id}><blockquote>{m.dados.resenha!.trim()}</blockquote><small>{m.dados.titulo}</small></li>)}
+            {resenhas.map((m) => <li key={m.id}>{m.dados.resenhaTitulo && <strong>{m.dados.resenhaTitulo}</strong>}<blockquote>{m.dados.resenha!.trim()}</blockquote><small>{m.dados.titulo}</small></li>)}
           </ul>
         </section>
       )}

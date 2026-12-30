@@ -1,4 +1,5 @@
 import { Sparkles, Dices, ArrowUpRight, Bookmark, Heart, Check, CheckCheck, ChevronLeft, Library, Pause, Play, Plus, RotateCcw, Search, Tv, X, ArrowUpDown } from 'lucide-react';
+import { buscar, combina } from '../../data/busca';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { listar, salvar } from '../../data/armazem';
@@ -59,6 +60,11 @@ function Busca({ minhas, abrir }: { minhas: Guardada[]; abrir: (id: string) => v
     };
   }, [termo]);
 
+  // Os seus aparecem na hora, antes dos da internet.
+  const seus = termo.length >= 2 ? buscar(minhas, termo, (m) => [m.dados.nome]).slice(0, 5) : [];
+  const deFora = achadas?.filter((a) => !seus.some((m) => m.id === String(a.id)))
+    .sort((a, b) => Math.max(combina(termo, b.nome), combina(termo, b.original ?? '')) - Math.max(combina(termo, a.nome), combina(termo, a.original ?? '')));
+
   const escolher = async (a: Achada) => {
     const id = String(a.id);
     if (!minhas.some((m) => m.id === id)) {
@@ -85,9 +91,18 @@ function Busca({ minhas, abrir }: { minhas: Guardada[]; abrir: (id: string) => v
         <div className="pesquisa__painel">
           {aviso && <p className="pesquisa__aviso" role="status">{aviso}</p>}
           {!achadas && !aviso && <div className="pesquisa__espera" role="status" aria-label="Procurando…"><i /><i /><i /></div>}
-          {achadas && achadas.length > 0 && (
+          {(seus.length > 0 || Boolean(deFora?.length)) && (
             <ul className="achados">
-              {achadas.map((a) => {
+              {seus.map(({ id, dados }) => (
+                <li key={id}>
+                  <button type="button" onClick={() => { setBusca(''); abrir(id); }} aria-label={`Abrir ${dados.nome}`}>
+                    {dados.capa ? <img src={imagemTmdb(dados.capa, 92)} alt="" loading="lazy" /> : <i className="achados__semcapa"><Tv size={18} aria-hidden /></i>}
+                    <span><strong>{dados.nome}</strong><small><Check size={12} aria-hidden /> Na sua lista</small></span>
+                    <b aria-hidden>Abrir</b>
+                  </button>
+                </li>
+              ))}
+              {deFora?.map((a) => {
                 const minha = minhas.some((m) => m.id === String(a.id));
                 return (
                   <li key={a.id}>

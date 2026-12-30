@@ -1,4 +1,5 @@
 import { ArrowUpRight, Bookmark, Check, ChevronLeft, CircleCheck, Dices, Film, Heart, Library, Plus, RotateCcw, Search, Sparkles, X, ArrowUpDown } from 'lucide-react';
+import { buscar, combina } from '../../data/busca';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { anosDosFilmes, dataDoFilme, recapDeFilmes, revistoVezes, ultimaVez } from '../../data/filmesModelo';
@@ -50,6 +51,11 @@ function Busca({ meus, abrir }: { meus: Guardado[]; abrir: (id: string) => void 
     };
   }, [termo]);
 
+  // Os seus aparecem na hora, antes dos da internet.
+  const seus = termo.length >= 2 ? buscar(meus, termo, (m) => [m.dados.nome]).slice(0, 5) : [];
+  const deFora = achados?.filter((a) => !seus.some((m) => m.id === String(a.id)))
+    .sort((a, b) => Math.max(combina(termo, b.nome), combina(termo, b.original ?? '')) - Math.max(combina(termo, a.nome), combina(termo, a.original ?? '')));
+
   const escolher = async (a: Achada) => {
     setAviso('Adicionando…');
     try {
@@ -72,9 +78,18 @@ function Busca({ meus, abrir }: { meus: Guardado[]; abrir: (id: string) => void 
         <div className="pesquisa__painel">
           {aviso && <p className="pesquisa__aviso" role="status">{aviso}</p>}
           {!achados && !aviso && <div className="pesquisa__espera" role="status" aria-label="Procurando…"><i /><i /><i /></div>}
-          {achados && achados.length > 0 && (
+          {(seus.length > 0 || Boolean(deFora?.length)) && (
             <ul className="achados">
-              {achados.map((a) => {
+              {seus.map(({ id, dados }) => (
+                <li key={id}>
+                  <button type="button" onClick={() => { setBusca(''); abrir(id); }} aria-label={`Abrir ${dados.nome}`}>
+                    {dados.capa ? <img src={imagemTmdb(dados.capa, 92)} alt="" loading="lazy" /> : <i className="achados__semcapa"><Film size={18} aria-hidden /></i>}
+                    <span><strong>{dados.nome}</strong><small><Check size={12} aria-hidden /> Na sua lista</small></span>
+                    <b aria-hidden>Abrir</b>
+                  </button>
+                </li>
+              ))}
+              {deFora?.map((a) => {
                 const meu = meus.some((m) => m.id === String(a.id));
                 return (
                   <li key={a.id}>
@@ -115,6 +130,7 @@ const LISTAS = {
   todos: { titulo: 'Todos os filmes', entra: () => true },
   vistos: { titulo: 'Filmes vistos', entra: (m: Guardado) => m.dados.situacao === 'visto' },
   revistos: { titulo: 'Filmes que revi', entra: (m: Guardado) => revistoVezes(m.dados) > 0 },
+  assistindo: { titulo: 'Assistindo', entra: (m: Guardado) => m.dados.situacao === 'assistindo' },
   quero: { titulo: 'Quero ver', entra: (m: Guardado) => m.dados.situacao === 'quero' },
 };
 
@@ -305,9 +321,23 @@ export function Filmes({ voltar }: { voltar: () => void }) {
                 {contador(vistos.length, 'filme visto', 'filmes vistos', 'vistos')}
                 {contador(reprises, 'reprise', 'reprises', 'revistos')}
                 {contador(horas, 'hora assistida', 'horas assistidas', 'vistos')}
-                {contador(meus.length - vistos.length, 'para ver', 'para ver', 'quero')}
+                {contador(meus.filter(LISTAS.quero.entra).length, 'para ver', 'para ver', 'quero')}
                 {contador(favoritos.length, 'queridinho', 'queridinhos', 'todos')}
               </ul>
+            )}
+            {meus.some(LISTAS.assistindo.entra) && (
+              <section className="jogos__secao">
+                <h2>Assistindo · {meus.filter(LISTAS.assistindo.entra).length}</h2>
+                <Carrossel total={meus.filter(LISTAS.assistindo.entra).length} porVez={6} className="favoritas">
+                  {meus.filter(LISTAS.assistindo.entra).map(({ id, dados }) => (
+                    <li key={id}>
+                      <button type="button" onClick={() => setAberto(id)} title={dados.nome} aria-label={dados.nome}>
+                        <span className="series__capa">{dados.capa ? <img src={imagemTmdb(dados.capa, 342)} alt="" loading="lazy" /> : <Film size={28} aria-hidden />}</span>
+                      </button>
+                    </li>
+                  ))}
+                </Carrossel>
+              </section>
             )}
             {vistos.length > 0 && <Ultimos itens={vistos.slice(0, 15)} abrir={setAberto} />}
             {meus.length > 0 && (

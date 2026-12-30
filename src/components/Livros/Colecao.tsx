@@ -1,12 +1,12 @@
-import { ArrowUpDown, BookMarked, BookOpen, Bookmark, Check, CircleCheck, Gift, HandHelping, Headphones, Heart, Library, PenLine, RotateCcw, Search, Star, Tablet, Target, X, type LucideIcon } from 'lucide-react';
+import { Hash, ArrowUpDown, BookMarked, BookOpen, Bookmark, Check, CircleCheck, Gift, HandHelping, Headphones, Heart, Library, PenLine, RotateCcw, Search, Star, Tablet, Target, X, type LucideIcon } from 'lucide-react';
+import { buscar } from '../../data/busca';
 import { useState, type PointerEvent } from 'react';
 import { obter, salvar } from '../../data/armazem';
-import { estaLendo, lugarFora, moverNaEstante, porcentoDe, type Livro } from '../../data/livrosModelo';
+import { estaLendo, juntarParecidos, lugarFora, moverNaEstante, porcentoDe, type Livro } from '../../data/livrosModelo';
 import { CapaLivro } from './CapaLivro';
 import { Rosto, type Pessoa } from '../Pessoas/Pessoas';
 import { CapasGeneros } from './CapasGeneros';
 import { Estrelas } from './Estrelas';
-import { ImportarKindle } from './ImportarKindle';
 import { lerTags, mudarTag } from './Tags';
 
 type Guardado = { id: string; dados: Livro };
@@ -16,6 +16,7 @@ export const FILTROS: Record<string, { grupo?: string; titulo: string; icone: Lu
   todos: { grupo: 'Leitura', titulo: 'Todos', icone: Library, entra: () => true },
   lido: { titulo: 'Lidos', icone: CircleCheck, cor: 'lido', entra: (l) => l.situacao === 'lido' || l.situacao === 'relendo' },
   lendo: { titulo: 'Lendo', icone: BookOpen, cor: 'lendo', entra: estaLendo },
+  sempaginas: { titulo: 'Li sem páginas', icone: Hash, entra: (l) => (l.lidas.length > 0 || l.situacao === 'lido') && !l.paginas },
   quero: { titulo: 'Quero ler', icone: Bookmark, cor: 'quero', entra: (l) => l.situacao === 'quero' },
   relido: { titulo: 'Relidos', icone: RotateCcw, cor: 'relendo', entra: (l) => l.situacao === 'relendo' || l.lidas.length > 1 },
   abandonado: { titulo: 'Abandonei', icone: X, cor: 'abandonado', entra: (l) => l.situacao === 'abandonado' },
@@ -48,7 +49,7 @@ export function Colecao({ filtro, livros, ir, abrir }: { filtro: string; livros:
   const [busca, setBusca] = useState('');
   const [ordem, setOrdem] = useState<(typeof ORDENS)[number][0]>('minha');
   const [ano, setAno] = useState('');
-  const [aba, setAba] = useState<'todos' | 'generos'>('todos');
+  const [aba, setAba] = useState<'todos' | 'generos' | 'autores'>('todos');
   const [genero, setGenero] = useState('');
   const [organizando, setOrganizando] = useState(false);
   /** Enquanto arrasta, a ordem fica só na tela; grava ao soltar. */
@@ -66,9 +67,8 @@ export function Colecao({ filtro, livros, ir, abrir }: { filtro: string; livros:
   const comparar = organizando || ordem === 'minha' ? porOrdem
     : (a: Guardado, b: Guardado) => (ordem === 'nota' ? (b.dados.nota ?? 0) - (a.dados.nota ?? 0) : ordem === 'leitura' ? terminou(b.dados).localeCompare(terminou(a.dados)) : 0)
       || a.dados.titulo.localeCompare(b.dados.titulo, 'pt-BR');
-  let vistos = doAno.filter((m) => !genero || generosDe(m.dados).includes(genero))
-    .filter((m) => simples(`${m.dados.titulo} ${m.dados.autor ?? ''}`).includes(simples(busca)))
-    .sort(comparar);
+  // Pesquisando, vale o mais parecido primeiro.
+  let vistos = buscar(doAno.filter((m) => !genero || generosDe(m.dados).includes(genero)).sort(comparar), busca, (m) => [m.dados.titulo, m.dados.autor]);
   if (arrastada) vistos = [...vistos].sort((a, b) => arrastada.ids.indexOf(a.id) - arrastada.ids.indexOf(b.id));
   const lidosDaMeta = filtro === 'meta' ? daLista.filter((m) => m.dados.lidas.length).length : 0;
 
@@ -132,6 +132,18 @@ export function Colecao({ filtro, livros, ir, abrir }: { filtro: string; livros:
   // Com a ordem arrumada à mão, ou filtrando por uma situação, não separa em seções.
   const secoes = SECOES.map(([s, nome]) => ({ nome, itens: vistos.filter((m) => m.dados.situacao === s) })).filter((p) => p.itens.length);
 
+  /** Quem tem dois livros ou mais ganha uma parte; os demais vão juntos no fim, em ordem de autor. */
+  const porAutor = () => {
+    const grupos = new Map<string, Guardado[]>();
+    for (const m of juntarParecidos(vistos, 'autor')) {
+      const nome = m.dados.autor?.trim() ?? '';
+      grupos.set(simples(nome), [...(grupos.get(simples(nome)) ?? []), m]);
+    }
+    const partes = [...grupos].filter(([chave, itens]) => chave && itens.length > 1).map(([, itens]) => ({ nome: itens[0]!.dados.autor!, itens }));
+    const resto = [...grupos].filter(([chave, itens]) => !chave || itens.length < 2).flatMap(([, itens]) => itens);
+    return [...partes, ...(resto.length ? [{ nome: 'Outros autores', itens: resto }] : [])];
+  };
+
   const item = (chave: string, nome: string, n: number, Icone?: LucideIcon, cor?: string) => (
     <li key={chave}>
       <button type="button" className={n ? undefined : 'colecao__zerado'} aria-pressed={filtro === chave} onClick={() => ir(chave)}>
@@ -165,7 +177,6 @@ export function Colecao({ filtro, livros, ir, abrir }: { filtro: string; livros:
       </nav>
 
       <section className="colecao__meio">
-        {filtro === 'kindle' && <ImportarKindle />}
         <label className="livros__procurar colecao__procurar">
           <Search size={20} aria-hidden />
           <input type="text" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={`Pesquisar em ${titulo}…`} aria-label={`Pesquisar em ${titulo}`} />
@@ -185,8 +196,8 @@ export function Colecao({ filtro, livros, ir, abrir }: { filtro: string; livros:
 
         <div className="colecao__barra">
         {!organizando && (
-          <div className="serie__abas livros__abas" role="tablist">
-            {([['todos', 'Todos'], ['generos', 'Por gênero']] as const).map(([v, nome]) => <button key={v} type="button" role="tab" aria-selected={aba === v} onClick={() => { setAba(v); setGenero(''); }}>{nome}</button>)}
+          <div className="colecao__vistas" role="tablist">
+            {([['todos', 'Todos'], ['generos', 'Por gênero'], ['autores', 'Por autor']] as const).map(([v, nome]) => <button key={v} type="button" role="tab" aria-selected={aba === v} onClick={() => { setAba(v); setGenero(''); }}>{nome}</button>)}
           </div>
         )}
           <div className="ficha__chips" role="group" aria-label="Ordem">
@@ -220,10 +231,32 @@ export function Colecao({ filtro, livros, ir, abrir }: { filtro: string; livros:
         <div className="colecao__livros">
         {genero && <button type="button" className="jogos__link" onClick={() => setGenero('')}>‹ Todos os gêneros · vendo {genero}</button>}
 
-        {aba === 'generos' && !genero ? (
+        {filtro === 'sempaginas' && vistos.length > 0 ? (
+          <ul className="colecao__paginas">
+            {vistos.map(({ id, dados }) => (
+              <li key={id}>
+                <button type="button" onClick={() => abrir(id)}><strong>{dados.titulo}</strong>{dados.autor && <small>{dados.autor}</small>}</button>
+                <input type="number" min={1} max={9999} placeholder="páginas" aria-label={`Páginas de ${dados.titulo}`}
+                  onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                  onBlur={(e) => {
+                    const paginas = Math.round(Number(e.currentTarget.value));
+                    const atual = obter<Livro>('livros', id);
+                    if (paginas > 0 && atual) void salvar('livros', id, { ...atual, paginas });
+                  }} />
+              </li>
+            ))}
+          </ul>
+        ) : busca.trim() && vistos.length > 0 ? grade(vistos) : aba === 'generos' && !genero ? (
           <CapasGeneros abrir={setGenero} generos={generos.map((g) => ({ nome: g.nome, detalhe: quantos(g.itens.length), livros: g.itens.map((m) => m.dados) }))} />
         ) : vistos.length === 0 ? (
           <p className="jogos__nota">{filtro === 'meta' ? 'Abra um livro, em “Meu exemplar”, e ligue “Na meta de leitura”.' : filtro === 'desejado' ? 'Abra um livro, em “Meu exemplar”, e ligue “Desejado”.' : 'Nada aqui ainda.'}</p>
+        ) : aba === 'autores' && !organizando ? (
+          porAutor().map((p) => (
+            <div key={p.nome} className="series__parte">
+              <h3>{p.nome} · {p.itens.length}</h3>
+              {grade(p.itens)}
+            </div>
+          ))
         ) : !organizando && ordem !== 'minha' || organizando || secoes.length < 2 ? grade(vistos) : (
           secoes.map((p) => (
             <div key={p.nome} className="series__parte">

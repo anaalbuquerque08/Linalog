@@ -640,3 +640,24 @@ span.resenha__capa { cursor: default; }
 
 /* Só existe no Kindle */
 .livro__kindle { position: absolute; left: 0.2rem; bottom: 0.2rem; z-index: 1; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: rgb(20 20 22 / 0.85); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
+
+/* Datas de leitura: digitadas ou escolhidas */
+.livro__quando { display: flex; flex-direction: column; gap: 0.3rem; grid-column: 1 / -1; min-width: 0; }
+.livro__quando .livro__data { display: flex; gap: var(--espaco-2); }
+.livro__quando .livro__data input { flex: 1; min-width: 0; min-height: 2.6rem; padding: 0 var(--espaco-3); border: 1px solid var(--cor-contorno); border-radius: var(--raio-p); background: var(--cor-campo); color: inherit; font: inherit; }
+.livro__quando .livro__data input[aria-invalid='true'] { border-color: #d9534f; }
+.livro__quando .livro__data button { display: grid; place-items: center; flex: none; width: 2.6rem; min-height: 2.6rem; border: 1px solid var(--cor-contorno); border-radius: var(--raio-p); background: none; color: inherit; cursor: pointer; }
+.resenha__titulo { margin: 0; font-size: 1rem; }
+
+/* Todos, por gênero, por autor: só o texto, com um risco no escolhido */
+.colecao__vistas { display: flex; gap: var(--espaco-4); }
+.livros .colecao__vistas button, .colecao__vistas button { min-height: 2.25rem; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--cor-texto-suave); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.livros .colecao__vistas button[aria-selected='true'], .colecao__vistas button[aria-selected='true'] { border-bottom-color: var(--cor-destaque); color: var(--cor-texto); font-weight: 600; }
+.colecao__barra .colecao__vistas { flex-basis: 100%; }
+.compor__pe .compor__link:disabled { opacity: 0.45; cursor: default; }
+
+.colecao__paginas { display: flex; flex-direction: column; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
+.colecao__paginas li { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-2) var(--espaco-3); border: 1px solid var(--cor-contorno); border-radius: var(--raio-p); }
+.colecao__paginas button { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.colecao__paginas small { color: var(--cor-texto-suave); }
+.colecao__paginas input { width: 6rem; min-height: 2.4rem; padding: 0 var(--espaco-2); border: 1px solid var(--cor-contorno); border-radius: var(--raio-p); background: var(--cor-campo); color: inherit; font: inherit; }

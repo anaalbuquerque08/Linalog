@@ -522,3 +522,9 @@
 :root .gasto__linha > .fin__icone-botao .icone:not(.icone--imagem) { width: 1.75rem; height: 1.75rem; }
 :root .gastos__icone:has(.icone--imagem) { width: 2.5rem; }
 :root .gastos__icone .icone.icone--imagem { width: 2.5rem; height: 2.5rem; }
+/* O botão de marcar como pago: pílula que enche quando está pago. */
+:root .gastos li > button.resumo__pagar { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 0.3rem; width: auto; min-width: 5.75rem; min-height: 2.25rem; padding: 0 var(--espaco-3); border: 0; border-radius: 99px; background: var(--cor-destaque-suave); color: inherit; font: inherit; font-size: var(--texto-p); font-weight: 600; white-space: nowrap; cursor: pointer; }
+:root .gastos li > button.resumo__pagar:hover { background: color-mix(in srgb, var(--cor-destaque) 30%, transparent); }
+:root .gastos li > button.resumo__pagar[aria-pressed='true'] { background: var(--cor-destaque); color: var(--cor-sobre-destaque, #fff); }
+/* De que mês são as contas, separado do título. */
+.contas__mes { align-self: flex-start; width: fit-content; margin: 0; padding: 0.3rem 0.85rem; border-radius: 99px; background: var(--cor-destaque); color: var(--cor-sobre-destaque, #fff); font-size: var(--texto-p); font-weight: 700; }

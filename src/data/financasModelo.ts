@@ -335,6 +335,8 @@ export interface Fatura {
   /** AAAA-MM-DD */
   vence?: string;
   paga?: boolean;
+  /** Parte paga antes do vencimento. */
+  adiantado?: { valor: number; data: string };
   arquivo?: { nome: string; dados: string };
 }
 

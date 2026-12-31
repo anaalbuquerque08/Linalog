@@ -1,14 +1,14 @@
-// As saídas do mês em seções: cartões, contas fixas, assinaturas e o que as empresas devem.
-import { Building2, CreditCard, Receipt, Repeat } from 'lucide-react';
+// As saídas do mês em seções: o que sai direto da conta, cartões de crédito, contas fixas, assinaturas e o que as empresas devem.
+import { ArrowUpRight, Building2, CreditCard, Receipt, Repeat } from 'lucide-react';
 import { cartoes, dinheiro, gastos, recorrentes } from '../../data/financas';
 import { fixosPagos, lancamentosDoMes, minhaParte, somar } from '../../data/financasModelo';
 import { Cartao } from '../Cartao/Cartao';
-import { Bancos } from './Bancos';
+import { Banco, Bancos } from './Bancos';
 import { PorDia } from './Conta';
 import { Recorrentes } from './Recorrentes';
 import { Reembolsos } from './Reembolsos';
 
-const SECOES = [['cartoes', 'Cartões', CreditCard], ['fixos', 'Contas fixas', Receipt], ['assinaturas', 'Assinaturas', Repeat], ['receber', 'A receber', Building2]] as const;
+const SECOES = [['debito', 'Débito e Pix', ArrowUpRight], ['cartoes', 'Cartões', CreditCard], ['fixos', 'Contas fixas', Receipt], ['assinaturas', 'Assinaturas', Repeat], ['receber', 'A receber', Building2]] as const;
 
 interface Props {
   mes: string;
@@ -21,15 +21,20 @@ interface Props {
 }
 
 export function Saidas({ mes, aberto, abrir, anotar, irMes, editar }: Props) {
-  const secao = SECOES.find(([id]) => id === aberto)?.[0] ?? 'cartoes';
+  const meus = cartoes();
+  // Um cartão só de débito mora na seção de débito; qualquer outro, na de cartões.
+  const secao = SECOES.find(([id]) => id === aberto)?.[0] ?? (!aberto || meus.find((c) => c.id === aberto)?.dados.soDebito ? 'debito' : 'cartoes');
   const todos = gastos();
   const fixos = recorrentes();
   const tudo = [...lancamentosDoMes(todos, mes), ...fixosPagos(fixos, mes, todos)];
-  const meus = cartoes();
-  const semCartao = tudo.filter((l) => !meus.some((c) => c.id === l.cartao));
+  const direto = tudo.filter((l) => l.forma !== 'credito');
+  const credito = tudo.filter((l) => l.forma === 'credito');
+  const conta = meus.find((c) => c.dados.soDebito)?.id ?? '';
+  const semCartao = credito.filter((l) => !meus.some((c) => c.id === l.cartao));
   const previsto = (tipo: 'fixo' | 'assinatura') => fixos.filter((r) => r.dados.tipo === tipo && (!r.dados.ate || mes <= r.dados.ate)).reduce((t, r) => t + minhaParte(r.dados), 0);
   const valores = {
-    cartoes: somar(tudo.filter((l) => meus.some((c) => c.id === l.cartao))),
+    debito: somar(direto),
+    cartoes: somar(credito),
     fixos: previsto('fixo'),
     assinaturas: previsto('assinatura'),
     receber: todos.filter((g) => g.dados.empresa && !g.dados.reembolsado).reduce((t, g) => t + g.dados.valor, 0),
@@ -45,6 +50,7 @@ export function Saidas({ mes, aberto, abrir, anotar, irMes, editar }: Props) {
         ))}
       </div>
 
+      {secao === 'debito' && <Banco key={mes} direto id={conta} nome="Débito, Pix e dinheiro" mes={mes} lista={direto} todosDoMes={tudo} anotar={anotar} irMes={irMes} editar={editar} />}
       {secao === 'cartoes' && (
         <>
           <Bancos mes={mes} aberto={aberto === 'cartoes' ? undefined : aberto} abrir={abrir} anotar={anotar} irMes={irMes} editar={editar} />

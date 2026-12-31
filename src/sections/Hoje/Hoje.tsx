@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { Botao } from '../../components/Botao/Botao';
 import { Banner } from '../../components/Banner/Banner';
 import { CartaoJogo } from '../../components/Midia/CartaoMidia';
+import { ContasAPagar } from '../../components/Financas/ContasAPagar';
+import { cartoes as cartoesDoBanco, recorrentes } from '../../data/financas';
 import { Tarefas } from '../../components/Tarefas/Tarefas';
 import { Destaque } from '../../components/Midia/Destaque';
 import { TocandoAgora } from '../../components/TocandoAgora/TocandoAgora';
@@ -69,6 +71,7 @@ function HojePessoal({ agora }: { agora: Date }) {
 
   const cartoes = [
     { id: 'tarefas', conteudo: <Tarefas dia={dataLocal(agora)} /> },
+    ...(cartoesDoBanco().length || recorrentes().length ? [{ id: 'contas', conteudo: <ContasAPagar mes={dataLocal(agora).slice(0, 7)} irPara={(aba, sub) => navegar(`/financas?aba=${aba}${sub ? `&sub=${sub}` : ''}`)} /> }] : []),
     { id: 'jogando', conteudo: <CartaoJogo /> },
     ...(serie ? [{ id: 'assistindo', conteudo: <UltimaSerie {...serie} /> }] : []),
     ...(leitura ? [{ id: 'lendo', conteudo: <UltimaLeitura {...leitura} /> }] : []),

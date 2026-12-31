@@ -1,8 +1,8 @@
 // A página inicial das finanças: a sobra do mês e os blocos que a pessoa escolher, na ordem dela.
 import { ArrowDown, ArrowDownLeft, ArrowUp, ArrowUpRight, Check, CircleAlert, CircleCheck, Eye, EyeOff, Pencil, Settings2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { ajustar, ajustes, cartoes, dinheiro, entradas, fatura, informarSaldo, saldoNaConta, gastos, nomesDasAreas, recorrentes, reservas, salvarFatura, salvarRecorrente } from '../../data/financas';
-import { diaNoMes, ehMeu, fixosPagos, guardadoNoMes, lerValor, lancamentosDoMes, minhaParte, ordenarBlocos, receitasDoMes, saldo, somar, somarMeses, totaisPor, valeNoMes, type Lancamento } from '../../data/financasModelo';
+import { ajustar, ajustes, dinheiro, entradas, informarSaldo, saldoNaConta, gastos, nomesDasAreas, recorrentes, reservas } from '../../data/financas';
+import { ehMeu, fixosPagos, guardadoNoMes, lerValor, lancamentosDoMes, ordenarBlocos, receitasDoMes, saldo, somar, somarMeses, totaisPor, type Lancamento } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import { Cartao } from '../Cartao/Cartao';
 import { Icone } from '../Icone/Icone';
@@ -12,14 +12,14 @@ import { IconeGasto } from './IconeGasto';
 import { Reembolsos } from './Reembolsos';
 import { SobraDoMes } from './SobraDoMes';
 import { Conquista } from './Conquista';
+import { ContasAPagar } from './ContasAPagar';
 import '../OrganizarCartoes/OrganizarCartoes.css';
 
 const BLOCOS = [
-  ['pagar', 'Contas para pagar'],
+  ['pagar', 'Contas a pagar'],
   ['limites', 'Quanto ainda posso gastar'],
   ['gastos', 'Últimos gastos'],
   ['areas', 'Para onde foi'],
-  ['cartoes', 'Cartões'],
   ['entradas', 'O que entrou'],
   ['guardado', 'Guardado'],
   ['receber', 'A receber das empresas'],
@@ -89,25 +89,7 @@ export function Resumo({ mes, irPara, editar, mover: moverNaCaixinha }: Props) {
   };
 
   const conteudo: Record<Bloco, () => ReactNode> = {
-    pagar: () => {
-      const aPagar = fixos.filter((r) => r.dados.tipo !== 'entrada' && !r.dados.automatica && valeNoMes(r.dados, mes) && !r.dados.pagos?.[mes]).sort((a, b) => a.dados.dia - b.dados.dia);
-      return (
-        <Cartao titulo="Contas para pagar">
-          {aPagar.length === 0 ? <p className="fin__nota">Nenhuma conta esperando neste mês.</p> : (
-            <ul className="gastos">
-              {aPagar.map(({ id, dados }) => (
-                <li key={id} className="gastos__linha">
-                  <span className="gastos__texto"><strong>{dados.nome}</strong><small>vence {diaCurto(diaNoMes(mes, dados.dia))}</small></span>
-                  <b>{dinheiro(minhaParte(dados))}</b>
-                  <button type="button" className="resumo__paguei" onClick={() => void salvarRecorrente(id, { ...dados, pagos: { ...dados.pagos, [mes]: minhaParte(dados) } })}>Paguei</button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {mais('Ver fixos e assinaturas', () => irPara('saidas', 'fixos'))}
-        </Cartao>
-      );
-    },
+    pagar: () => <ContasAPagar mes={mes} irPara={irPara} />,
     limites: () => (
       <div className="canto">
         <Cartao titulo="Quanto ainda posso gastar">
@@ -160,34 +142,6 @@ export function Resumo({ mes, irPara, editar, mover: moverNaCaixinha }: Props) {
         {mais('Organizar áreas', () => irPara('saidas', 'areas'))}
       </Cartao>
     ),
-    cartoes: () => {
-      const doMes = [...lancamentosDoMes(todos, mes), ...fixosPagos(fixos, mes, todos)];
-      return (
-        <Cartao titulo="Cartões">
-          <ul className="gastos">
-            {cartoes().map((c) => {
-              const f = fatura(c.id, mes);
-              const lancado = somar(doMes.filter((l) => l.cartao === c.id));
-              return (
-                <li key={c.id} className="resumo__cartao">
-                  <button type="button" onClick={() => irPara('saidas', c.id)}>
-                    <i className="resumo__cor" style={{ background: c.dados.cor }} aria-hidden />
-                    <span className="gastos__texto"><strong>{c.dados.nome}</strong><small>{c.dados.soDebito ? 'débito e Pix' : f.paga ? 'paga' : f.vence ? `vence ${diaCurto(f.vence)}` : 'a pagar'}</small></span>
-                    <b>{dinheiro(f.valor ?? lancado)}</b>
-                  </button>
-                  {!c.dados.soDebito && (
-                    <label className="resumo__tique">
-                      <input type="checkbox" checked={Boolean(f.paga)} onChange={(ev) => void salvarFatura(c.id, mes, { ...f, paga: ev.target.checked })} />
-                      <small>Paga</small>
-                    </label>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Cartao>
-      );
-    },
     entradas: () => {
       const lista = receitas(mes);
       return (

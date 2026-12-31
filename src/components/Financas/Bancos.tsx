@@ -32,9 +32,10 @@ interface Props {
 const MAIOR_ARQUIVO = 2 * 1024 * 1024;
 
 export function Bancos({ mes, aberto, abrir, anotar, irMes, editar }: Props) {
-  const lista = cartoes();
+  // Aqui só o crédito; débito e Pix têm a seção deles.
+  const lista = cartoes().filter((c) => !c.dados.soDebito);
   const todos = gastos();
-  const doMes = [...lancamentosDoMes(todos, mes), ...fixosPagos(recorrentes(), mes, todos)];
+  const doMes = [...lancamentosDoMes(todos, mes), ...fixosPagos(recorrentes(), mes, todos)].filter((l) => l.forma === 'credito');
   const atual = lista.find((c) => c.id === aberto) ?? (aberto === 'editar' ? undefined : lista[0]);
 
   return (
@@ -59,7 +60,7 @@ export function Bancos({ mes, aberto, abrir, anotar, irMes, editar }: Props) {
 
 const noCreditoDe = (lista: ReturnType<typeof fixosPagos>) => somar(lista.filter((l) => l.forma === 'credito'));
 
-export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar }: { id: string; nome: string; mes: string; lista: ReturnType<typeof fixosPagos>; todosDoMes: ReturnType<typeof fixosPagos>; anotar: (c: string) => void; irMes: (mes: string) => void; editar: (id: string) => void }) {
+export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar, direto }: { direto?: boolean; id: string; nome: string; mes: string; lista: ReturnType<typeof fixosPagos>; todosDoMes: ReturnType<typeof fixosPagos>; anotar: (c: string) => void; irMes: (mes: string) => void; editar: (id: string) => void }) {
   const [erro, setErro] = useState('');
   const [procura, setProcura] = useState('');
   const [lendo, setLendo] = useState(false);
@@ -67,7 +68,7 @@ export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar 
   const [trancado, setTrancado] = useState<File>();
   const [senha, setSenha] = useState('');
   const [extrato, setExtrato] = useState<Movimento[]>();
-  const soDebito = Boolean(cartoes().find((c) => c.id === id)?.dados.soDebito) && noCreditoDe(lista) === 0;
+  const soDebito = direto || (Boolean(cartoes().find((c) => c.id === id)?.dados.soDebito) && noCreditoDe(lista) === 0);
   const [conferir, setConferir] = useState<{ lida: FaturaLida & { vence: string }; arquivo?: { nome: string; dados: string } }>();
   const f = fatura(id, mes);
   const mudar = (m: Partial<Fatura>) => void salvarFatura(id, mes, { ...f, ...m });
@@ -129,9 +130,9 @@ export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar 
   return (
     <>
       <section className={`teto ${f.paga ? 'fatura--paga' : ''}`}>
-        <h2>{soDebito ? 'Saiu da conta' : 'Fatura'} · {nome}</h2>
-        <strong>{dinheiro(soDebito ? somar(lista) : f.valor ?? noCredito)}</strong>
-        <span>{soDebito ? 'no débito e no pix, este mês' : f.valor ? 'valor do banco' : 'pelo que está anotado'}</span>
+        <h2>{direto ? 'Saiu direto da conta' : soDebito ? 'Saiu da conta' : 'Fatura'} · {nome}</h2>
+        <strong>{dinheiro(soDebito ? somar(lista) : (f.valor ?? noCredito) - (f.adiantado?.valor ?? 0))}</strong>
+        <span>{soDebito ? 'no débito e no pix, este mês' : f.adiantado ? `o que falta: a fatura de ${dinheiro(f.valor ?? noCredito)} menos o adiantamento` : f.valor ? 'valor do banco' : 'pelo que está anotado'}</span>
         {!soDebito && <div className="fatura__campos">
           {!ajustes().ocultar && <label>Valor da fatura <CampoValor rotulo={`Valor da fatura de ${nome}`} valor={f.valor} vazio="0,00" aoMudar={(valor) => mudar({ valor })} /></label>}
           <label>Vence em <CampoData value={f.vence ?? ''} onChange={(vence) => mudar({ vence })} /></label>
@@ -157,10 +158,17 @@ export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar 
 
       <div className="fin__colunas">
         <Cartao titulo="Lançamentos">
-          <button type="button" className="fin__novo" onClick={() => anotar(id)}><Plus size={16} aria-hidden /> Anotar neste cartão</button>
-          {lista.length === 0 && <p className="fin__nota">Nada anotado neste cartão neste mês.</p>}
+          <button type="button" className="fin__novo" onClick={() => anotar(id)}><Plus size={16} aria-hidden /> {direto ? 'Anotar saída' : 'Anotar neste cartão'}</button>
+          {lista.length === 0 && <p className="fin__nota">Nada anotado neste mês.</p>}
           {lista.length > 5 && <label className="fin__procura"><Search size={16} aria-hidden /><input value={procura} onChange={(e) => setProcura(e.target.value)} placeholder="Procurar neste cartão..." aria-label="Procurar neste cartão" /></label>}
           <ul className="gastos">
+            {f.adiantado && !soDebito && (
+              <li className="gastos__linha">
+                <span className="gastos__icone"><Check size={18} aria-hidden /></span>
+                <span className="gastos__texto"><strong>Adiantamento da fatura</strong><small>{new Date(`${f.adiantado.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}</small></span>
+                <b>− {dinheiro(f.adiantado.valor)}</b>
+              </li>
+            )}
             {[...lista].filter((l) => !procura.trim() || combina(procura, [l.descricao, l.detalhe, l.origem, areas.get(l.area ?? '')?.nome].filter(Boolean).join(' '))).sort((a, b) => b.data.localeCompare(a.data)).map((l) => {
               const area = areas.get(l.area ?? '');
               return (

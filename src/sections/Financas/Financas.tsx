@@ -5,7 +5,7 @@ import { useNomeSecao, type Secao } from '../../app/secoes';
 import { Botao } from '../../components/Botao/Botao';
 import { Areas } from '../../components/Financas/Areas';
 import { Guardar, SUB_GUARDAR } from '../../components/Financas/Guardar';
-import { carregarExtratoLocal, lancarSobraLocal, lancarAssinaturasLocal, ocultarProntosLocal } from '../../components/Financas/carregarExtrato';
+import { carregarExtratoLocal, lancarSobraLocal, lancarAssinaturasLocal, ocultarProntosLocal, marcarFaturasLocal } from '../../components/Financas/carregarExtrato';
 import { Entradas, SUB_ENTRADAS } from '../../components/Financas/Entradas';
 import { FormRecorrente } from '../../components/Financas/Recorrentes';
 import { Saidas } from '../../components/Financas/Saidas';
@@ -31,7 +31,7 @@ export default function Financas({ secao }: { secao: Secao }) {
   const [fixo, setFixo] = useState<{ id: string; dados: Recorrente }>();
   const [anotado, setAnotado] = useState('');
   const conf = ajustes();
-  useEffect(() => { vestirMarcas(); apagarFixasPedidas(); organizarAreas(); reconhecerGastos(); juntarAssinaturas(); desfazerFechamento(); arrumarCaixinhas(); consertarSaldo(); marcarComeco(); vestirEsfirras(); void carregarExtratoLocal().then(acertarRepasses).then(lancarSobraLocal).then(lancarAssinaturasLocal).then(ocultarProntosLocal); }, []);
+  useEffect(() => { vestirMarcas(); apagarFixasPedidas(); organizarAreas(); reconhecerGastos(); juntarAssinaturas(); desfazerFechamento(); arrumarCaixinhas(); consertarSaldo(); marcarComeco(); vestirEsfirras(); void carregarExtratoLocal().then(acertarRepasses).then(lancarSobraLocal).then(lancarAssinaturasLocal).then(ocultarProntosLocal).then(marcarFaturasLocal); }, []);
   const todos = gastos();
   const fixos = recorrentes();
   const sub = busca.get('sub');

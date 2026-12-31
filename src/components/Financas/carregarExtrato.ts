@@ -1,5 +1,5 @@
 // Só no computador dela: um extrato já lido, num arquivo local, entra no app uma vez.
-import { ajustar, ajustes, apagarRecorrente, cartoes, informarSaldo, recorrentes, reservas, salvarCartao, salvarRecorrente, salvarReserva, saldoNaConta } from '../../data/financas';
+import { ajustar, ajustes, apagarRecorrente, cartoes, fatura, informarSaldo, recorrentes, reservas, salvarCartao, salvarFatura, salvarRecorrente, salvarReserva, saldoNaConta } from '../../data/financas';
 import { chaveDeCobranca, diaNoMes, guardado, somarMeses, type Forma } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import type { Movimento } from '../../data/extratoNubank';
@@ -94,7 +94,7 @@ export async function ocultarProntosLocal() {
   }
 }
 
-interface Pedida { tipo?: 'fixo'; nome: string; valor: number; metade?: boolean; dia?: number; forma?: Forma; cartao?: string; icone?: NomeIcone; /** AAAA-MM que já foi pago. */ pago?: string }
+interface Pedida { tipo?: 'fixo'; nome: string; valor: number; metade?: boolean; dia?: number; forma?: Forma; cartao?: string; icone?: NomeIcone; /** AAAA-MM que já foi pago, e um que ainda não foi. */ pago?: string; naoPago?: string }
 
 /** Só no computador dela: assinaturas e contas ditadas, num arquivo local. Vale uma vez a cada versão. */
 export async function lancarAssinaturasLocal() {
@@ -112,7 +112,7 @@ export async function lancarAssinaturasLocal() {
   const mes = hoje.slice(0, 7);
   // Acertar um cadastro não muda o dinheiro que ela informou ter na conta.
   const naConta = saldoNaConta();
-  for (const { tipo = 'assinatura', nome, valor, metade, dia, forma, cartao, icone, pago } of pedidas) {
+  for (const { tipo = 'assinatura', nome, valor, metade, dia, forma, cartao, icone, pago, naoPago } of pedidas) {
     const chave = chaveDeCobranca(nome);
     // A mesma cobrança pode já estar cadastrada com o nome que veio na fatura.
     const [antiga, ...repetidas] = recorrentes().filter((r) => r.dados.tipo !== 'entrada' && !r.dados.ate && chaveDeCobranca(r.dados.nome).split(' ').includes(chave));
@@ -122,6 +122,7 @@ export async function lancarAssinaturasLocal() {
     // O que foi marcado como pago pelo valor cheio vira a parte dela.
     const anteriores = metade && antes?.pagos ? Object.fromEntries(Object.entries(antes.pagos).map(([m, v]) => [m, v === valor ? Math.round(valor / 2) : v])) : antes?.pagos;
     const pagos = pago ? { ...anteriores, [pago]: metade ? Math.round(valor / 2) : valor } : anteriores;
+    if (naoPago) delete pagos?.[naoPago];
     void salvarRecorrente(antiga?.id ?? `${tipo}-${chave}`, {
       ...antes, tipo, nome: antes && tipo === 'fixo' ? antes.nome : nome, chave: antes?.chave ?? (tipo === 'assinatura' ? chave : undefined), valor, metade, pagos,
       dia: vence, forma: forma ?? antes?.forma, icone: icone ?? antes?.icone,
@@ -132,4 +133,26 @@ export async function lancarAssinaturasLocal() {
     });
   }
   if (naConta !== undefined) informarSaldo(naConta);
+}
+
+/** Só no computador dela: o valor de faturas no banco e o que foi adiantado. Não mexe no saldo. */
+export async function marcarFaturasLocal() {
+  if (!import.meta.env.DEV) return;
+  // `total` é a fatura inteira; sem `valor` e `em`, o mês não tem adiantamento.
+  let lidas: { cartao: string; mes?: string; total: number; valor?: number; em?: string; /** Dia em que o cartão vence. */ vence?: number }[];
+  try {
+    lidas = await (await fetch('/faturas/faturas-pagas.json')).json();
+  } catch {
+    return;
+  }
+  for (const { cartao, mes, total, valor, em, vence } of lidas) {
+    const achado = cartoes().find((c) => c.dados.nome.toLowerCase().includes(cartao.toLowerCase()));
+    if (!achado) continue;
+    const { id, dados } = achado;
+    if (vence && dados.vence !== vence) void salvarCartao(id, { ...dados, vence });
+    if (!mes) continue;
+    const atual = fatura(id, mes);
+    if (atual.valor === total && atual.adiantado?.valor === valor) continue;
+    void salvarFatura(id, mes, { ...atual, valor: total, adiantado: valor && em ? { valor, data: em } : undefined });
+  }
 }

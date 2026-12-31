@@ -1,8 +1,8 @@
-import { Banknote, CreditCard, FastForward, Landmark, QrCode, Repeat } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { apagarGasto, areas, cartoes, dinheiro, lembrarLoja, repetirNasCompras, salvarGasto, recorrentes, salvarRecorrente } from '../../data/financas';
+import { Banknote, CreditCard, FastForward, Landmark, QrCode, Repeat, X } from 'lucide-react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { apagarGasto, areas, cartoes, dinheiro, gastos, lembrarLoja, repetirNasCompras, salvarGasto, recorrentes, salvarRecorrente, saldoNaConta, ajustar, ajustes } from '../../data/financas';
 import { areaDaLoja, mesDaCobranca } from '../../data/faturaBB';
-import { chaveDeCobranca, EMPRESAS, escreverValor, FORMAS, lerValor, parcelas as parcelasDe, somarMeses, type Empresa, type Forma, type Gasto } from '../../data/financasModelo';
+import { chaveDeCobranca, EMPRESAS, escreverValor, FORMAS, lerValor, parcelas as parcelasDe, prontos, type Pronto, somarMeses, type Empresa, type Forma, type Gasto } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import { Botao } from '../Botao/Botao';
 import { CampoData } from '../CampoData/CampoData';
@@ -10,9 +10,9 @@ import { Icone } from '../Icone/Icone';
 import { sugerirIcone } from '../Icone/catalogo';
 import { FotoOuIcone } from './FotoOuIcone';
 import { SeletorArea } from './SeletorArea';
-import { Janela } from '../Jogos/Janela';
+import { JanelaGrana, Resumo } from './JanelaGrana';
+import { IconeGasto } from './IconeGasto';
 import { Faces, todasPessoas } from '../Pessoas/Pessoas';
-import '../Jogos/Jogos.css';
 
 // O último jeito de pagar volta marcado, para anotar em poucos toques.
 const ULTIMO = 'linalog-gasto';
@@ -27,11 +27,22 @@ const ultimo = (): { forma?: Forma; cartao?: string } => {
 const DESENHOS = { credito: CreditCard, debito: Landmark, pix: QrCode, dinheiro: Banknote };
 const nomeDoMes = (mes: string) => new Date(`${mes}-15T12:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
-export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gasto?: Gasto; noCartao?: string; aoFechar: () => void }) {
+interface Props {
+  id?: string;
+  gasto?: Gasto;
+  noCartao?: string;
+  aoFechar: () => void;
+  /** A escolha entre saída, entrada e guardar. */
+  acima?: ReactNode;
+  /** Onde o gasto foi parar: o mês em que é cobrado e o cartão. */
+  aoSalvar?: (mes: string, cartao?: string) => void;
+}
+
+export function FormGasto({ id, gasto, noCartao, aoFechar, aoSalvar, acima }: Props) {
   const meus = cartoes();
   const listaAreas = areas();
   const [valor, setValor] = useState(gasto ? (gasto.valor / 100).toFixed(2).replace('.', ',') : '');
-  const [forma, setForma] = useState<Forma>(gasto?.forma ?? (noCartao ? 'credito' : ultimo().forma) ?? 'credito');
+  const [forma, setForma] = useState<Forma>(gasto?.forma ?? (noCartao ? (meus.find((c) => c.id === noCartao)?.dados.soDebito ? 'debito' : 'credito') : ultimo().forma) ?? 'credito');
   const [cartao, setCartao] = useState(gasto ? gasto.cartao : noCartao ?? ultimo().cartao);
   // `null` é "ainda não escolhi": aí vale o que o nome sugerir.
   const [escolhida, setArea] = useState<string | undefined | null>(gasto ? gasto.area : null);
@@ -42,8 +53,10 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
   const [antecipadas, setAntecipadas] = useState(gasto?.antecipadas);
   const [data, setData] = useState(gasto?.data ?? dataLocal());
   const [descricao, setDescricao] = useState(gasto?.descricao ?? '');
+  const [detalhe, setDetalhe] = useState(gasto?.detalhe ?? '');
   const [icone, setIcone] = useState(gasto?.icone);
   const [repetir, setRepetir] = useState(true);
+  const [aba, setAba] = useState<'anotar' | 'prontos' | 'mais'>('anotar');
   const centavos = lerValor(valor);
   // Pix também sai de uma conta.
   const comCartao = forma !== 'dinheiro';
@@ -88,6 +101,31 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
     if (dono) setPessoa(dono);
   };
 
+  // Cada jeito de pagar já vem com o cartão dele: crédito num, débito e Pix noutro.
+  const escolherForma = (nova: Forma) => {
+    setForma(nova);
+    const debito = nova === 'debito' || nova === 'pix';
+    if (nova === 'dinheiro' || Boolean(meus.find((c) => c.id === cartao)?.dados.soDebito) === debito) return;
+    const outro = meus.find((c) => Boolean(c.dados.soDebito) === debito && !c.dados.usadoPor);
+    if (outro) setCartao(outro.id);
+  };
+
+  const usar = (p: Pronto) => {
+    setValor(p.valor ? (p.valor / 100).toFixed(2).replace('.', ',') : '');
+    setDescricao(p.descricao);
+    if (p.forma) {
+      setForma(p.forma);
+      setCartao(noCartao ?? p.cartao);
+    }
+    setArea(p.area ?? null);
+    setIcone(p.icone);
+    setAba('anotar');
+    // Já cai no valor, que é o que costuma mudar.
+    setTimeout(() => document.querySelector<HTMLInputElement>('.grana__valor input')?.select(), 0);
+  };
+  const naMao = saldoNaConta();
+  const grupos = id ? [] : Object.entries(prontos(recorrentes(), gastos(), 12, ajustes().prontosOcultos)).filter(([, lista]) => lista.length > 0);
+
   const guardar = (e: FormEvent) => {
     e.preventDefault();
     if (!centavos) return;
@@ -102,6 +140,8 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
       if (repetir) repetirNasCompras(gasto.origem, id ?? '', loja);
     }
     const mudouParcelas = gasto && parcelas !== (gasto.parcelas ?? 1);
+    // Marcar como assinatura já leva para a lista de Assinaturas.
+    if (area === 'assinaturas' && gasto?.area !== area && parcelas <= 1 && !pessoa && chave.length >= 3 && !jaAssina) assinar();
     void salvarGasto(id ?? crypto.randomUUID(), {
       ...gasto,
       icone,
@@ -112,36 +152,23 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
       valor: centavos, data: dia, forma,
       cartao: comCartao ? cartao : undefined, area, pessoa,
       descricao: descricao.trim() || undefined,
+      detalhe: detalhe.trim() || undefined,
       parcelas: forma === 'credito' && parcelas > 1 ? parcelas : undefined,
     });
+    aoSalvar?.(cobranca ?? dia.slice(0, 7), comCartao ? cartao : undefined);
     aoFechar();
   };
 
   return (
-    <Janela titulo={id ? 'Editar gasto' : 'Anotar gasto'} aoFechar={aoFechar}>
-      <form className="gasto" onSubmit={guardar}>
-        <input className="gasto__valor" inputMode="decimal" ref={(campo) => { if (!id) campo?.setAttribute('autofocus', ''); }} placeholder="0,00" aria-label="Valor em reais" value={valor} onChange={(e) => setValor(e.target.value)} />
-
-        <section className="gasto__bloco">
-          <span className="fin__rotulo">No que gastei</span>
-          <input className="gasto__texto" value={descricao} maxLength={60} placeholder="Ex.: unha, teclado, iFood" aria-label="Descrição" onChange={(e) => setDescricao(e.target.value)} />
-          <div className="gasto__areas" role="group" aria-label="Área">
-            {listaAreas.map((a) => (
-              <button key={a.id} type="button" aria-pressed={area === a.id} onClick={() => setArea(area === a.id ? undefined : a.id)}>
-                <Icone nome={a.dados.icone} tamanho={20} cor={a.dados.cor} /><span>{a.dados.nome}</span>
-              </button>
-            ))}
-          </div>
-          <div className="fin__chips"><SeletorArea soCriar mudar={setArea} /></div>
-          <FotoOuIcone valor={iconeAtual} mudar={setIcone} />
-        </section>
-
-        <section className="gasto__bloco">
+    <JanelaGrana titulo={descricao.trim() || (id ? 'Editar gasto' : 'Nova saída')} aoFechar={aoFechar} capa={<Resumo valor={centavos} rotulo="Na conta" antes={id ? undefined : naMao} depois={naMao === undefined ? undefined : naMao - centavos} />} lado={(
+      <>
+        {acima}
+        <section className="grana__caixa">
           <span className="fin__rotulo">Como paguei</span>
           <div className="gasto__formas" role="group" aria-label="Forma de pagar">
             {(Object.keys(FORMAS) as Forma[]).map((f) => {
               const Desenho = DESENHOS[f];
-              return <button key={f} type="button" aria-pressed={forma === f} onClick={() => setForma(f)}><Desenho size={20} aria-hidden />{FORMAS[f]}</button>;
+              return <button key={f} type="button" aria-pressed={forma === f} onClick={() => escolherForma(f)}><Desenho size={20} aria-hidden />{FORMAS[f]}</button>;
             })}
           </div>
 
@@ -167,7 +194,58 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
 
           <CampoData value={data} onChange={setData} />
         </section>
+        {id && <button type="button" className="fin__apagar" onClick={() => { if (window.confirm('Apagar este gasto?')) { void apagarGasto(id); aoFechar(); } }}>Apagar gasto</button>}
+      </>
+    )}>
+      <div className="serie__abas" role="tablist">
+        {([['anotar', 'Anotar'], ['prontos', 'Usar de novo'], ['mais', 'Mais opções']] as const).filter(([v]) => v !== 'prontos' || grupos.length > 0).map(([v, rotulo]) => <button key={v} type="button" role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{rotulo}</button>)}
+      </div>
+      <form id="form-gasto" className="gasto" onSubmit={guardar}>
+        {aba === 'prontos' && grupos.map(([grupo, lista]) => (
+          <section key={grupo} className="grana__caixa">
+            <span className="fin__rotulo">{{ assinaturas: `Assinaturas · ${dinheiro(lista.reduce((t, p) => t + p.valor, 0))} por mês`, contas: 'Contas fixas', outros: 'Outros' }[grupo]}</span>
+            <div className="prontos" role="group" aria-label={grupo}>
+              {lista.map((p) => {
+                const dela = listaAreas.find((a) => a.id === p.area)?.dados;
+                return (
+                  <div key={p.descricao}>
+                  <button type="button" aria-pressed={descricao === p.descricao} onClick={() => usar(p)}>
+                    <IconeGasto nome={p.icone ?? dela?.icone ?? sugerirIcone(p.descricao) ?? 'carteira'} cor={dela?.cor} />
+                    <span>{p.descricao}</span><small>{p.valor ? dinheiro(p.valor) : 'pôr valor'}{p.metade && ' · minha metade'}</small>
+                  </button>
+                  {p.repetido && <button type="button" className="prontos__tirar" aria-label={`Tirar ${p.descricao} dos prontos`} onClick={() => void ajustar({ prontosOcultos: [...(ajustes().prontosOcultos ?? []), p.descricao] })}><X size={14} aria-hidden /></button>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+        {aba === 'anotar' && (
+          <section className="grana__caixa">
+          <span className="fin__rotulo">Quanto</span>
+            <label className="grana__valor">
+            <span>R$</span>
+            <input inputMode="decimal" ref={(campo) => {
+              // No celular o teclado abriria por cima e esconderia a capa.
+              if (!id && matchMedia('(min-width: 56rem)').matches) campo?.setAttribute('autofocus', ''); }} placeholder="0,00" aria-label="Valor em reais" value={valor} onChange={(e) => setValor(e.target.value)} />
+            </label>
+            <span className="fin__rotulo">No que gastei</span>
+          <input className="gasto__texto" value={descricao} maxLength={60} placeholder="Ex.: unha, teclado, iFood" aria-label="No que gastei" onChange={(e) => setDescricao(e.target.value)} />
+          <input className="gasto__texto" value={detalhe} maxLength={80} placeholder="Descrição: para onde foi, o que pediu… (se quiser)" aria-label="Descrição" onChange={(e) => setDetalhe(e.target.value)} />
+          <div className="gasto__areas" role="group" aria-label="Área">
+            {listaAreas.map((a) => (
+              <button key={a.id} type="button" aria-pressed={area === a.id} onClick={() => setArea(area === a.id ? undefined : a.id)}>
+                <Icone nome={a.dados.icone} tamanho={20} cor={a.dados.cor} /><span>{a.dados.nome}</span>
+              </button>
+            ))}
+          </div>
+          <div className="fin__chips"><SeletorArea soCriar mudar={setArea} /></div>
+          <FotoOuIcone valor={iconeAtual} mudar={setIcone} />
+          </section>
+        )}
 
+        {aba === 'mais' && (
+          <>
         {fila.length > 0 && (
           <section className="gasto__bloco">
             <span className="fin__rotulo">Antecipar parcela</span>
@@ -194,7 +272,7 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
             <div className="fin__chips">
               <button type="button" disabled={jaAssina || !centavos} onClick={assinar}><Repeat size={16} aria-hidden /> {jaAssina ? 'Está em Assinaturas' : 'Mandar para Assinaturas'}</button>
             </div>
-            {jaAssina && <p className="fin__nota">Veja em Saídas, na aba Fixos e assinaturas.</p>}
+            {jaAssina && <p className="fin__nota">Veja em Saídas, na seção Assinaturas.</p>}
           </section>
         )}
 
@@ -215,6 +293,8 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
             <Faces pessoas={pessoas} marcadas={pessoa ? [pessoa] : []} tocar={(p) => setPessoa(p === pessoa ? undefined : p)} />
           </section>
         )}
+          </>
+        )}
 
         {gasto?.origem && (
           <>
@@ -223,9 +303,8 @@ export function FormGasto({ id, gasto, noCartao, aoFechar }: { id?: string; gast
           </>
         )}
 
-        <Botao type="submit" disabled={!centavos}>Salvar</Botao>
-        {id && <button type="button" className="fin__apagar" onClick={() => { if (window.confirm('Apagar este gasto?')) { void apagarGasto(id); aoFechar(); } }}>Apagar gasto</button>}
       </form>
-    </Janela>
+      <Botao type="submit" form="form-gasto" disabled={!centavos}>Salvar saída</Botao>
+    </JanelaGrana>
   );
 }

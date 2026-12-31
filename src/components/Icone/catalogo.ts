@@ -48,7 +48,7 @@ export const ICONES = {
 const PISTAS: [RegExp, keyof typeof ICONES][] = [
   [/cerveja|\bchopp?\b|\bdrinks?\b|vodka|whisk|\bgin\b|alcool|adega|\bbar\b/, 'bar'], [/vinho|espumante/, 'vinho'],
   [/conta de agua|embasa|saneamento/, 'agua'], [/\bagua\b|\bsuco\b|refrigerante|\brefri\b|bebida/, 'comida'],
-  [/brigadeiro|\bdoces?\b|chocolate/, 'doce'], [/acai|sorvete/, 'sorvete'], [/empada|lanch|coxinha|pastel/, 'lanche'],
+  [/brigadeiro|\bdoces?\b|chocolate/, 'doce'], [/acai|sorvete/, 'sorvete'], [/esfi(r|h)a/, 'esfirra'], [/empada|lanch|coxinha|pastel/, 'lanche'],
   [/farma|drogaria|drogasil|ultrapopular/, 'remedio'], [/odonto|dentista|clinica/, 'medico'],
   [/\bunhas?\b|manicure|esmalte/, 'esmalte'], [/cabelo|cabeleireir|salao/, 'secador'], [/maquiagem|batom/, 'batom'], [/skin ?care|hidratante|shampoo|creme/, 'creme'],
   [/teclado/, 'teclado'], [/\bmouse\b/, 'mouse'], [/monitor/, 'monitor'], [/tablet|ipad/, 'tablet'], [/impressora/, 'impressora'],
@@ -66,7 +66,7 @@ type Chave = keyof typeof ICONES;
 export const GRUPOS_DE_ICONES: [string, Chave[]][] = [
   ['Assinaturas e plataformas', ['netflix', 'primevideo', 'disney', 'max', 'hbo', 'paramount', 'globoplay', 'appletv', 'crunchyroll', 'youtube', 'youtubemusic', 'spotify', 'deezer', 'twitch', 'audible', 'kindle', 'google', 'googledrive', 'googleplay', 'gemini', 'chatgpt', 'claude', 'anthropic', 'apple', 'icloud', 'dropbox', 'microsoft', 'adobe', 'canva', 'notion', 'figma', 'github', 'duolingo', 'instagram', 'whatsapp', 'telegram', 'discord', 'nuvem', 'tv', 'musica', 'jornal']],
   ['Compras e mercado', ['renner', 'youcom', 'riachuelo', 'redemix', 'atacadao', 'shopee', 'mercadolivre', 'amazon', 'shein', 'tiktok', 'aliexpress', 'temu', 'carrefour', 'zara', 'nike', 'adidas', 'ikea', 'loja', 'sacola', 'carrinho', 'cesta', 'pacote', 'roupa', 'sapato', 'oculos', 'presente']],
-  ['Comida e delivery', ['ifood', 'ubereats', 'rappi', 'mcdonalds', 'burgerking', 'kfc', 'starbucks', 'comida', 'lanche', 'pizza', 'padaria', 'cafe', 'sorvete', 'doce', 'bar', 'vinho', 'maca']],
+  ['Comida e delivery', ['ifood', 'ubereats', 'rappi', 'mcdonalds', 'burgerking', 'kfc', 'starbucks', 'comida', 'esfirra', 'lanche', 'pizza', 'padaria', 'cafe', 'sorvete', 'doce', 'bar', 'vinho', 'maca']],
   ['Transporte e viagem', ['consorcio', 'uber', 'noventaenove', 'taxi', 'metro', 'onibus', 'carro', 'combustivel', 'estacionamento', 'bicicleta', 'aviao', 'latam', 'gol', 'azul', 'airbnb', 'booking', 'hotel', 'mala']],
   ['Cartões e bancos', ['nubank', 'inter', 'itau', 'bradesco', 'santander', 'bb', 'caixa', 'c6', 'mercadopago', 'picpay', 'paypal', 'wise', 'visa', 'mastercard', 'amex', 'elo', 'cartao', 'banco', 'dinheiro', 'moedas', 'cofrinho', 'carteira', 'boleto', 'emprestimo', 'juros', 'calculadora']],
   ['Tecnologia', ['celular', 'notebook', 'monitor', 'tablet', 'teclado', 'mouse', 'fone', 'caixadesom', 'relogio', 'camera', 'cabo', 'hd', 'impressora', 'chip']],

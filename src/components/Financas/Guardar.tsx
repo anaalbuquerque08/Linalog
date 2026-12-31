@@ -6,15 +6,13 @@ import { guardado, lerValor, porMes, saldo, type Reserva } from '../../data/fina
 import { dataLocal } from '../../data/modelos';
 import { Botao } from '../Botao/Botao';
 import { CampoData } from '../CampoData/CampoData';
-import { Cartao } from '../Cartao/Cartao';
 import { Icone } from '../Icone/Icone';
 import { sugerirIcone } from '../Icone/catalogo';
-import { Janela } from '../Jogos/Janela';
 import { SeletorCor } from '../SeletorCor/SeletorCor';
 import { SeletorIcone } from '../SeletorIcone/SeletorIcone';
 import { enviarImagem } from './enviarImagem';
+import { JanelaGrana } from './JanelaGrana';
 import { Sub } from './Sub';
-import '../Jogos/Jogos.css';
 
 export const SUB_GUARDAR = [['caixinhas', 'Caixinhas'], ['metas', 'Metas'], ['investimentos', 'Investimentos']] as const;
 export type SubGuardar = (typeof SUB_GUARDAR)[number][0];
@@ -57,7 +55,8 @@ export function Guardar({ sub, mudar }: { sub: SubGuardar; mudar: (s: SubGuardar
               </span>
               <span className="reserva__nome">{dados.nome}</span>
               <strong>{dinheiro(tem)}</strong>
-              <small>{dados.meta ? `${Math.round(parte * 100)}% de ${dinheiro(dados.meta)}` : dados.onde || 'sem meta'}</small>
+              <small>{dados.meta ? `${Math.round(parte * 100)}% de ${dinheiro(dados.meta)}` : 'sem meta'}</small>
+              {dados.onde && <small>{dados.onde}</small>}
               {mensal !== undefined && <small>{dinheiro(mensal)} por mês até {data(dados.prazo!)}</small>}
             </button>
           );
@@ -79,6 +78,10 @@ function Movimentos({ id, reserva, aoFechar, editar }: { id: string; reserva: Re
   const [atual, setAtual] = useState('');
   const centavos = lerValor(valor);
   const investimento = reserva.tipo === 'investimento';
+  const tem = saldo(reserva);
+  const parte = reserva.meta ? Math.max(0, Math.min(1, tem / reserva.meta)) : 0;
+  const esteMes = reserva.movimentos.filter((m) => !m.inicial && m.data.startsWith(dataLocal().slice(0, 7))).reduce((s, m) => s + m.valor, 0);
+  const mensal = porMes(reserva, dataLocal());
 
   const mover = (sinal: number) => {
     if (!centavos) return;
@@ -102,19 +105,35 @@ function Movimentos({ id, reserva, aoFechar, editar }: { id: string; reserva: Re
   };
 
   return (
-    <Janela titulo={reserva.nome} aoFechar={aoFechar}>
+    <JanelaGrana titulo={reserva.nome} aoFechar={aoFechar} imagem={reserva.imagem} capa={(
+      <>
+        <strong className="grana__numero">{dinheiro(tem)}</strong>
+        {reserva.meta ? <><progress value={parte} max={1} aria-label={`${Math.round(parte * 100)}% da meta`} /><small>{Math.round(parte * 100)}% de {dinheiro(reserva.meta)} · faltam {dinheiro(Math.max(0, reserva.meta - tem))}{mensal !== undefined && ` · ${dinheiro(mensal)} por mês até ${data(reserva.prazo!)}`}</small></> : null}
+        <small>{[reserva.onde, `${esteMes < 0 ? 'saiu' : 'entrou'} ${dinheiro(Math.abs(esteMes))} neste mês`].filter(Boolean).join(' · ')}</small>
+      </>
+    )} lado={(
       <div className="gasto">
-        <p className="reserva__saldo">{dinheiro(saldo(reserva))}</p>
+        <section className="grana__caixa">
+        <span className="fin__rotulo">{investimento ? 'Aplicar ou resgatar' : 'Guardar ou tirar'}</span>
         <input className="gasto__texto" inputMode="decimal" value={valor} placeholder="Valor" aria-label="Valor" onChange={(e) => setValor(e.target.value)} />
         <div className="reserva__botoes">
           <Botao onClick={() => mover(1)} disabled={!centavos}>{investimento ? 'Apliquei' : 'Guardei'}</Botao>
           <Botao variante="suave" onClick={() => mover(-1)} disabled={!centavos}>{investimento ? 'Resgatei' : 'Tirei'}</Botao>
         </div>
+        </section>
+        <section className="grana__caixa">
+        <span className="fin__rotulo">Acertar o valor</span>
         {/* Acerta o total sem contar como guardado no mês: é o que o banco mostra. */}
         <form className="reserva__botoes" onSubmit={acertar}>
           <input className="gasto__texto" inputMode="decimal" value={atual} placeholder={investimento ? 'Quanto vale hoje' : 'Quanto tem nela hoje'} aria-label={investimento ? 'Quanto vale hoje' : 'Quanto tem nela hoje'} onChange={(e) => setAtual(e.target.value)} />
           <Botao type="submit" variante="suave" disabled={!atual.trim()}>Atualizar</Botao>
         </form>
+        </section>
+        <button type="button" className="fin__apagar" onClick={editar}>Editar nome, meta e imagem</button>
+      </div>
+    )}>
+      <section className="grana__caixa">
+        <span className="fin__rotulo">Histórico</span>
         <ul className="gastos">
           {reserva.movimentos.map((m, i) => ({ ...m, i })).reverse().map((m) => (
             <li key={m.i} className="gastos__linha">
@@ -124,9 +143,8 @@ function Movimentos({ id, reserva, aoFechar, editar }: { id: string; reserva: Re
             </li>
           ))}
         </ul>
-        <button type="button" className="fin__apagar" onClick={editar}>Editar nome, meta e imagem</button>
-      </div>
-    </Janela>
+      </section>
+    </JanelaGrana>
   );
 }
 
@@ -158,8 +176,14 @@ function FormReserva({ id, reserva, tipo, pedeMeta, aoFechar }: { id?: string; r
   };
 
   return (
-    <Janela titulo={id ? 'Editar' : tipo === 'investimento' ? 'Novo investimento' : pedeMeta ? 'Nova meta' : 'Nova caixinha'} aoFechar={aoFechar}>
-      <form className="gasto" onSubmit={guardar}>
+    <JanelaGrana titulo={id ? 'Editar' : tipo === 'investimento' ? 'Novo investimento' : pedeMeta ? 'Nova meta' : 'Nova caixinha'} aoFechar={aoFechar} imagem={imagem} capa={(
+      <>
+        <strong className="grana__numero">{nome.trim() || (tipo === 'investimento' ? 'Investimento' : 'Caixinha')}</strong>
+        <small>{[onde.trim(), lerValor(meta) > 0 && `meta de ${dinheiro(lerValor(meta))}`].filter(Boolean).join(' · ')}</small>
+      </>
+    )} lado={(
+      <div className="gasto">
+        <section className="grana__caixa">
         <div className="gasto__imagem">
           <label>
             {imagem ? <img src={imagem} alt="Imagem escolhida" /> : <><ImagePlus size={22} aria-hidden />Imagem</>}
@@ -167,28 +191,20 @@ function FormReserva({ id, reserva, tipo, pedeMeta, aoFechar }: { id?: string; r
           </label>
           {imagem && <button type="button" className="fin__apagar" onClick={() => setImagem(undefined)}>Tirar imagem</button>}
         </div>
+        <div className="reserva__cor"><SeletorCor rotulo="Cor" valor={cor} aoMudar={setCor} /><span className="fin__rotulo">Cor</span></div>
+        {!imagem && <SeletorIcone valor={iconeAtual} aoEscolher={setIcone} />}
+        </section>
+        <Botao type="submit" form="form-reserva" disabled={!pronto}>Salvar</Botao>
+        {id && <button type="button" className="fin__apagar" onClick={() => { if (window.confirm(`Apagar “${reserva!.nome}” e o histórico?`)) { void apagarReserva(id); aoFechar(); } }}>Apagar</button>}
+      </div>
+    )}>
+      <form id="form-reserva" className="gasto grana__caixa" onSubmit={guardar}>
         <input className="gasto__texto" value={nome} maxLength={30} placeholder={tipo === 'investimento' ? 'Nome (CDB, Tesouro…)' : 'Nome (viagem, reserva…)'} aria-label="Nome" onChange={(e) => setNome(e.target.value)} />
         <input className="gasto__texto" value={onde} maxLength={30} placeholder="Onde está (opcional)" aria-label="Onde está" onChange={(e) => setOnde(e.target.value)} />
         <input className="gasto__texto" inputMode="decimal" value={meta} placeholder={pedeMeta ? 'Quanto quer juntar' : 'Meta (opcional)'} aria-label="Meta" onChange={(e) => setMeta(e.target.value)} />
         {lerValor(meta) > 0 && <><span className="fin__rotulo">Até quando? (opcional)</span><CampoData value={prazo} onChange={setPrazo} /></>}
         {!id && <input className="gasto__texto" inputMode="decimal" value={inicial} placeholder="Quanto já tem (opcional)" aria-label="Quanto já tem" onChange={(e) => setInicial(e.target.value)} />}
-        <div className="reserva__cor"><SeletorCor rotulo="Cor" valor={cor} aoMudar={setCor} /><span className="fin__rotulo">Cor</span></div>
-        {!imagem && <SeletorIcone valor={iconeAtual} aoEscolher={setIcone} />}
-        <Botao type="submit" disabled={!pronto}>Salvar</Botao>
-        {id && <button type="button" className="fin__apagar" onClick={() => { if (window.confirm(`Apagar “${reserva!.nome}” e o histórico?`)) { void apagarReserva(id); aoFechar(); } }}>Apagar</button>}
       </form>
-    </Janela>
-  );
-}
-
-/** No resumo: guardar não é gastar, então fica à parte do que saiu. */
-export function ResumoGuardado({ total, noMes, abrir }: { total: number; noMes: number; abrir: () => void }) {
-  return (
-    <Cartao titulo="Guardado">
-      <button type="button" className="guardado" onClick={abrir}>
-        <span><strong>{dinheiro(total)}</strong><small>em caixinhas e investimentos</small></span>
-        <span><strong>{dinheiro(noMes)}</strong><small>guardado neste mês</small></span>
-      </button>
-    </Cartao>
+    </JanelaGrana>
   );
 }

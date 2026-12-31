@@ -17,7 +17,7 @@ import { Invoices } from './Invoices';
 import { Recorrentes } from './Recorrentes';
 import { Sub } from './Sub';
 
-export const SUB_ENTRADAS = [['mes', 'Do mês'], ['diarias', 'Diárias'], ['invoices', 'Invoices'], ['mandinga', 'Mandinga'], ['fixa', 'Fixa e extras']] as const;
+export const SUB_ENTRADAS = [['mes', 'Do mês'], ['diarias', 'Diárias'], ['invoices', 'Salário em dólar'], ['mandinga', 'Mandinga'], ['fixa', 'Fixa e extras']] as const;
 export type SubEntradas = (typeof SUB_ENTRADAS)[number][0];
 
 const fontes = (): Record<Receita['tipo'], string> => ({ diaria: 'Diárias', invoice: salarioDolar().nome, mandinga: 'Mandinga', fixa: 'Fixa', extra: 'Extras' });

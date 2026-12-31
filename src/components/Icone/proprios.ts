@@ -15,6 +15,8 @@ function desenho(...tracos: string[]) {
 }
 
 export const PROPRIOS = {
+  // Esfirra fechada: o triângulo gordinho com a emenda no meio.
+  esfirra: desenho('M12 3c2 0 10 13 9 15-1 3-17 3-18 0-1-2 7-15 9-15z', 'M12 10v4', 'M12 14l-4 3', 'M12 14l4 3'),
   // Carro com as setas do que se paga todo mês.
   consorcio: desenho('M3 18v-4l2-4h9l2 4v4z', 'M3 14h13', 'M6 18v2', 'M13 18v2', 'M15 5a4 4 0 0 1 6 1', 'M21 3v3h-3', 'M21 9a4 4 0 0 1-4 0'),
   esmalte: desenho('M10 2h4v7h-4z', 'M8 9h8', 'M8 9c-2 1-3 3-3 6v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5c0-3-1-5-3-6', 'M9 15v3'),

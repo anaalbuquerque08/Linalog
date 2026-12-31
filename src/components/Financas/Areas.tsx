@@ -75,7 +75,7 @@ function Itens({ lista, editar }: { lista: Lancamento[]; editar: (id: string) =>
         <li key={`${l.id}-${l.numero}`}>
           <button type="button" onClick={() => editar(l.id)}>
             <span className="gastos__icone"><Icone nome={l.icone ?? 'carteira'} /></span>
-            <span className="gastos__texto"><strong>{l.descricao || 'Gasto'}</strong><small>{`${l.data.slice(8)}/${l.data.slice(5, 7)}`}</small></span>
+            <span className="gastos__texto"><strong>{l.descricao || 'Gasto'}</strong><small>{`${l.data.slice(8)}/${l.data.slice(5, 7)}`}{l.detalhe && ` · ${l.detalhe}`}</small></span>
             <b>{dinheiro(l.noMes)}</b>
           </button>
         </li>

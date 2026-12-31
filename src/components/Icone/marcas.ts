@@ -1,5 +1,6 @@
 // Logos de marcas (simple-icons, CC0), sempre num quadrado da cor da marca para aparecer em qualquer tema.
 import { createElement, type CSSProperties } from 'react';
+import { Handshake } from 'lucide-react';
 import {
   siAliexpress, siAnthropic, siApple, siBurgerking, siClaude, siCrunchyroll, siEpicgames, siHbo, siIfood, siInstagram,
   siKfc, siMcdonalds, siMercadopago, siNetflix, siNubank, siPaypal, siPicpay, siPlaystation, siShopee, siSpotify, siStarbucks,
@@ -55,8 +56,11 @@ const disney = colorido('0 0 24 24', '#0b1a5c', [
   ['path', { d: 'M17 12.5v5M14.5 15h5', stroke: '#ffffff', strokeWidth: 1.6, strokeLinecap: 'round' }],
 ]);
 
+// O aperto de mãos no amarelo.
+const aperto = colorido('0 0 24 24', '#ffe600', [[Handshake as unknown as string, { x: 3, y: 3, width: 18, height: 18, color: '#2d3277' }]]);
+
 export const MARCAS = {
-  renner: sigla('renner', '#d5001c'), youcom: sigla('youcom', '#111111'), riachuelo: sigla('R', '#111111'),
+  renner: sigla('R', '#d5001c'), youcom: sigla('youcom', '#111111'), riachuelo: sigla('R', '#111111'),
   redemix: sigla('mix', '#e30613', '#ffffff'), atacadao: sigla('AT', '#00703c', '#ff8a00'),
   paramount: marca(siParamountplus), max: marca(siMax), appletv: marca(siAppletv, '#111111'), youtubemusic: marca(siYoutubemusic),
   deezer: marca(siDeezer), twitch: marca(siTwitch), primevideo: sigla('prime', '#1399ff'), disney,
@@ -65,7 +69,7 @@ export const MARCAS = {
   adobe: sigla('A', '#eb1000'), canva: sigla('Cv', '#00c4cc'), notion: marca(siNotion), figma: marca(siFigma), github: marca(siGithub),
   discord: marca(siDiscord), telegram: marca(siTelegram), xbox: sigla('X', '#107c10'), nintendo: sigla('N', '#e60012'), roblox: marca(siRoblox),
   kindle: sigla('K', '#232f3e'), audible: marca(siAudible), duolingo: marca(siDuolingo),
-  amazon: sigla('a', '#232f3e', '#ff9900'), mercadolivre: sigla('ML', '#ffe600', '#2d3277'), shein: sigla('SH', '#111111'), temu: sigla('T', '#fb7701'),
+  amazon: sigla('a', '#232f3e', '#ff9900'), mercadolivre: aperto, shein: sigla('SH', '#111111'), temu: sigla('T', '#fb7701'),
   carrefour: marca(siCarrefour), ikea: marca(siIkea), nike: marca(siNike), adidas: marca(siAdidas), sephora: sigla('S', '#111111'),
   boticario: sigla('oB', '#00483a'), natura: sigla('Na', '#f26b21'), rappi: sigla('R', '#ff441f'),
   noventaenove: sigla('99', '#ffd100', '#111111'), airbnb: marca(siAirbnb), booking: marca(siBookingdotcom),

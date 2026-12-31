@@ -21,7 +21,7 @@ export function Reembolsos({ editar }: { editar: (id: string) => void }) {
                 <li key={id} className="reembolso">
                   <button type="button" onClick={() => editar(id)}>
                     <span className="gastos__icone"><Icone nome={g.icone ?? 'trabalho'} /></span>
-                    <span className="gastos__texto"><strong>{g.descricao || 'Gasto'}</strong><small>{new Date(`${g.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}</small></span>
+                    <span className="gastos__texto"><strong>{g.descricao || 'Gasto'}</strong><small>{new Date(`${g.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}{g.detalhe && ` · ${g.detalhe}`}</small></span>
                     <b>{dinheiro(g.valor)}</b>
                   </button>
                   <button type="button" className="reembolso__recebi" onClick={() => void salvarGasto(id, { ...g, reembolsado: dataLocal() })}>Recebi</button>

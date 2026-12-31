@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookMarked, BookOpen, Check, ChevronLeft, Clock, Dices, Heart, Library, PenLine, Plus, Search, Target, X, Tablet } from 'lucide-react';
+import { ArrowUpRight, BookMarked, BookOpen, Check, ChevronLeft, Clock, Dices, Heart, Library, PenLine, Plus, Search, Target, X, Tablet, Tag } from 'lucide-react';
 import { buscar, combina } from '../../data/busca';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
@@ -250,15 +250,6 @@ export function Livros({ voltar }: { voltar: () => void }) {
                 </section>
               )}
 
-              {lerTags().length > 0 && (
-                <section className="jogos__secao">
-                  <h2>Minhas tags</h2>
-                  <div className="ficha__chips">
-                    {lerTags().map((t) => <button key={t} type="button" onClick={() => setBusca({ ver: 'livros', tag: t })}># {t} · {meus.filter((m) => m.dados.tags?.includes(t)).length}</button>)}
-                  </div>
-                </section>
-              )}
-
               {anos.length > 0 && (
                 <section className="jogos__secao">
                   <h2>Meus anos · {anos.length}</h2>
@@ -286,6 +277,27 @@ export function Livros({ voltar }: { voltar: () => void }) {
                     <Capa titulo="Todos" detalhe={quantos(meus.length)} mosaico montagem={montagemDe(meus, 16)} icone={<Library size={28} aria-hidden />} aoAbrir={() => ir('todos')} />
                   </section>
                 </>
+              )}
+
+              {meus.length > 0 && (
+                <div className="capas">
+                  {(['lendo', 'quero', 'lido', 'relido', 'abandonado'] as const).map((l) => {
+                    const Icone = FILTROS[l]!.icone;
+                    return <Capa key={l} titulo={FILTROS[l]!.titulo} detalhe={quantos(nela(l).length)} montagem={montagemDe(nela(l))} icone={<Icone size={28} aria-hidden />} aoAbrir={() => ir(l)} />;
+                  })}
+                </div>
+              )}
+
+              {lerTags().length > 0 && (
+                <section className="jogos__secao">
+                  <h2>Minhas tags</h2>
+                  <div className="capas">
+                    {lerTags().map((t) => {
+                      const nela = meus.filter((m) => m.dados.tags?.includes(t));
+                      return <Capa key={t} titulo={t} detalhe={quantos(nela.length)} montagem={montagemDe(nela)} icone={<Tag size={28} aria-hidden />} aoAbrir={() => setBusca({ ver: 'livros', tag: t })} />;
+                    })}
+                  </div>
+                </section>
               )}
 
               {meus.length > 0 && <Feed meus={meus} abrir={setAberto} />}

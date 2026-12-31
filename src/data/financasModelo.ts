@@ -18,6 +18,8 @@ export interface Gasto {
   /** Quem gastou, quando não foi a dona do app. */
   pessoa?: string;
   descricao?: string;
+  /** O que foi aquela vez: para onde foi a corrida, o que veio no pedido. */
+  detalhe?: string;
   /** Só no crédito: em quantas vezes. */
   parcelas?: number;
   /** AAAA-MM em que o banco cobra; sem isso, vale o mês da compra. */
@@ -205,7 +207,12 @@ export interface Recorrente {
   automatica?: boolean;
   /** Como o nome aparece nos gastos, para não contar a mesma cobrança duas vezes. */
   chave?: string;
+  /** Conta dividida: `valor` é o total e a pessoa paga metade. */
+  metade?: boolean;
 }
+
+/** O que sai do bolso dela: o total, ou a metade quando a conta é dividida. */
+export const minhaParte = (r: Recorrente) => (r.metade ? Math.round(r.valor / 2) : r.valor);
 
 /** O nome sem acento, número nem pontuação, para comparar cobranças. */
 export const chaveDeCobranca = (nome: string) => nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
@@ -215,7 +222,9 @@ export function cobrancaAnotada(r: Recorrente, mes: string, gastos: { dados: Gas
   if (!r.chave || r.chave.length < 3) return undefined;
   for (const { dados: g } of gastos) {
     const parcela = parcelas(g).find((p) => p.mes === mes);
-    if (parcela && chaveDeCobranca(`${g.descricao ?? ''} ${g.origem ?? ''}`).includes(r.chave)) return parcela.valor;
+    const texto = chaveDeCobranca(`${g.descricao ?? ''} ${g.origem ?? ''}`);
+    // Nome curto, como TIM, só vale como palavra inteira: senão “último” contaria.
+    if (parcela && (r.chave.length > 4 ? texto : ` ${texto} `).includes(r.chave.length > 4 ? r.chave : ` ${r.chave} `)) return parcela.valor;
   }
   return undefined;
 }
@@ -235,7 +244,7 @@ export function diaNoMes(mes: string, dia: number): string {
 export function valorNoMes(r: Recorrente, mes: string, hoje: string): number {
   const marcado = r.pagos?.[mes];
   if (marcado !== undefined) return marcado;
-  return (r.tipo === 'entrada' || r.automatica) && valeNoMes(r, mes) && diaNoMes(mes, r.dia) <= hoje ? r.valor : 0;
+  return (r.tipo === 'entrada' || r.automatica) && valeNoMes(r, mes) && diaNoMes(mes, r.dia) <= hoje ? minhaParte(r) : 0;
 }
 
 /** Antes de mudar o valor de uma entrada fixa, guarda o antigo nos meses que já passaram. */
@@ -263,7 +272,7 @@ export function receitasDoMes(entradas: { id: string; dados: Entrada }[], recorr
   const soltas = entradas.flatMap(({ id, dados: e }): Receita[] => {
     const data = e.tipo === 'invoice' ? e.recebidoEm : e.data;
     if (!e.valor || !data?.startsWith(mes)) return [];
-    const nome = e.nome || (e.tipo === 'diaria' ? 'Diária' : e.tipo === 'invoice' ? 'Invoice' : 'Entrada');
+    const nome = e.nome || (e.tipo === 'diaria' ? 'Diária' : e.tipo === 'invoice' ? 'Salário em dólar' : 'Entrada');
     return [{ id, tipo: ehDaMandinga(nome) ? 'mandinga' : e.tipo, nome, data, valor: e.valor, icone: e.icone, area: e.area }];
   });
   const fixas = recorrentes.flatMap(({ id, dados: r }): Receita[] => {
@@ -343,7 +352,7 @@ export interface Reserva {
   prazo?: string;
   /** Guardar é positivo, tirar é negativo. */
   /** `inicial` é o que já havia ao cadastrar: não conta como guardado no mês. */
-  movimentos: { data: string; valor: number; inicial?: boolean }[];
+  movimentos: { data: string; valor: number; inicial?: boolean; fechamento?: string }[];
   /** Só no investimento: quanto vale agora, informado à mão. */
   atual?: number;
 }
@@ -359,4 +368,80 @@ export function porMes(r: Reserva, hoje: string): number | undefined {
   const falta = r.meta - saldo(r);
   if (falta <= 0) return undefined;
   return Math.ceil(falta / Math.max(1, mesesEntre(hoje.slice(0, 7), r.prazo.slice(0, 7)) + 1));
+}
+
+/** Os blocos da página inicial na ordem escolhida. Um bloco novo entra no fim. */
+export function ordenarBlocos(todos: string[], ordem: string[] = [], escondidos: string[] = []): { visiveis: string[]; ocultos: string[] } {
+  const lista = [...ordem.filter((id) => todos.includes(id)), ...todos.filter((id) => !ordem.includes(id))];
+  return { visiveis: lista.filter((id) => !escondidos.includes(id)), ocultos: lista.filter((id) => escondidos.includes(id)) };
+}
+
+/**
+ * O que entrou menos o que saiu desde o mês em que o saldo foi informado. O saldo de agora é o
+ * informado mais a diferença deste número. Gasto de mês anterior não mexe (fatura antiga importada).
+ */
+export function movimentado(entradas: { id: string; dados: Entrada }[], recorrentes: { id: string; dados: Recorrente }[], gastos: { dados: Gasto }[], desde: string, hoje: string, reservas: { dados: Reserva }[] = []): number {
+  let total = 0;
+  for (let mes = desde.slice(0, 7); mes <= hoje.slice(0, 7); mes = somarMeses(mes, 1)) {
+    for (const r of receitasDoMes(entradas, recorrentes, mes, hoje)) total += r.valor;
+    const marcados = recorrentes.map((r) => ({ id: r.id, dados: { ...r.dados, automatica: false } }));
+    total -= somar(fixosPagos(marcados, mes, gastos, hoje));
+  }
+  const inicio = `${desde.slice(0, 7)}-01`;
+  for (const { dados: g } of gastos) if (ehMeu(g) && g.data >= inicio) total -= g.valor;
+  // O que vai para a caixinha sai da carteira; o que volta dela, entra.
+  for (const { dados: r } of reservas) for (const m of r.movimentos) if (!m.inicial && !m.fechamento && m.data >= inicio) total -= m.valor;
+  return total;
+}
+
+export interface Pronto {
+  descricao: string;
+  valor: number;
+  /** Veio do que a pessoa já anotou, e dá para tirar da lista. */
+  repetido?: boolean;
+  /** Conta dividida: o valor já é só a parte dela. */
+  metade?: boolean;
+  /** Sem ela, fica a que já estava escolhida. */
+  forma?: Forma;
+  cartao?: string;
+  area?: string;
+  icone?: NomeIcone;
+}
+
+/** O que se repete sempre e já vem pronto para anotar; sem valor, é só digitar. */
+const DE_SEMPRE: Pronto[] = [
+  { descricao: 'iFood', valor: 0, area: 'comida', icone: 'ifood' },
+  { descricao: 'Uber', valor: 0, area: 'transporte', icone: 'uber' },
+  { descricao: 'Estacionamento', valor: 1200, area: 'transporte', icone: 'estacionamento' },
+  { descricao: 'McDonald’s', valor: 0, area: 'comida', icone: 'mcdonalds' },
+  { descricao: 'Steam', valor: 0, area: 'lazer', icone: 'steam' },
+  { descricao: 'Renner', valor: 0, area: 'roupas', icone: 'renner' },
+  { descricao: 'Mercado Livre', valor: 0, area: 'compras', icone: 'mercadolivre' },
+];
+
+/** Gastos para anotar com um toque: as assinaturas, as contas fixas e o que mais se repete. */
+export function prontos(recorrentes: { dados: Recorrente }[], gastos: { dados: Gasto }[], limite = 12, ocultos: string[] = []): { assinaturas: Pronto[]; contas: Pronto[]; outros: Pronto[] } {
+  const ativos = recorrentes.filter((r) => r.dados.tipo !== 'entrada' && !r.dados.ate);
+  const doTipo = (tipo: Recorrente['tipo']): Pronto[] => ativos.filter((r) => r.dados.tipo === tipo).sort((a, b) => a.dados.dia - b.dados.dia)
+    .map(({ dados: r }) => ({ descricao: r.nome, valor: minhaParte(r), metade: r.metade, forma: r.forma ?? ('pix' as Forma), cartao: r.cartao, area: r.area, icone: r.icone }));
+  const achados = new Map<string, Pronto & { vezes: number; data: string }>();
+  for (const { dados: g } of gastos) {
+    const chave = chaveDeCobranca(g.descricao ?? '');
+    if (!chave || !ehMeu(g) || g.area === 'assinaturas') continue;
+    const antes = achados.get(chave);
+    const novo = !antes || g.data >= antes.data ? { descricao: g.descricao!, valor: g.valor, forma: g.forma, cartao: g.cartao, area: g.area, icone: g.icone, data: g.data } : antes;
+    achados.set(chave, { ...novo, vezes: (antes?.vezes ?? 0) + 1 });
+  }
+  // Os de sempre ficam com o valor de fábrica e o jeito de pagar da última vez.
+  const deSempre = DE_SEMPRE.map((p) => {
+    const antes = achados.get(chaveDeCobranca(p.descricao));
+    return { ...p, forma: antes?.forma, cartao: antes?.cartao };
+  });
+  const jaTem = new Set([...ativos.map((r) => chaveDeCobranca(r.dados.nome)), ...DE_SEMPRE.map((p) => chaveDeCobranca(p.descricao))]);
+  const repetidos = [...achados].filter(([chave, g]) => g.vezes > 1 && !jaTem.has(chave) && !ocultos.some((o) => chave.includes(chaveDeCobranca(o)))).map(([, g]) => g).sort((a, b) => b.vezes - a.vezes || b.data.localeCompare(a.data));
+  return {
+    assinaturas: doTipo('assinatura'),
+    contas: doTipo('fixo'),
+    outros: [...deSempre, ...repetidos.map(({ vezes: _, data: __, ...p }) => ({ ...p, repetido: true }))].slice(0, limite),
+  };
 }

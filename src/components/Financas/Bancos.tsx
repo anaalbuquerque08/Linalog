@@ -1,6 +1,7 @@
 // Uma página para cada cartão: a fatura do mês, o que foi anotado nele e quem gastou.
-import { Check, FileUp, Pencil, Plus, Settings2 } from 'lucide-react';
+import { Check, FileUp, Pencil, Plus, Search, Settings2 } from 'lucide-react';
 import { useState, type ChangeEvent } from 'react';
+import { combina } from '../../data/busca';
 import { paraDataUrl } from '../../data/comprimirImagem';
 import { lerFaturaBB, type FaturaLida } from '../../data/faturaBB';
 import { linhasDoPdf } from '../../data/lerPdf';
@@ -17,7 +18,6 @@ import { Cartoes } from './Cadastros';
 import { CampoValor } from './CampoValor';
 import { Selos } from './Selos';
 import { IconeGasto } from './IconeGasto';
-import { Plastico } from './Plastico';
 
 interface Props {
   mes: string;
@@ -42,7 +42,10 @@ export function Bancos({ mes, aberto, abrir, anotar, irMes, editar }: Props) {
       <div className="carteira" role="tablist" aria-label="Cartões">
         {lista.map((c) => (
           <button key={c.id} type="button" role="tab" aria-selected={atual?.id === c.id} aria-label={c.dados.nome} onClick={() => abrir(c.id)}>
-            <Plastico cartao={c.dados} valor={dinheiro(somar(doMes.filter((l) => l.cartao === c.id)))} />
+            {c.dados.imagem ? <img src={c.dados.imagem} alt="" /> : <i style={{ background: c.dados.cor }} aria-hidden />}
+            <span>{c.dados.nome}</span>
+            <strong>{dinheiro(somar(doMes.filter((l) => l.cartao === c.id)))}</strong>
+            <small>{c.dados.soDebito ? 'débito e Pix' : 'crédito'}</small>
           </button>
         ))}
         <button type="button" role="tab" aria-selected={!atual} className="carteira__editar" onClick={() => abrir('editar')}>
@@ -58,6 +61,7 @@ const noCreditoDe = (lista: ReturnType<typeof fixosPagos>) => somar(lista.filter
 
 export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar }: { id: string; nome: string; mes: string; lista: ReturnType<typeof fixosPagos>; todosDoMes: ReturnType<typeof fixosPagos>; anotar: (c: string) => void; irMes: (mes: string) => void; editar: (id: string) => void }) {
   const [erro, setErro] = useState('');
+  const [procura, setProcura] = useState('');
   const [lendo, setLendo] = useState(false);
   /** PDF com senha esperando a pessoa digitar. A senha não é guardada. */
   const [trancado, setTrancado] = useState<File>();
@@ -155,14 +159,15 @@ export function Banco({ id, nome, mes, lista, todosDoMes, anotar, irMes, editar 
         <Cartao titulo="Lançamentos">
           <button type="button" className="fin__novo" onClick={() => anotar(id)}><Plus size={16} aria-hidden /> Anotar neste cartão</button>
           {lista.length === 0 && <p className="fin__nota">Nada anotado neste cartão neste mês.</p>}
+          {lista.length > 5 && <label className="fin__procura"><Search size={16} aria-hidden /><input value={procura} onChange={(e) => setProcura(e.target.value)} placeholder="Procurar neste cartão..." aria-label="Procurar neste cartão" /></label>}
           <ul className="gastos">
-            {[...lista].sort((a, b) => b.data.localeCompare(a.data)).map((l) => {
+            {[...lista].filter((l) => !procura.trim() || combina(procura, [l.descricao, l.detalhe, l.origem, areas.get(l.area ?? '')?.nome].filter(Boolean).join(' '))).sort((a, b) => b.data.localeCompare(a.data)).map((l) => {
               const area = areas.get(l.area ?? '');
               return (
                 <li key={`${l.id}-${l.numero}`}>
                   <button type="button" onClick={() => editar(l.id)}>
                     <IconeGasto nome={l.icone ?? area?.icone ?? 'cartao'} cor={area?.cor} />
-                    <span className="gastos__texto"><strong>{l.descricao || area?.nome || 'Gasto'}</strong><small>{[new Date(`${l.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }), l.de > 1 && `parcela ${l.numero} de ${l.de}`, l.pessoa && pessoas.get(l.pessoa)].filter(Boolean).join(' · ')}</small><Selos l={l} /></span>
+                    <span className="gastos__texto"><strong>{l.descricao || area?.nome || 'Gasto'}</strong><small>{[new Date(`${l.data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }), l.de > 1 && `parcela ${l.numero} de ${l.de}`, l.pessoa && pessoas.get(l.pessoa), l.detalhe].filter(Boolean).join(' · ')}</small><Selos l={l} /></span>
                     <b>{dinheiro(l.noMes)}</b>
                     <Pencil size={14} className="gastos__lapis" aria-hidden />
                   </button>

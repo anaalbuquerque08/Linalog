@@ -135,7 +135,7 @@ export function salvarExtrato(cartao: string, grupos: Grupo[]) {
         diasMarcados.add(m.data);
       } else if (g.classe === 'invoice') {
         const aberta = invoicesAbertas.shift();
-        void salvarEntrada(aberta?.id ?? crypto.randomUUID(), { ...(aberta?.dados ?? { tipo: 'invoice', data: m.data, nome: `Invoice recebida em ${dia(m.data)}` }), valor: m.valor, recebidoEm: m.data });
+        void salvarEntrada(aberta?.id ?? crypto.randomUUID(), { ...(aberta?.dados ?? { tipo: 'invoice', data: m.data, nome: `Salário recebido em ${dia(m.data)}` }), valor: m.valor, recebidoEm: m.data });
       } else if (g.classe === 'extra') {
         void salvarEntrada(crypto.randomUUID(), { tipo: 'extra', nome, valor: m.valor, data: m.data });
       } else if (g.classe === 'guardar') {
@@ -146,9 +146,9 @@ export function salvarExtrato(cartao: string, grupos: Grupo[]) {
     }
   }
   if (naCaixinha.length) {
-    const atual = reservas().find((r) => r.dados.tipo === 'caixinha' && /nubank/i.test(r.dados.nome));
-    const caixinha = atual?.dados ?? { tipo: 'caixinha' as const, nome: 'Caixinha Nubank', cor: '#8a05be', movimentos: [] };
-    void salvarReserva(atual?.id ?? 'nubank-rdb', { ...caixinha, movimentos: [...caixinha.movimentos, ...naCaixinha] });
+    const atual = reservas().find((r) => r.dados.tipo === 'caixinha' && /^reserva/i.test(r.dados.nome));
+    const caixinha = atual?.dados ?? { tipo: 'caixinha' as const, nome: 'Reserva', cor: '#00b894', onde: 'No Nubank', movimentos: [] };
+    void salvarReserva(atual?.id ?? 'reserva', { ...caixinha, movimentos: [...caixinha.movimentos, ...naCaixinha] });
   }
   for (const [id, r] of recorrentesMudados) void salvarRecorrente(id, r);
   void salvar('config', 'importados', { chaves });

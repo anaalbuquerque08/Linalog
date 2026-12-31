@@ -1,114 +1,69 @@
-// As saídas do mês: o geral e, em um toque, a fatura de cada cartão.
-import { Pencil, Search } from 'lucide-react';
-import { useState } from 'react';
-import { cartoes, dinheiro, gastos, nomesDasAreas, nomesDosCartoes, recorrentes } from '../../data/financas';
-import { EMPRESAS, FORMAS, fixosPagos, lancamentosDoMes, somar } from '../../data/financasModelo';
+// As saídas do mês em seções: cartões, contas fixas, assinaturas e o que as empresas devem.
+import { Building2, CreditCard, Receipt, Repeat } from 'lucide-react';
+import { cartoes, dinheiro, gastos, recorrentes } from '../../data/financas';
+import { fixosPagos, lancamentosDoMes, minhaParte, somar } from '../../data/financasModelo';
 import { Cartao } from '../Cartao/Cartao';
-import { IconeGasto } from './IconeGasto';
-import { todasPessoas } from '../Pessoas/Pessoas';
-import { Banco } from './Bancos';
-import { Conta, PorDia } from './Conta';
+import { Bancos } from './Bancos';
+import { PorDia } from './Conta';
+import { Recorrentes } from './Recorrentes';
 import { Reembolsos } from './Reembolsos';
-import { Selos } from './Selos';
+
+const SECOES = [['cartoes', 'Cartões', CreditCard], ['fixos', 'Contas fixas', Receipt], ['assinaturas', 'Assinaturas', Repeat], ['receber', 'A receber', Building2]] as const;
 
 interface Props {
   mes: string;
+  /** A seção ou, na de cartões, o cartão escolhido. */
+  aberto: string | undefined;
+  abrir: (sub: string) => void;
   anotar: (cartao?: string) => void;
   irMes: (mes: string) => void;
   editar: (id: string) => void;
-  editarCartoes: () => void;
 }
 
-const SEM = 'sem-cartao';
-
-export function Saidas({ mes, anotar, irMes, editar, editarCartoes }: Props) {
-  const [qual, setQual] = useState('geral');
-  const [filtro, setFiltro] = useState('tudo');
-  const [procura, setProcura] = useState('');
+export function Saidas({ mes, aberto, abrir, anotar, irMes, editar }: Props) {
+  const secao = SECOES.find(([id]) => id === aberto)?.[0] ?? 'cartoes';
+  const todos = gastos();
+  const fixos = recorrentes();
+  const tudo = [...lancamentosDoMes(todos, mes), ...fixosPagos(fixos, mes, todos)];
   const meus = cartoes();
-  const tudo = [...lancamentosDoMes(gastos(), mes), ...fixosPagos(recorrentes(), mes, gastos())];
-  const areas = nomesDasAreas();
-  const nomes = nomesDosCartoes();
-  const pessoas = new Map(todasPessoas().map((p) => [p.id, p.dados.nome]));
   const semCartao = tudo.filter((l) => !meus.some((c) => c.id === l.cartao));
-  const atual = meus.find((c) => c.id === qual);
-  const lista = qual === SEM ? semCartao : tudo;
-  const dosOutros = somar(tudo.filter((l) => l.pessoa));
-
-  const daEmpresa = somar(tudo.filter((l) => l.empresa));
-  const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  const filtros: [string, string][] = [
-    ['tudo', 'Tudo'],
-    ...[...new Set(lista.flatMap((l) => (l.area && areas.has(l.area) ? [l.area] : [])))].map((id): [string, string] => [id, areas.get(id)!.nome]),
-    ...(lista.some((l) => l.de > 1) ? [['parceladas', 'Parceladas'] as [string, string]] : []),
-    ...(lista.some((l) => l.empresa) ? [['empresa', 'Da empresa'] as [string, string]] : []),
-  ];
-  const ativo = filtros.some(([id]) => id === filtro) ? filtro : 'tudo';
-  const filtrada = lista.filter((l) => {
-    if (ativo === 'parceladas' ? l.de <= 1 : ativo === 'empresa' ? !l.empresa : ativo !== 'tudo' && l.area !== ativo) return false;
-    const onde = [l.descricao, l.origem, areas.get(l.area ?? '')?.nome, FORMAS[l.forma], nomes.get(l.cartao ?? '')?.nome, l.pessoa && pessoas.get(l.pessoa), l.empresa && EMPRESAS[l.empresa]];
-    return simples(onde.filter(Boolean).join(' ')).includes(simples(procura.trim()));
-  });
-
-  const opcoes: [string, string][] = [['geral', 'Geral'], ...meus.map((c): [string, string] => [c.id, c.dados.nome]), ...(semCartao.length ? [[SEM, 'Sem cartão'] as [string, string]] : [])];
+  const previsto = (tipo: 'fixo' | 'assinatura') => fixos.filter((r) => r.dados.tipo === tipo && (!r.dados.ate || mes <= r.dados.ate)).reduce((t, r) => t + minhaParte(r.dados), 0);
+  const valores = {
+    cartoes: somar(tudo.filter((l) => meus.some((c) => c.id === l.cartao))),
+    fixos: previsto('fixo'),
+    assinaturas: previsto('assinatura'),
+    receber: todos.filter((g) => g.dados.empresa && !g.dados.reembolsado).reduce((t, g) => t + g.dados.valor, 0),
+  };
 
   return (
     <>
-      <div className="fin__sub" role="tablist" aria-label="Qual cartão">
-        {opcoes.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={qual === id} onClick={() => setQual(id)}>{rotulo}</button>)}
+      <div className="secoes" role="tablist" aria-label="Seções das saídas">
+        {SECOES.map(([id, rotulo, Simbolo]) => (
+          <button key={id} type="button" role="tab" aria-selected={secao === id} onClick={() => abrir(id)}>
+            <Simbolo size={22} aria-hidden /><span>{rotulo}</span><small>{dinheiro(valores[id])}</small>
+          </button>
+        ))}
       </div>
 
-      {atual ? (
+      {secao === 'cartoes' && (
         <>
-          <Banco key={`${atual.id}-${mes}`} id={atual.id} nome={atual.dados.nome} mes={mes} lista={tudo.filter((l) => l.cartao === atual.id)} todosDoMes={tudo} anotar={anotar} irMes={irMes} editar={editar} />
-          <button type="button" className="fin__apagar" onClick={editarCartoes}>Mudar nome, cor, foto ou fechamento do cartão</button>
-        </>
-      ) : (
-        <>
-          {qual === 'geral' && (
-            <Conta
-              linhas={[
-                ...meus.map((c) => ({ rotulo: c.dados.nome, valor: dinheiro(somar(tudo.filter((l) => l.cartao === c.id))), abrir: () => setQual(c.id) })),
-                ...(semCartao.length ? [{ rotulo: 'Sem cartão', valor: dinheiro(somar(semCartao)), abrir: () => setQual(SEM) }] : []),
-              ]}
-              total={{ rotulo: 'Saiu no mês', valor: dinheiro(somar(tudo)) }}
-            />
+          <Bancos mes={mes} aberto={aberto === 'cartoes' ? undefined : aberto} abrir={abrir} anotar={anotar} irMes={irMes} editar={editar} />
+          {semCartao.length > 0 && (
+            <Cartao titulo="Sem cartão">
+              <PorDia itens={[...semCartao].sort((a, b) => b.data.localeCompare(a.data))} chave={(l) => `${l.id}-${l.numero}`}>
+                {(l) => <button type="button" onClick={() => editar(l.id)}><span className="gastos__texto"><strong>{l.descricao || 'Gasto'}</strong>{l.detalhe && <small>{l.detalhe}</small>}</span><b>{dinheiro(l.noMes)}</b></button>}
+              </PorDia>
+            </Cartao>
           )}
-          {qual === 'geral' && dosOutros > 0 && <p className="fin__nota">{dinheiro(dosOutros)} são de outras pessoas e não contam como gasto seu.</p>}
-          {qual === 'geral' && daEmpresa > 0 && <p className="fin__nota">{dinheiro(daEmpresa)} são da empresa e também não contam como gasto seu.</p>}
-          {qual === 'geral' && <Reembolsos editar={editar} />}
-          <Cartao titulo="Tudo o que saiu">
-            <button type="button" className="fin__novo" onClick={() => anotar()}>Anotar gasto</button>
-            {lista.length === 0 && <p className="fin__nota">Nada anotado neste mês ainda.</p>}
-            {lista.length > 0 && (
-              <>
-                <label className="fin__procura"><Search size={16} aria-hidden /><input value={procura} onChange={(e) => setProcura(e.target.value)} placeholder="Procurar por nome, área, cartão..." aria-label="Procurar gasto" /></label>
-                <div className="fin__chips" role="group" aria-label="Filtrar">
-                  {filtros.map(([id, rotulo]) => <button key={id} type="button" aria-pressed={ativo === id} onClick={() => setFiltro(id)}>{rotulo}</button>)}
-                </div>
-                {(ativo !== 'tudo' || procura.trim()) && <p className="fin__nota">{filtrada.length} {filtrada.length === 1 ? 'gasto' : 'gastos'} · {dinheiro(somar(filtrada))}</p>}
-              </>
-            )}
-            <PorDia itens={[...filtrada].sort((a, b) => b.data.localeCompare(a.data))} chave={(l) => `${l.id}-${l.numero}`}>
-              {(l) => {
-                const area = areas.get(l.area ?? '');
-                return (
-                  <button type="button" onClick={() => editar(l.id)}>
-                    <IconeGasto nome={l.icone ?? area?.icone ?? 'carteira'} cor={area?.cor} />
-                    <span className="gastos__texto">
-                      <strong>{l.descricao || area?.nome || 'Gasto'}</strong>
-                      <small>{[FORMAS[l.forma], nomes.get(l.cartao ?? '')?.nome, area?.nome, l.de > 1 && `${l.numero}/${l.de}`, l.pessoa && pessoas.get(l.pessoa)].filter(Boolean).join(' · ')}</small>
-                      <Selos l={l} />
-                    </span>
-                    <b>{dinheiro(l.noMes)}</b>
-                    <Pencil size={14} className="gastos__lapis" aria-hidden />
-                  </button>
-                );
-              }}
-            </PorDia>
-          </Cartao>
         </>
       )}
+      {secao === 'fixos' && <Recorrentes tipo="fixo" mes={mes} />}
+      {secao === 'assinaturas' && <Recorrentes tipo="assinatura" mes={mes} />}
+      {secao === 'receber' && (valores.receber ? <Reembolsos editar={editar} /> : (
+        <Cartao titulo="A receber das empresas">
+          <p className="fin__nota">Nada para receber. Ao anotar um gasto, marque “Foi gasto da empresa?” e ele aparece aqui.</p>
+        </Cartao>
+      ))}
     </>
   );
 }

@@ -1,8 +1,9 @@
 import { iconeGenerico, marcaDe, sugerirIcone, type NomeIcone } from '../components/Icone/catalogo';
 // Leitura e gravação das finanças. O que vem de fábrica aparece sem ser gravado; só o que mudar é guardado.
 import { apagar, listar, obter, salvar } from './armazem';
-import { AREAS_PADRAO, escreverDolar, escreverValor, juntar, type Area, type CartaoBanco, type Entrada, type Fatura, type Gasto, type Loja, type Recorrente, type Reserva } from './financasModelo';
+import { AREAS_PADRAO, chaveDeCobranca, ehMeu, movimentado, somarMeses, cobrancaAnotada, escreverDolar, escreverValor, juntar, type Area, type CartaoBanco, type Entrada, type Fatura, type Gasto, type Loja, type Recorrente, type Reserva } from './financasModelo';
 import { areaDaLoja, chaveDaLoja } from './faturaBB';
+import { dataLocal } from './modelos';
 
 /** Cartões e diária de quem usa este aparelho, num arquivo que não vai para o repositório. */
 const inicial = Object.values(import.meta.glob<{ default: { cartoes?: (CartaoBanco & { id: string })[]; diaria?: number; apagarFixas?: string[] } }>('./financas-inicial.local.json', { eager: true }))[0]?.default ?? {};
@@ -25,6 +26,30 @@ export interface Ajustes {
   /** Débito, Pix e dinheiro juntos. */
   tetoDebito?: number;
   ocultar?: boolean;
+  /** A ordem dos blocos da página inicial e os que ficam escondidos. */
+  blocos?: string[];
+  /** O dinheiro em conta informado pela pessoa; `base` é o que já tinha entrado e saído até ali. */
+  saldo?: { valor: number; data: string; base: number; versao?: number };
+  caixinhasArrumadas?: boolean | number;
+  /** AAAA-MM do primeiro mês com informação completa: os relatórios começam nele. */
+  relatoriosDesde?: string;
+  /** O último mês cuja sobra já foi lançada a partir do arquivo local. */
+  sobraLancada?: string;
+  /** Quanto a pessoa disse que sobrou em cada mês já fechado: vale mais que a conta do app. */
+  sobrasDoMes?: Record<string, number>;
+  /** O último total da reserva informado pelo arquivo local. */
+  reservaAcertada?: number;
+  /** As últimas assinaturas lidas do arquivo local. */
+  assinaturasLancadas?: string;
+  /** Gastos já usados que a pessoa tirou dos prontos. */
+  prontosOcultos?: string[];
+  /** As esfirras anotadas antes de o ícone existir já ganharam o delas. */
+  esfirras?: boolean;
+  /** Só para desfazer o antigo “fechar mês”. */
+  fechados?: Record<string, number>;
+  /** As cobranças de assinatura já anotadas viraram cadastro. */
+  assinaturasJuntadas?: boolean | number;
+  blocosOcultos?: string[];
   /** Valor de uma diária, em centavos. */
   diaria?: number;
   /** Como se chama e que ícone tem o salário que chega em dólar. */
@@ -106,6 +131,27 @@ export function reconhecerGastos() {
   void ajustar({ reconhecido: REGRAS });
 }
 
+// Serviços que se pagam todo mês, reconhecidos pelo nome mesmo quando estão em outra área.
+const SERVICOS = /paramount|claude|anthropic|google|youtube|netflix|spotify|disney|\bhbo\b|\bmax\b|prime ?video|amazon ?prime|kindle unlimited|globoplay|icloud|apple com|chat ?gpt|openai|canva|crunchyroll|deezer|telecine|discord|dropbox|adobe|microsoft|xbox|playstation plus/i;
+const VERSAO = 3;
+
+/** As cobranças de assinatura já anotadas passam para a lista de assinaturas. Roda uma vez a cada versão. */
+export function juntarAssinaturas() {
+  if (ajustes().assinaturasJuntadas === VERSAO || !gastos().length) return;
+  const hoje = dataLocal().slice(0, 7);
+  const feitas = new Set(recorrentes().map((r) => r.dados.chave ?? chaveDeCobranca(r.dados.nome)));
+  const novas = gastos().filter((g) => (g.dados.area === 'assinaturas' || SERVICOS.test(`${g.dados.descricao ?? ''} ${g.dados.origem ?? ''}`)) && ehMeu(g.dados) && !g.dados.parcelas).sort((a, b) => b.dados.data.localeCompare(a.dados.data));
+  for (const { dados: g } of novas) {
+    const nome = (g.descricao || g.origem || '').slice(0, 40);
+    const chave = chaveDeCobranca(nome);
+    if (chave.length < 3 || [...feitas].some((f) => f.includes(chave) || chave.includes(f))) continue;
+    feitas.add(chave);
+    const mes = g.fatura ?? g.data.slice(0, 7);
+    void salvarRecorrente(`assinatura-${chave}`, { tipo: 'assinatura', nome, chave, valor: g.valor, dia: Number(g.data.slice(8)), desde: mes >= hoje ? mes : somarMeses(hoje, 1), forma: g.forma, cartao: g.cartao, area: g.area, icone: g.icone, automatica: true });
+  }
+  void ajustar({ assinaturasJuntadas: VERSAO });
+}
+
 /** Limpeza pedida uma vez, listada no arquivo local. A foto do que sai vira a do salário em dólar. */
 export function apagarFixasPedidas() {
   for (const { id, dados } of recorrentes()) {
@@ -177,3 +223,73 @@ export interface Repasse {
 export const repasses = () => listar<Repasse>('repasses');
 export const salvarRepasse = (id: string, r: Repasse) => salvar('repasses', id, r);
 export const apagarRepasse = (id: string) => apagar('repasses', id);
+
+const VERSAO_SALDO = 2;
+
+/** `antesDe` deixa de fora o que foi anotado depois daquele instante. */
+function informar(valor: number, data: string, antesDe?: string) {
+  const anotados = gastos().filter((g) => !antesDe || g.atualizado_em <= antesDe);
+  void ajustar({ saldo: { versao: VERSAO_SALDO, valor, data, base: movimentado(entradas(), recorrentes(), anotados, data, dataLocal(), reservas()) }, fechados: undefined });
+}
+
+export const informarSaldo = (valor: number) => informar(valor, dataLocal());
+
+/** Quanto a pessoa tem agora: o que informou, mais o que entrou e menos o que saiu depois. */
+export function saldoNaConta(): number | undefined {
+  const { saldo } = ajustes();
+  return saldo && saldo.valor + movimentado(entradas(), recorrentes(), gastos(), saldo.data, dataLocal(), reservas()) - saldo.base;
+}
+
+/** O valor que tinha ido para a reserva ao fechar o mês volta a ser o dinheiro em conta. */
+export function desfazerFechamento() {
+  const [mes, valor] = Object.entries(ajustes().fechados ?? {}).at(-1) ?? [];
+  if (!mes || valor === undefined) return;
+  const reserva = reservas().find((r) => r.dados.movimentos.some((m) => m.fechamento === mes));
+  const fechamento = reserva?.dados.movimentos.find((m) => m.fechamento === mes);
+  informar(valor, fechamento?.data ?? dataLocal(), reserva?.atualizado_em);
+  if (!reserva) return;
+  const movimentos = reserva.dados.movimentos.filter((m) => !m.fechamento);
+  if (movimentos.length === 0) void apagarReserva(reserva.id);
+  else void salvarReserva(reserva.id, { ...reserva.dados, movimentos, ...(reserva.dados.atual !== undefined && { atual: reserva.dados.atual - valor }) });
+}
+
+/** Arrumação pedida uma vez: sai a caixinha com o nome do banco e ficam as duas que existem nele. */
+export function arrumarCaixinhas() {
+  if (ajustes().caixinhasArrumadas === 2 || !gastos().length) return;
+  // Tirar a caixinha não pode mudar o dinheiro em conta.
+  const antes = ajustes().saldo?.versao === VERSAO_SALDO ? saldoNaConta() : undefined;
+  for (const { id, dados } of reservas()) if (/nubank/i.test(dados.nome)) void apagarReserva(id);
+  for (const [nome, cor, onde] of [['Reserva', '#00b894', 'No Nubank'], ['Banco do Brasil', '#f2a600', 'No Nubank, para pagar a fatura']] as const) {
+    const atual = reservas().find((r) => r.dados.nome.toLowerCase() === nome.toLowerCase());
+    void salvarReserva(atual?.id ?? nome.toLowerCase().replace(/ /g, '-'), { ...(atual?.dados ?? { tipo: 'caixinha', nome, cor, movimentos: [] }), onde });
+  }
+  void ajustar({ caixinhasArrumadas: 2 });
+  if (antes !== undefined) informarSaldo(antes);
+}
+
+/**
+ * Conserto pedido: o saldo volta ao valor que ela informou, e as assinaturas criadas de gastos
+ * antigos param de contar neste mês. Roda uma vez.
+ */
+export function consertarSaldo() {
+  const { saldo } = ajustes();
+  if (!saldo || saldo.versao === VERSAO_SALDO || !gastos().length) return;
+  const hoje = dataLocal().slice(0, 7);
+  for (const { id, dados: r } of recorrentes()) {
+    if (id.startsWith('assinatura-') && r.desde === hoje && !r.pagos?.[hoje] && cobrancaAnotada(r, hoje, gastos()) === undefined) void salvarRecorrente(id, { ...r, desde: somarMeses(hoje, 1) });
+  }
+  informar(saldo.valor, saldo.data);
+}
+
+/** Dá o ícone de esfirra ao que já estava anotado. Uma foto escolhida à mão fica. */
+export function vestirEsfirras() {
+  if (ajustes().esfirras || !gastos().length) return;
+  for (const { id, dados: g } of gastos()) if (/esfi(r|h)a/i.test(`${g.descricao ?? ''} ${g.origem ?? ''}`) && !g.icone?.startsWith('data:')) void salvarGasto(id, { ...g, icone: 'esfirra' });
+  void ajustar({ esfirras: true });
+}
+
+/** Guarda em que mês a pessoa começou a anotar, para os relatórios não mostrarem meses vazios. */
+export function marcarComeco() {
+  if (ajustes().relatoriosDesde || !gastos().length) return;
+  void ajustar({ relatoriosDesde: (ajustes().saldo?.data ?? dataLocal()).slice(0, 7) });
+}

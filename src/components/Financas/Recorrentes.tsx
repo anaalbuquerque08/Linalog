@@ -2,7 +2,7 @@
 import { Check, ImagePlus, Pencil, Plus } from 'lucide-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { apagarRecorrente, areas, cartoes, dinheiro, gastos, recorrentes, salvarRecorrente, ajustes } from '../../data/financas';
-import { chaveDeCobranca, cobrancaAnotada, FORMAS, fixarPassado, lerValor, somarMeses, valeNoMes, valorNoMes, type Forma, type Recorrente } from '../../data/financasModelo';
+import { chaveDeCobranca, cobrancaAnotada, FORMAS, fixarPassado, lerValor, minhaParte, somarMeses, valeNoMes, valorNoMes, type Forma, type Recorrente } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import { comprimirImagem, paraDataUrl } from '../../data/comprimirImagem';
 import { Botao } from '../Botao/Botao';
@@ -37,11 +37,15 @@ export function Recorrentes({ tipo, mes, filtro, titulo, nomeInicial }: Props) {
   const [form, setForm] = useState<{ id?: string; item?: Recorrente }>();
   const textos = TEXTOS[tipo];
   const lista = recorrentes().filter((r) => r.dados.tipo === tipo && valeNoMes(r.dados, mes) && (!filtro || filtro(r.dados.nome))).sort((a, b) => a.dados.dia - b.dados.dia);
+  // Assinatura que só começa a contar num mês adiante aparece mesmo assim.
+  const aComecar = tipo !== 'entrada' ? recorrentes().filter((r) => r.dados.tipo === tipo && r.dados.desde > mes && !r.dados.ate && (!filtro || filtro(r.dados.nome))).sort((a, b) => a.dados.dia - b.dados.dia) : [];
+  // Quanto custa um mês cheio, contando o que ainda vai começar e só a parte dela.
+  const porMes = recorrentes().filter((r) => r.dados.tipo === tipo && !r.dados.ate && (!filtro || filtro(r.dados.nome))).reduce((t, r) => t + minhaParte(r.dados), 0);
   const hoje = dataLocal();
   const anotados = gastos();
   const pagoNoMes = (r: Recorrente) => cobrancaAnotada(r, mes, anotados) ?? valorNoMes(r, mes, hoje);
-  const total = lista.reduce((t, r) => t + (pagoNoMes(r.dados) || r.dados.valor), 0);
-  const falta = lista.reduce((t, r) => t + (pagoNoMes(r.dados) ? 0 : r.dados.valor), 0);
+  const total = lista.reduce((t, r) => t + (pagoNoMes(r.dados) || minhaParte(r.dados)), 0);
+  const falta = lista.reduce((t, r) => t + (pagoNoMes(r.dados) ? 0 : minhaParte(r.dados)), 0);
   const [cancelando, setCancelando] = useState<string>();
   const [ultimo, setUltimo] = useState(mes);
   const canceladas = tipo === 'assinatura' ? recorrentes().filter((r) => r.dados.tipo === tipo && r.dados.ate && r.dados.ate < mes) : [];
@@ -57,7 +61,8 @@ export function Recorrentes({ tipo, mes, filtro, titulo, nomeInicial }: Props) {
 
   return (
     <Cartao titulo={titulo ?? textos.titulo}>
-      {lista.length === 0 ? <p className="fin__nota">{textos.vazio}</p> : <p className="fin__nota">{dinheiro(total)} no mês · {falta ? `falta ${dinheiro(falta)}` : 'tudo certo'}</p>}
+      {tipo !== 'entrada' && porMes > 0 && <p className="resumo__grande"><strong>{dinheiro(porMes)}</strong><small>por mês em {tipo === 'fixo' ? 'contas fixas' : 'assinaturas'}, só a minha parte</small></p>}
+      {lista.length === 0 ? (aComecar.length === 0 && <p className="fin__nota">{textos.vazio}</p>) : <p className="fin__nota">{dinheiro(total)} no mês · {falta ? `falta ${dinheiro(falta)}` : 'tudo certo'}</p>}
       <ul className="fixos">
         {lista.map(({ id, dados }) => {
           const anotado = cobrancaAnotada(dados, mes, anotados);
@@ -65,10 +70,10 @@ export function Recorrentes({ tipo, mes, filtro, titulo, nomeInicial }: Props) {
           return (
             <li key={id} className={pago ? 'fixos--pago' : ''}>
               <span className="fixos__imagem">{dados.imagem ? <img src={dados.imagem} alt="" /> : <Icone nome={dados.icone ?? sugerirIcone(dados.nome) ?? (dados.tipo === 'entrada' ? 'dinheiro' : dados.tipo === 'fixo' ? 'boleto' : 'repetir')} />}</span>
-              <span className="fixos__nome"><strong>{dados.nome}</strong><small>{dinheiro(dados.valor)} · {tipo === 'entrada' ? `entra sozinho no dia ${dados.dia}` : `dia ${dados.dia}`}{dados.automatica && ' · automática'}{anotado !== undefined && ' · já veio nos gastos'}{tipo === 'assinatura' && dados.ate && ` · paga até ${nomeDoMes(dados.ate)}`}</small></span>
+              <span className="fixos__nome"><strong>{dados.nome}</strong><small>{dados.metade ? `minha metade ${dinheiro(minhaParte(dados))} de ${dinheiro(dados.valor)}` : dinheiro(dados.valor)} · {tipo === 'entrada' ? `entra sozinho no dia ${dados.dia}` : `dia ${dados.dia}`}{dados.forma && ` · ${cartoes().find((c) => c.id === dados.cartao)?.dados.nome ?? FORMAS[dados.forma]}${dados.forma === 'credito' ? ' (crédito)' : ''}`}{dados.automatica && ' · automática'}{anotado !== undefined && ' · já veio nos gastos'}{tipo === 'assinatura' && dados.ate && ` · paga até ${nomeDoMes(dados.ate)}`}</small></span>
               <button type="button" className="fixos__editar" aria-label={`Editar ${dados.nome}`} onClick={() => setForm({ id, item: dados })}><Pencil size={16} aria-hidden /></button>
-              {pago && anotado === undefined && !ajustes().ocultar && <CampoValor rotulo={`Valor de ${dados.nome} neste mês`} valor={pago} vazio="0,00" aoMudar={(v) => marcar(id, dados, v)} />}
-              <button type="button" className="fixos__marca" aria-pressed={Boolean(pago)} disabled={anotado !== undefined} onClick={() => marcar(id, dados, pago ? undefined : dados.valor)}>
+              {Boolean(pago) && anotado === undefined && !ajustes().ocultar && <CampoValor rotulo={`Valor de ${dados.nome} neste mês`} valor={pago} vazio="0,00" aoMudar={(v) => marcar(id, dados, v)} />}
+              <button type="button" className="fixos__marca" aria-pressed={Boolean(pago)} disabled={anotado !== undefined} onClick={() => marcar(id, dados, pago ? undefined : minhaParte(dados))}>
                 {pago ? <><Check size={16} aria-hidden /> {textos.feito}</> : textos.marcar}
               </button>
               {tipo === 'assinatura' && (cancelando === id ? (
@@ -84,6 +89,22 @@ export function Recorrentes({ tipo, mes, filtro, titulo, nomeInicial }: Props) {
           );
         })}
       </ul>
+      {aComecar.length > 0 && (
+        <>
+          <span className="fin__rotulo">Começam depois</span>
+          <ul className="fixos">
+            {aComecar.map(({ id, dados }) => (
+              <li key={id}>
+                <span className="fixos__imagem">{dados.imagem ? <img src={dados.imagem} alt="" /> : <Icone nome={dados.icone ?? sugerirIcone(dados.nome) ?? 'repetir'} />}</span>
+                <span className="fixos__nome"><strong>{dados.nome}</strong><small>{dados.metade ? `minha metade ${dinheiro(minhaParte(dados))} de ${dinheiro(dados.valor)}` : dinheiro(dados.valor)} · dia {dados.dia} · a partir de {nomeDoMes(dados.desde)}</small></span>
+                <button type="button" className="fixos__editar" aria-label={`Editar ${dados.nome}`} onClick={() => setForm({ id, item: dados })}><Pencil size={16} aria-hidden /></button>
+                {/* Pagou antes do mês em que ia começar: passa a valer já neste. */}
+                <button type="button" className="fixos__marca" onClick={() => void salvarRecorrente(id, { ...dados, desde: mes, pagos: { ...dados.pagos, [mes]: minhaParte(dados) } })}>Paguei em {nomeDoMes(mes).split(' ')[0]}</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {canceladas.length > 0 && (
         <>
           <span className="fin__rotulo">Canceladas</span>
@@ -110,6 +131,7 @@ export function FormRecorrente({ id, item, tipo, mes, nomeInicial, aoFechar }: {
   const [forma, setForma] = useState<Forma>(item?.forma ?? 'pix');
   const [cartao, setCartao] = useState(item?.cartao);
   const [area, setArea] = useState(item?.area);
+  const [metade, setMetade] = useState(Boolean(item?.metade));
   const [imagem, setImagem] = useState(item?.imagem);
   const [icone, setIcone] = useState(item?.icone);
   const iconeAtual = icone ?? sugerirIcone(nome);
@@ -133,11 +155,12 @@ export function FormRecorrente({ id, item, tipo, mes, nomeInicial, aoFechar }: {
     void salvarRecorrente(id ?? crypto.randomUUID(), {
       ...item, ...(item && tipo === 'entrada' && item.valor !== centavos && { pagos: fixarPassado(item, dataLocal()) }),
       // Conta já paga neste mês: o valor corrigido vale para o que foi pago.
-      ...(item && tipo !== 'entrada' && item.valor !== centavos && item.pagos?.[mes] && { pagos: { ...item.pagos, [mes]: centavos } }), tipo, nome: nome.trim(), valor: centavos, dia: Math.min(31, Math.max(1, Number(dia) || 1)),
+      ...(item && tipo !== 'entrada' && (item.valor !== centavos || Boolean(item.metade) !== metade) && item.pagos?.[mes] && { pagos: { ...item.pagos, [mes]: metade ? Math.round(centavos / 2) : centavos } }), tipo, nome: nome.trim(), valor: centavos, dia: Math.min(31, Math.max(1, Number(dia) || 1)),
       desde: item?.desde ?? mes,
       ...(tipo === 'assinatura' && { automatica: item?.automatica ?? !item, chave: item?.chave ?? chaveDeCobranca(nome) }),
       imagem,
       icone: iconeAtual,
+      metade: metade || undefined,
       ...(tipo !== 'entrada' && { forma, area, cartao: forma === 'credito' || forma === 'debito' ? cartao : undefined }),
     });
     aoFechar();
@@ -164,6 +187,9 @@ export function FormRecorrente({ id, item, tipo, mes, nomeInicial, aoFechar }: {
         </div>
         <input className="gasto__texto" value={nome} maxLength={40} placeholder="Nome" aria-label="Nome" onChange={(e) => setNome(e.target.value)} />
         <input className="gasto__texto" inputMode="decimal" value={valor} placeholder="Valor em reais" aria-label="Valor em reais" onChange={(e) => setValor(e.target.value)} />
+        {tipo !== 'entrada' && (
+          <label className="gasto__linha"><input type="checkbox" checked={metade} onChange={(e) => setMetade(e.target.checked)} /> Divido com alguém: pago metade{metade && centavos ? ` (${dinheiro(Math.round(centavos / 2))})` : ''}</label>
+        )}
         {!imagem && (
           <>
             <span className="fin__rotulo">Ou escolha um ícone</span>

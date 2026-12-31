@@ -19,36 +19,51 @@
 }
 
 /*
- * Flex em vez de grid: cartões da mesma linha ficam com a mesma altura
- * e a última linha se estica, então nunca sobra buraco.
+ * Colunas iguais e linhas da mesma altura, em qualquer ordem que os cartões fiquem.
+ * O último se estica pelas colunas que sobrarem, para não ficar buraco.
  */
 .cartoes-hoje__grade {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-4);
 }
 
 .cartoes-hoje__item {
   position: relative;
   display: flex;
-  flex: 1 1 100%;
   flex-direction: column;
   min-width: 0;
 }
 
-.cartoes-hoje__item > .cartao {
+.cartoes-hoje__item > :not(.cartoes-hoje__veu) {
   flex: 1;
 }
 
 @media (min-width: 46rem) {
-  .cartoes-hoje__item {
-    flex-basis: calc(50% - var(--espaco-4));
+  .cartoes-hoje__grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cartoes-hoje__item:last-child:nth-child(odd) {
+    grid-column: span 2;
   }
 }
 
 @media (min-width: 72rem) {
-  .cartoes-hoje__item {
-    flex-basis: calc(33.333% - var(--espaco-4));
+  .cartoes-hoje__grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cartoes-hoje__item:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .cartoes-hoje__item:last-child:nth-child(3n + 1) {
+    grid-column: span 3;
+  }
+
+  .cartoes-hoje__item:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
   }
 }
 
@@ -102,3 +117,7 @@
   justify-content: center;
   gap: var(--espaco-2);
 }
+
+/* O quadro que é um link também enche a altura da linha. */
+.cartoes-hoje__item > a { display: flex; flex-direction: column; }
+.cartoes-hoje__item > a > .cartao { flex: 1; }

@@ -71,7 +71,7 @@ function HojePessoal({ agora }: { agora: Date }) {
 
   const cartoes = [
     { id: 'tarefas', conteudo: <Tarefas dia={dataLocal(agora)} /> },
-    ...(cartoesDoBanco().length || recorrentes().length ? [{ id: 'contas', conteudo: <ContasAPagar mes={dataLocal(agora).slice(0, 7)} irPara={(aba, sub) => navegar(`/financas?aba=${aba}${sub ? `&sub=${sub}` : ''}`)} /> }] : []),
+    ...(cartoesDoBanco().length || recorrentes().length ? [{ id: 'contas', conteudo: <ContasAPagar mini mes={dataLocal(agora).slice(0, 7)} irPara={(aba, sub) => navegar(`/financas?aba=${aba}${sub ? `&sub=${sub}` : ''}`)} /> }] : []),
     { id: 'jogando', conteudo: <CartaoJogo /> },
     ...(serie ? [{ id: 'assistindo', conteudo: <UltimaSerie {...serie} /> }] : []),
     ...(leitura ? [{ id: 'lendo', conteudo: <UltimaLeitura {...leitura} /> }] : []),

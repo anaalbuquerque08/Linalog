@@ -5,11 +5,11 @@ import { cartoes, dinheiro, fatura, gastos, recorrentes, salvarFatura, salvarRec
 import { diaNoMes, fixosPagos, lancamentosDoMes, minhaParte, somar, somarMeses, valeNoMes } from '../../data/financasModelo';
 import { dataLocal } from '../../data/modelos';
 import { Cartao } from '../Cartao/Cartao';
-import '../../sections/Financas/Financas.css';
+import './ContasAPagar.css';
 
 const diaCurto = (data: string) => new Date(`${data}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 
-export function ContasAPagar({ mes, irPara }: { mes: string; irPara: (aba: string, sub?: string) => void }) {
+export function ContasAPagar({ mes, irPara, mini }: { mes: string; irPara: (aba: string, sub?: string) => void; /** Versão pequena, para a página inicial. */ mini?: boolean }) {
   const [reverPago, setReverPago] = useState(false);
     const hoje = dataLocal();
     const todos = gastos();
@@ -47,8 +47,27 @@ export function ContasAPagar({ mes, irPara }: { mes: string; irPara: (aba: strin
     if (reverPago && anterior) m = anterior;
     const linhas = contasDe(m);
     const falta = linhas.filter((l) => !l.paga).reduce((s, l) => s + l.valor, 0);
+  if (mini) {
     return (
       <Cartao titulo="Contas a pagar">
+        <p className="contas-mini__topo"><span>{nomeDe(m)}</span>{linhas.length > 0 && <small>{falta ? `falta ${dinheiro(falta)}` : 'tudo pago'}</small>}</p>
+        {linhas.length === 0 && <p className="contas-mini__rever">Nada anotado para {nomeDe(m)} ainda.</p>}
+        <ul className="contas-mini">
+          {linhas.map((l) => (
+            <li key={l.chave} className={l.paga ? 'contas-mini--paga' : ''}>
+              <button type="button" className="contas-mini__conta" onClick={l.abrir}>
+                <small>dia {Number(l.vence.slice(8))}</small><span>{l.nome}</span><b>{dinheiro(l.valor)}</b>
+              </button>
+              <button type="button" className="contas-mini__marca" aria-pressed={l.paga} aria-label={`${l.paga ? 'Desmarcar' : 'Marcar paga'}: ${l.nome}`} onClick={l.marcar}><Check size={14} aria-hidden /></button>
+            </li>
+          ))}
+        </ul>
+        {anterior && <button type="button" className="contas-mini__rever" onClick={() => setReverPago(!reverPago)}>{reverPago ? 'Voltar ao próximo mês' : `Rever ${nomeDe(anterior)}`}</button>}
+      </Cartao>
+    );
+  }
+  return (
+    <Cartao titulo="Contas a pagar">
       <p className="contas__mes">De {nomeDe(m)} de {m.slice(0, 4)}</p>
         {linhas.length === 0 ? <p className="fin__nota">Nada anotado para {nomeDe(m)} ainda.</p> : (
           <>

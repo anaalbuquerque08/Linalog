@@ -7,6 +7,7 @@ export function cartoesDoPerfil(perfil: Perfil | undefined) {
   return [
     { id: 'tarefas', rotulo: 'Tarefas de hoje' },
     ...(quer('trabalho') ? [{ id: 'trabalho', rotulo: 'Tarefas do trabalho' }] : []),
+    { id: 'contas', rotulo: 'Contas a pagar' },
     { id: 'agua', rotulo: 'Água' },
     { id: 'jogando', rotulo: 'Jogo' },
     { id: 'assistindo', rotulo: 'Série' },

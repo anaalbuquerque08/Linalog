@@ -91,3 +91,9 @@ a.ultimo-jogo { color: inherit; text-decoration: none; }
 :root .destaque__escolha select { width: 100%; min-height: 0; padding: 0.35rem 0.5rem; border: 1px solid var(--cor-contorno); border-radius: var(--raio-p); background: var(--cor-cartao); color: inherit; font: inherit; font-size: var(--texto-p); }
 /* Sobra espaço para os botões de arrastar e esconder. */
 .destaque--editando { min-height: 15rem; }
+
+/* Se o quadro ficar mais alto que o normal, a arte cresce: o texto continua juntinho dela. */
+.ultimo-jogo > img,
+.ultimo-jogo > .ultima-leitura__arte { flex: 1 0 auto; }
+.ultimo-jogo > img + .ultimo-jogo__texto,
+.ultimo-jogo > .ultima-leitura__arte + .ultimo-jogo__texto { flex: none; }

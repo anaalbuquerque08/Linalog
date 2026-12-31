@@ -1,0 +1,17 @@
+/* A versão pequena da página inicial: uma linha por conta. */
+.contas-mini__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-2); margin: 0; }
+.contas-mini__topo span { padding: 0.15rem 0.65rem; border-radius: 99px; background: var(--cor-destaque); color: var(--cor-sobre-destaque, #fff); font-size: var(--texto-p); font-weight: 700; text-transform: capitalize; }
+.contas-mini__topo small { color: var(--cor-texto-suave); }
+.contas-mini { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.contas-mini li { display: flex; align-items: center; gap: var(--espaco-2); }
+.contas-mini li + li { border-top: 1px solid var(--cor-borda); }
+.contas-mini__conta { display: flex; flex: 1; align-items: baseline; gap: var(--espaco-2); min-width: 0; padding: 0.45rem 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--texto-p); text-align: left; cursor: pointer; }
+.contas-mini__conta small { flex: none; width: 3.2rem; color: var(--cor-texto-suave); }
+.contas-mini__conta span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.contas-mini__conta b { flex: none; font-variant-numeric: tabular-nums; }
+.contas-mini__marca { display: grid; flex: none; place-items: center; width: 1.6rem; height: 1.6rem; padding: 0; border: 1px solid var(--cor-contorno); border-radius: 50%; background: none; color: transparent; cursor: pointer; }
+.contas-mini__marca:hover { color: var(--cor-texto-suave); }
+.contas-mini__marca[aria-pressed='true'] { border-color: var(--cor-destaque); background: var(--cor-destaque); color: var(--cor-sobre-destaque, #fff); }
+.contas-mini--paga .contas-mini__conta { opacity: 0.55; }
+.contas-mini__rever { margin: 0; align-self: flex-start; padding: 0; border: 0; background: none; color: var(--cor-texto-suave); font: inherit; font-size: var(--texto-p); text-decoration: underline; cursor: pointer; }
+p.contas-mini__rever { text-decoration: none; cursor: default; }
